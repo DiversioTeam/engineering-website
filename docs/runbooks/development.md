@@ -47,14 +47,9 @@ npm run build
 After ASM changes, either wait for the ASM-triggered production deploy path or
 update `agent-skills-source.ref` deliberately in this repo.
 
-## Regenerate OG Images
+## Share Pictures
 
-Run this after content or metadata changes that affect social cards:
-
-```bash
-uv run --with pillow python scripts/generate-og-images.py
-npm run build
-```
+The build draws them from each page's title and description, or from `card` on its layout. After a change, open the ones in `dist/og/`.
 
 Useful spot checks:
 

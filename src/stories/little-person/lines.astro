@@ -1,0 +1,39 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 4, title: "Checking the line before commenting on it", line: "A model can be right about the problem and wrong about the line number. If that line isn't in the diff then GitHub rejects the whole review, so we check every comment first." };
+const diff = [["", 41, "def export(survey):"], ["-", null, "    rows = load(survey)"], ["+", 42, "    rows = load(survey, limit=500)"], ["+", 43, "    for row in rows:"], ["+", 44, "        write(row)"], ["", 45, "    return done()"]] as const;
+---
+<p>You can only comment on lines that are in the diff. If one comment in a review points somewhere else then GitHub doesn't skip that one, it rejects all of them.</p>
+<p>Models do get line numbers wrong sometimes. They're right about the problem but it's one line further up, or the number belongs to the old version of the file.</p>
+<Exhibit name="lines" who="little-person" label="A diff with a review comment that can be moved to any line" start="My comment is about the loop. Move it around and see if GitHub would take it.">
+  <Fragment slot="controls">
+    <label class="x-range"><span>Comment on line <output data-line></output></span><input type="range" min="39" max="48" step="1" value="43" data-at /></label>
+    <label class="x-switch"><input type="checkbox" name="lines-text" value="on" checked />Check what the line says too</label>
+  </Fragment>
+  <div class="diff" data-diff>
+    {diff.map(([sign, number, text]) => <p class="x-code" data-number={number ?? undefined} data-sign={sign}><span>{number ?? ""}</span><span>{sign}</span><span class="text">{text}</span></p>)}
+    <p class="note x-card" data-note><strong>little-person</strong> This writes one row at a time. Can we write all of them together?</p>
+  </div>
+</Exhibit>
+<p>The model doesn't post anything itself. It writes a draft, and a normal program builds the list of lines that are really in the diff, for the old and the new side, and checks every comment against it.</p>
+<p>That finds the comments on lines that don't exist. For the ones that point to a real but wrong line, the draft also has to say what the line contains. If that doesn't match exactly, the comment stays out, and the review mentions how many were left out.</p>
+<style>
+  .diff { position: relative; padding: 0.75rem 0; border-radius: 14px; background: #fff; }
+  .diff p.x-code { display: grid; grid-template-columns: 2.5rem 1rem minmax(0, 1fr); gap: 0.5rem; margin: 0; padding: 0.15rem 1rem; } .diff p > span:first-child { color: var(--color-text-muted); text-align: right; } .text { white-space: pre-wrap; }
+  .diff p[data-sign="+"] { background: #e6f4ec; } .diff p[data-sign="-"] { background: #fae8e8; } .diff p:global(.here) { box-shadow: inset 5px 0 0 var(--purple); font-weight: 700; }
+  .note { margin: 0.9rem 1rem 0.25rem !important; border: 2px solid var(--purple); transition: background 200ms, border-color 200ms; } .note strong { display: block; } .note[data-is="bad"] { border-color: var(--bad); }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("lines", ({ $, $$, say, value, changed }) => {
+    const slider = $("[data-at]") as unknown as HTMLInputElement, note = $("[data-note]"); let first = true;
+    changed(() => {
+      const line = Number(slider.value), check = value("text") === "on"; $("[data-line]").textContent = String(line);
+      $$(".here").forEach((row) => row.classList.remove("here")); const row = $(`[data-number="${line}"]`); row?.classList.add("here");
+      const right = line === 43, there = Boolean(row); note.dataset.is = right || (there && !check) ? "ok" : "bad";
+      if (right) delete note.dataset.is;
+      if (first) { first = false; return; }
+      say(right ? "That's the loop, and it's in the diff. GitHub will take this one." : !there ? `Line ${line} isn't in the diff. GitHub would reject my whole review because of this one comment, so I leave it out.` : check ? `Line ${line} exists, but it doesn't say “for row in rows:”. So I must have the number wrong, and I leave it out.` : `GitHub is fine with line ${line}. But now I'm complaining about the wrong line, and you'd have no idea what I mean.`, row ?? note);
+    });
+  });
+</script>

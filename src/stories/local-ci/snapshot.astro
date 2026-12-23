@@ -1,0 +1,44 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 1, title: "Testing a copy while you keep editing", line: "local-ci used to run in the folder you were working in, so an edit halfway through could turn the wrong commit green. Now it tests a separate copy." };
+---
+<p>local-ci used to run the checks right in your working folder, and post the result for the commit you were on when it started. If you fixed a typo while it was running, the later checks were testing something that wasn't in that commit at all.</p>
+<Exhibit name="snapshot" who="local-ci" label="Checks running while a file gets edited" start="Start the checks, and then edit the file before they're done.">
+  <Fragment slot="controls">
+    <button class="x-button" type="button" data-do="start">Start the checks</button>
+    <button class="x-button x-button--quiet" type="button" data-do="edit">Edit the file</button>
+    <label class="x-switch"><input type="checkbox" name="snapshot-copy" value="on" />Test a copy</label>
+  </Fragment>
+  <div class="desk">
+    <div class="x-card"><strong>Your folder</strong><pre class="x-code" data-mine>limit = 500</pre></div>
+    <div class="x-card copy" data-copy><strong>The copy</strong><pre class="x-code" data-frozen>limit = 500</pre></div>
+    <div class="x-card"><strong>Commit 4f2a9c1</strong><ul role="list">{["lint", "types", "tests", "build"].map((step) => <li class="x-chip" data-step>{step}</li>)}</ul></div>
+  </div>
+</Exhibit>
+<p>We could've checked at the end if anything had changed, and failed the run if it did. But then you can't touch your files for as long as the checks take, and being able to keep working is most of the reason to run them on your own machine.</p>
+<p>It makes a copy first instead. It takes the commit and whatever you haven't committed yet, turns that into a Git tree and checks it out in a separate folder. If there was something uncommitted in it, the result isn't posted for your commit. Things like <code>node_modules</code> aren't in Git, so it clones those with copy-on-write, which takes about half a second for a 700 MB virtualenv on a Mac. Copying it file by file took more than five.</p>
+<p>The checks can still change the copy, for example if a test writes into the repo. local-ci looks at it again before every step and at the end, and if something did change then the run stops and says so. It isn't a sandbox though, the checks run as you and with your environment.</p>
+<style>
+  .desk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } .x-card { min-height: 9.5rem; transition: opacity 250ms; } .copy:not(:global(.on)) { opacity: 0.35; }
+  pre { margin: 0.7rem 0 0; padding: 0.7rem 0.8rem; border-radius: 9px; background: var(--mist); overflow-x: auto; transition: background 250ms; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0 !important; margin: 0.7rem 0 0 !important; } li { margin: 0 !important; background: var(--mist); }
+  @media (max-width: 640px) { .desk { grid-template-columns: 1fr; } .x-card { min-height: 0; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("snapshot", ({ $, $$, press, say, run, value, changed, stop, root }) => {
+    const mine = $("[data-mine]"), frozen = $("[data-frozen]"), copy = $("[data-copy]"), steps = $$("[data-step]"); let edits = 0, running = false;
+    const text = () => `limit = ${500 + edits * 50}`;
+    const reset = () => { edits = 0; running = false; mine.textContent = frozen.textContent = text(); delete mine.dataset.is; steps.forEach((step) => delete step.dataset.is); copy.classList.toggle("on", value("copy") === "on"); };
+    changed(() => { stop(); reset(); });
+    press("start", () => run(async (wait) => {
+      reset(); running = true; const copied = value("copy") === "on";
+      say(copied ? "I've made a copy, so you can keep editing." : "Running them in your folder. If you edit something now, I'll be testing that too.", copied ? copy : mine);
+      let wrong = 0;
+      for (const step of steps) { step.dataset.is = "busy"; await wait(1250); const off = !copied && edits > 0; step.dataset.is = off ? "bad" : "ok"; if (off) wrong++; }
+      running = false;
+      say(copied ? (edits ? "All four tested what's in 4f2a9c1. Your edit is still in your folder, and it'll be in the next one." : "All four tested what's in 4f2a9c1. It doesn't matter if you edit something while they run.") : wrong ? `${wrong === 1 ? "The last check" : `The last ${wrong} checks`} tested your edit and not the commit, and GitHub would still show 4f2a9c1 as green.` : "All good, but only because you didn't touch anything. Try editing it halfway.", steps[3]);
+    }));
+    press("edit", () => { edits++; mine.textContent = text(); mine.dataset.is = "hold"; mine.classList.remove("x-no"); mine.getBoundingClientRect(); mine.classList.add("x-no"); if (!running && !root.classList.contains("is-running")) say("Saved. Now start the checks and edit it again while they run.", mine); });
+  });
+</script>

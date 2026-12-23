@@ -1,0 +1,28 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 2, title: "Tests that fail without the fix", line: "Every bug fix comes with a test, and we want to see that test fail on the old code first. If it passes there too, it isn't testing the bug.", stack: ["pytest", "github"] };
+---
+<p>You fix a bug, add a test for it, and the test passes. If you've never seen that test fail, it doesn't tell you much, because it might pass with the bug in there too.</p>
+<Exhibit name="failing" who="local-ci" label="Two tests, with and without the bug fix" start="Both of these tests pass. Only one of them would catch the bug. Take the fix out and see which one.">
+  <Fragment slot="controls"><label class="x-switch"><input type="checkbox" name="failing-fix" value="on" checked />The fix is in</label></Fragment>
+  <div class="pair">
+    <div class="x-card"><strong>The code</strong><pre class="x-code" data-code></pre></div>
+    <div class="x-card" data-a><strong>Test A</strong><pre class="x-code">{`scores = [4, None, 2]
+assert average(scores) == 3`}</pre><p class="x-chip" data-a-is></p></div>
+    <div class="x-card" data-b><strong>Test B</strong><pre class="x-code">{`scores = [4, 3, 2]
+assert average(scores) == 3`}</pre><p class="x-chip" data-b-is></p></div>
+  </div>
+</Exhibit>
+<p>For a bug fix we run the new test on the old code first and check that it fails. Then we add the fix, and it passes. The person reviewing it can see that the bug was real, and that it's gone.</p>
+<p>We've also done it the other way around. local-ci had 124 tests, so we went through every rule they were supposed to protect, took out the code for it and ran all the tests again. For seven rules, everything still passed. One of them was that a result only gets posted for the files it was tested on. We rewrote those tests, and found three bugs in local-ci while doing it.</p>
+<style>
+  .pair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } pre { margin: 0.6rem 0; padding: 0.7rem 0.8rem; min-height: 6.4rem; border-radius: 9px; background: var(--mist); white-space: pre-wrap; font-size: 0.875rem; } .x-card p { margin: 0; } .x-card { transition: background 250ms; } @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } pre { min-height: 0; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("failing", ({ $, say, value, changed }) => { let first = true; changed(() => {
+    const fixed = value("fix") === "on"; $("[data-code]").textContent = fixed ? "def average(scores):\n    given = [s for s in scores\n             if s is not None]\n    return sum(given) / len(given)" : "def average(scores):\n    given = [s or 0 for s in scores]\n    return sum(given) / len(given)";
+    const a = $("[data-a-is]"), b = $("[data-b-is]"); a.textContent = fixed ? "passes" : "fails, it says 2"; a.dataset.is = fixed ? "ok" : "bad"; b.textContent = "passes"; b.dataset.is = fixed ? "ok" : "hold"; a.classList.toggle("x-no", !fixed);
+    if (first) { first = false; return; } say(fixed ? "Both pass again. Only test A would tell you if the bug came back." : "A person who skipped a question is counted as a zero, and test A noticed that. Nobody skipped anything in test B, so it passes either way.", fixed ? a : b);
+  }); });
+</script>

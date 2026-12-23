@@ -1,0 +1,39 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 2, title: "Knowing when it's safe to skip the checks", line: "If the checks have already passed for the same files, local-ci can post that result again. It has to know about everything that could change the result, and that's more than the files in Git." };
+const things = [["message", "Only the commit message"], ["branch", "The branch it's on"], ["source", "A source file"], ["config", "The local-ci config"], ["deps", "Something in node_modules"], ["go", "The version of Go"]] as const;
+---
+<p>A pull request, its merge commit and a release branch often have exactly the same files in them. We were running all the checks three times for that.</p>
+<p>Now local-ci makes a key out of what could change the result. If there's already a pass with that key, it posts it again and says which run it came from. That takes about a third of a second instead of a few minutes.</p>
+<Exhibit name="reuse" who="local-ci" label="Which changes lead to running the checks again" start="Tick what has changed since the last run, and guess first if I'll run the checks again.">
+  <Fragment slot="controls"><button class="x-button" type="button" data-do="ask">Run or reuse?</button><button class="x-button x-button--quiet" type="button" data-do="none">Untick everything</button></Fragment>
+  <div class="keys">
+    <div class="x-row">{things.map(([id, text]) => <label class="x-switch x-card"><input type="checkbox" value={id} data-thing />{text}</label>)}</div>
+    <div class="x-card key"><strong>The key</strong><p class="x-code" data-key></p><p class="x-chip" data-result>same as last time</p></div>
+  </div>
+</Exhibit>
+<p>At first the key had the repo, the files in Git, the config and the list of steps in it. But <code>node_modules</code> isn't in Git, so you could change a dependency and it'd still tell you that everything passed. We stopped reusing results for those repos, and later on started hashing what's in there too.</p>
+<p>Two paths can also be the same file on disk, which is called a hard link, so writing to one of them changes the other. If they're two separate files, all the bytes are the same and we'd get the same key, but a test that writes to one of them can end differently. When local-ci finds links like that between the folders it copies, it runs the checks and doesn't reuse anything.</p>
+<p>It won't notice if you've upgraded Go, or if a test depends on the time of the day. We're okay with that for our own repos, but you should know about it before you use it for yours.</p>
+<style>
+  .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: stretch; } .x-switch { padding: 0.6rem 1rem; }
+  .key { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; } .key p { margin: 0; } .key .x-code { font-size: clamp(1.4rem, 0.8rem + 1.8vw, 2.2rem); font-weight: 600; } .key .x-chip { background: var(--mist); }
+  @media (max-width: 640px) { .keys { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("reuse", ({ $, $$, press, say, run, changed, stop }) => {
+    const boxes = $$("[data-thing]") as unknown as HTMLInputElement[], key = $("[data-key]"), result = $("[data-result]");
+    const part = { source: 1, config: 2, deps: 4 } as Record<string, number>, keys = ["9d41e7b0", "2c8f03aa", "71be5d19", "e0a7c462", "5f3319dc", "b86e20f7", "048dd5e3", "cc917a4b"];
+    const picked = () => boxes.filter((box) => box.checked).map((box) => box.value);
+    const show = () => { key.textContent = keys[picked().reduce((sum, id) => sum + (part[id] ?? 0), 0)]; };
+    changed(() => { stop(); show(); result.textContent = "?"; delete result.dataset.is; });
+    press("none", () => { boxes.forEach((box) => (box.checked = false)); show(); result.textContent = "?"; delete result.dataset.is; });
+    press("ask", () => run(async (wait) => {
+      result.textContent = "looking it up"; result.dataset.is = "busy"; await wait(600);
+      const ids = picked(), changedKey = ids.some((id) => part[id]);
+      result.textContent = changedKey ? "never seen it, running the checks" : "passed before, reusing that"; result.dataset.is = changedKey ? "hold" : "ok"; result.classList.remove("x-pop"); result.getBoundingClientRect(); result.classList.add("x-pop");
+      say(changedKey ? (ids.includes("deps") && !ids.includes("source") ? "Git doesn't see that one, but I do. I'll run them all." : "That can change the result, so I'll run them all.") : ids.includes("go") ? "I'll reuse it. I don't know which Go you have, so this is one you'll have to remember yourself." : ids.length ? "The files are the same, so it doesn't matter what you called it or where it lives." : "Nothing has changed, so I already know the answer.", result);
+    }));
+  });
+</script>

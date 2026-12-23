@@ -1,7 +1,7 @@
 ---
 title: "All tools should now have two users"
 slug: all-tools-should-now-have-two-users
-summary: "2,686 agent commands. One shared app and CLI. The experiments, demos and rough edges behind Dev Center—and why our tools now need to work for people and agents."
+summary: "Dev Center has an app for us and a CLI for our agents, and agents ran 2,686 commands through it in 24 days. We got a few things wrong before that, and all the numbers are in here."
 publishDate: 2026-10-26
 author:
   name: Ashwini Chaudhary

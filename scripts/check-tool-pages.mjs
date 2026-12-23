@@ -16,7 +16,6 @@ for (const slug of pages) {
   const page = read(`tools/${slug}/index.html`);
   assert.equal([...page.matchAll(/<h1\b/g)].length, 1, `${slug}: one page heading`);
   assert.ok(index.includes(`href="/tools/${slug}/"`), `${slug}: listed on /tools`);
-  assert.ok(page.includes(`/og/tools-${slug}.png`) && exists(`/og/tools-${slug}.png`), `${slug}: has its own social image`);
   assert.doesNotMatch(page, privatePlaces, slug);
   for (const [, tag] of page.matchAll(/<video\b([^>]*)>/g)) {
     assert.match(tag, /controls/); assert.match(tag, /preload="none"/); assert.doesNotMatch(tag, /autoplay/);
@@ -24,6 +23,26 @@ for (const slug of pages) {
   for (const [, href] of page.matchAll(/(?:src|poster|data-cast|data-cast-phone)="(\/(?:media|casts)\/[^"]+)"/g)) assert.ok(exists(href), `${slug}: ${href} is missing`);
 }
 assert.doesNotMatch(index, privatePlaces);
+// A story's demo and its text share one <style>, so a bare "li { display: flex }" that is meant for the demo
+// also breaks a list in the text. It happened once, so every rule for a plain tag has to name its demo first.
+const storyFiles = readdirSync(new URL("../src/stories/", import.meta.url), { recursive: true }).filter((file) => file.endsWith(".astro"));
+for (const file of storyFiles) {
+  const source = readFileSync(new URL(`../src/stories/${file}`, import.meta.url), "utf8"), css = source.match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1] ?? "";
+  const text = source.replace(/^---[\s\S]*?\n---/, "").replace(/<(Exhibit|style|script)\b[\s\S]*?<\/\1>/g, "");
+  const tags = new Set([...text.matchAll(/<([a-z][a-z0-9]*)\b/g)].map(([, tag]) => tag));
+  for (const [, selectors] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)) for (const selector of selectors.split(",")) {
+    const tag = selector.trim().match(/^([a-z][a-z0-9]*)(?![\w-])/)?.[1];
+    assert.ok(!tag || !tags.has(tag), `src/stories/${file}: "${selector.trim()}" also styles the <${tag}> in the text, put the demo's class in front of it`);
+  }
+}
+// The same goes for the engineering stories, wherever they live.
+const stories = storyFiles.map((file) => file.replace(".astro", "")).map((file) => (/^(systems|how-we-work)\//.test(file) ? file : file.startsWith("agent-skills/") ? file.replace("agent-skills", "agentic-tools") : `tools/${file}`));
+for (const story of stories) {
+  const page = read(`${story}/index.html`);
+  assert.doesNotMatch(page, privatePlaces, story);
+  assert.match(page, /data-share/, `${story}: can be shared`);
+  assert.match(page, /class="exhibit/, `${story}: has something to try`);
+}
 for (const slug of ["dev-center", "courage", "little-person"]) assert.match(read(`tools/${slug}/index.html`), /private/i, `${slug}: says it is not public`);
 for (const slug of ["courage", "little-person"]) assert.match(read(`tools/${slug}/index.html`), /This one is made up/, `${slug}: says its example is invented`);
 
@@ -69,4 +88,4 @@ assert.match(blogIndex, /<h2 class="featured-post-title"[^>]*><a href="\/blog\/a
 const repost = read("blog/all-tools-should-now-have-two-users/index.html");
 assert.match(repost, /<link\b[^>]*rel="canonical"[^>]*href="https:\/\/ashwch\.com\/all-tools-should-now-have-two-users\.html"/);
 assert.match(repost, /Originally published/);
-console.log(`Tools: ${pages.length} pages, private boundaries kept, recordings clean, no broken links.`);
+console.log(`Tools: ${pages.length} pages and ${stories.length} stories, private boundaries kept, recordings clean, no broken links.`);

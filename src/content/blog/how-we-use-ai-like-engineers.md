@@ -10,7 +10,7 @@
 # - docs/runbooks/blog-authoring.md#cross-posting-with-ashwchcom
 title: How we use AI like engineers
 slug: how-we-use-ai-like-engineers
-summary: Using AI to recover context in large codebases and take repetitive work off engineers' plates without compromising on code and review quality or operational safety.
+summary: "How we use AI to find our way around a large codebase and to do the repetitive work, while we still decide on the architecture, the risks and the final approval."
 publishDate: 2026-05-20
 author:
   name: Ashwini Chaudhary

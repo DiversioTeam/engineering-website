@@ -1,0 +1,38 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 5, area: "Trusting a change", title: "Choosing which backend tests to run", line: "Our backend has thousands of tests and a small change only affects a few of them. The first way we picked them left out every test that had just been written.", stack: ["pytest", "python", "github"] };
+const files = [["login.py", [0, 1, 2, 3, 17]], ["surveys.py", [4, 5, 6, 7, 8, 9, 17, 18]], ["scores.py", [8, 9, 10, 11, 12, 18]], ["emails.py", [13, 14, 15, 16, 3]]] as const;
+---
+<p>If you change one line in how we send emails, there's no need to run the tests for the charts. But you can only skip them if you know that they don't depend on it, and people aren't very good at guessing that.</p>
+<p>We use a tool called testmon for this. It records which code each test runs and keeps a map of it. When you change something, we look up the tests that ran that code.</p>
+<Exhibit name="tests" who="local-ci" label="A map of tests and the files they use" start="Change a file, and see which tests light up. Then add a new test.">
+  <Fragment slot="controls"><button class="x-button x-button--quiet" type="button" data-do="new">Add a new test</button><label class="x-switch"><input type="checkbox" name="tests-unknown" value="on" />Also run the ones we don't know</label></Fragment>
+  <div class="map">
+    <div class="x-row">{files.map(([name, uses]) => <button class="event x-code" type="button" data-do={name} data-file={name} data-uses={uses.join(" ")}>{name}</button>)}</div>
+    <div class="dots" data-dots>{Array.from({ length: 19 }, () => <i data-test></i>)}</div>
+  </div>
+  <p class="score"><strong data-ran>19 tests</strong> <span data-new></span></p>
+</Exhibit>
+<p>At first we took the list of tests from the map and gave it to pytest. A test that you had just written wasn't in the map yet, so it wasn't on the list either. You'd add a test, everything would be green, and your test had never run.</p>
+<p>Now pytest collects all of the tests first, and we take out the ones that we know aren't affected. A test that the map doesn't know about stays in. For one change to Optimo, our app for HR teams, that meant running 27 tests instead of 9,470.</p>
+<p>Reading the map used to be slow, because we started pytest and Django only to ask testmon what it would run. We read its data directly now, and on the same machine that went from 327 seconds to 4. The map can still be out of date, so we run all of the tests before every release.</p>
+<style>
+  .map { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 1.25rem; } .event { min-height: 2.9rem; padding: 0.5rem 1rem; border: 0; border-radius: 12px; background: #fff; color: var(--ink); text-align: left; cursor: pointer; font-weight: 600; box-shadow: 0 3px 0 #c6c2ea; } .event:active { transform: translateY(3px); box-shadow: none; }
+  .dots { display: flex; flex-wrap: wrap; align-content: center; gap: 0.8rem; padding: 1.2rem; border-radius: 14px; background: #fff; } .dots :global(i) { width: 2.1rem; height: 2.1rem; border-radius: 50%; background: #e4e0f4; transition: background 200ms, transform 300ms cubic-bezier(.2, 1.8, .4, 1); } .dots :global(i.lit) { background: #36b37e; transform: scale(1.18); } .dots :global(i.new) { box-shadow: 0 0 0 4px var(--tangerine); } .dots :global(i.missed) { background: #db1510; } .score { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 1rem 0 0; }
+  @media (max-width: 640px) { .map { grid-template-columns: 1fr; } .map > .x-row { grid-template-columns: 1fr 1fr; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("tests", ({ $, $$, press, say, run, value, changed }) => {
+    const dots = $("[data-dots]"), ran = $("[data-ran]"), about = $("[data-new]"); let picked = "";
+    const show = () => {
+      if (!picked) return; const uses = new Set($(`[data-file="${picked}"]`).dataset.uses!.split(" ").map(Number)), unknown = value("unknown") === "on"; let count = 0, missed = 0;
+      $$("[data-test]").forEach((dot, index) => { const fresh = dot.classList.contains("new"), lit = uses.has(index) || (fresh && unknown); dot.classList.toggle("lit", lit); dot.classList.toggle("missed", fresh && !unknown); if (lit) count++; if (fresh && !unknown) missed++; });
+      ran.textContent = `${count} of ${$$("[data-test]").length} tests ran`; about.textContent = missed ? `${missed} new one${missed > 1 ? "s" : ""} didn't, and nothing said so` : ""; return { count, missed };
+    };
+    const tell = () => { const result = show(); if (result) say(result.missed ? "Everything that ran is green. The new test didn't run at all, because it isn't in the map yet." : $$(".new").length ? "The new one isn't in the map, so we run it to be sure." : `${picked} is used by ${result.count} tests, so we only need those.`, $(".new") ?? dots); };
+    changed(tell);
+    for (const file of $$("[data-file]")) press(file.dataset.file!, () => { picked = file.dataset.file!; tell(); });
+    press("new", (button) => run(async () => { const dot = document.createElement("i"); dot.dataset.test = ""; dot.className = "new x-pop"; dots.append(dot); if ($$(".new").length >= 4) button.disabled = true; if (picked) tell(); else say("There's your new test. Now change a file.", dot); }));
+  });
+</script>

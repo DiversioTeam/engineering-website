@@ -1,0 +1,57 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 3, title: "Noticing edits in a Slack thread", line: "Courage doesn't read a long thread from the start on every reply. But people edit and delete messages, and then what it remembers isn't true anymore." };
+const messages = [["You", "The export is slow for the demo company."], ["Courage", "It loads every survey first. I can change that."], ["You", "Only for the Team plan please."], ["Courage", "Okay, only for the Team plan."]] as const;
+---
+<p>Some of our threads with Courage go on for days. Sending the whole thing to the model for every reply would be slow and expensive, so Courage keeps the conversation and only adds what's new.</p>
+<p>People also fix what they wrote, delete it, or add a file to a message from yesterday. If Courage only added the new messages, it'd still be going by something you've already taken back.</p>
+<Exhibit name="memory" who="courage" label="A Slack thread next to what Courage has remembered of it" start="Reply, edit or delete something in the thread, and watch what I have to read again.">
+  <Fragment slot="controls">
+    <button class="x-button" type="button" data-do="reply">Add a reply</button>
+    <button class="x-button x-button--quiet" type="button" data-do="edit">Edit the plan</button>
+    <button class="x-button x-button--quiet" type="button" data-do="drop">Delete a message</button>
+  </Fragment>
+  <div class="both">
+    <div><strong>The thread</strong><div class="list" data-thread>{messages.map(([who, text]) => <p class="x-card" data-from={who}><b>{who}</b> <span>{text}</span></p>)}</div></div>
+    <div><strong>What I've read</strong><div class="list marks" data-marks>{messages.map(() => <p class="x-chip x-code"></p>)}</div></div>
+  </div>
+  <p class="meter"><span>Read for this reply</span><i><b data-bar></b></i><output data-read>0 messages</output></p>
+</Exhibit>
+<p>For every message it has read, Courage keeps a note with the time, who wrote it and a hash of the text and the files. Before replying it reads the thread and compares it with those notes. If there are only new messages at the end, the model only gets those. If anything before that has changed, it forgets the conversation and starts again from what's in Slack now.</p>
+<p>The files are in there because we'd forgotten them at first. If you added one to an old message, Courage didn't notice.</p>
+<p>A conversation that gets too long has to be shortened, so the model writes a summary of the older part. That happens at the same length for every model, also for one with a much larger window, because long conversations are slower and cost more.</p>
+<style>
+  .both { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); } .list { display: grid; grid-auto-rows: 1fr; gap: 0.5rem; margin-top: 0.6rem; } .list :global(p) { margin: 0; min-height: 3.6rem; display: flex; align-items: center; gap: 0.5rem; transition: background 250ms, opacity 250ms; }
+  .marks :global(p) { justify-content: center; font-size: 0.875rem; }
+  .meter { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.9rem; margin: 1.25rem 0 0; } .meter i { height: 0.8rem; border-radius: 9px; background: #fff; overflow: hidden; } .meter b { display: block; height: 100%; width: 0; border-radius: 9px; background: var(--purple); transition: width 500ms cubic-bezier(.2, 1.3, .4, 1); }
+  @media (max-width: 640px) { .list :global(p) { flex-wrap: wrap; gap: 0 0.5rem; padding: 0.6rem 0.7rem; font-size: 0.9375rem; min-height: 5.6rem; align-content: center; } .marks :global(p) { padding: 0.3rem; font-size: 0.8125rem; } .meter { grid-template-columns: 1fr auto; } .meter i { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("memory", ({ $, press, say, run }) => {
+    const thread = $("[data-thread]"), marks = $("[data-marks]"), bar = $("[data-bar]"), read = $("[data-read]");
+    const hash = (text: string) => { let sum = 2166136261; for (const letter of text) sum = Math.imul(sum ^ letter.charCodeAt(0), 16777619) >>> 0; return sum.toString(16).padStart(8, "0").slice(0, 6); };
+    const rows = () => [...thread.children] as HTMLElement[], textOf = (row: Element) => row.textContent!.trim().replace(/\s+/g, " ");
+    let known = rows().map((row) => hash(textOf(row)));
+    const show = (list: string[]) => marks.replaceChildren(...list.map((mark) => { const chip = document.createElement("p"); chip.className = "x-chip x-code"; chip.textContent = mark; return chip; }));
+    show(known);
+    const replies = ["Can you also add a test?", "And a note in the docs?", "How long does it take now?", "Can we ship this today?"];
+    let next = 0;
+    const answer = () => run(async (wait) => {
+      const now = rows().map((row) => hash(textOf(row))), same = known.findIndex((mark, index) => mark !== now[index]);
+      await wait(450);
+      const from = same === -1 ? known.length : 0;
+      if (same !== -1) {
+        [...marks.children].slice(same).forEach((chip) => ((chip as HTMLElement).dataset.is = "bad")); say("This doesn't match my note, so I have to read all of it again.", rows()[same] ?? thread); await wait(1500);
+      }
+      show(now); const chips = [...marks.children] as HTMLElement[]; chips.slice(from).forEach((chip) => ((chip.dataset.is = "busy"), (chip.textContent = "reading")));
+      const count = now.length - from; read.textContent = `${count} message${count === 1 ? "" : "s"}`; bar.style.width = `${(count / Math.max(now.length, 1)) * 100}%`;
+      for (let index = from; index < now.length; index++) { await wait(260); chips[index].textContent = now[index]; chips[index].dataset.is = "ok"; }
+      known = now;
+      say(same === -1 ? `Everything I'd read is still the same, so I only read ${count === 1 ? "the new one" : "the new ones"}.` : `Read all ${now.length} again. It costs more, but I've got what the thread says now.`, chips.at(-1));
+    });
+    press("reply", () => { if (rows().length > 6) { thread.firstElementChild!.remove(); known = known.slice(1); } const row = document.createElement("p"); row.className = "x-card x-pop"; row.innerHTML = `<b>You</b> <span>${replies[next++ % replies.length]}</span>`; thread.append(row); answer(); });
+    press("edit", () => { const row = rows().find((item) => /plan please|plans please/.test(item.textContent!)); if (!row) return; const text = row.querySelector("span")!; text.textContent = text.textContent!.includes("Team") ? "For all of the plans please." : "Only for the Team plan please."; row.classList.remove("x-no"); row.getBoundingClientRect(); row.classList.add("x-no"); answer(); });
+    press("drop", (button) => { if (rows().length < 2) return; rows()[1].remove(); if (rows().length < 2) button.disabled = true; answer(); });
+  });
+</script>

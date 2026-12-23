@@ -53,7 +53,7 @@ const at = (slug: string) => cells.find((cell) => cell.slug === slug)!;
     <p class="note" aria-live="polite" data-note-text>{stops[last].note}</p>
     <button type="button" class="pause" data-pause aria-pressed="false">Pause</button>
   </div>
-  <p class="key">The size is based on each tool's commit history<span class="key-lines">, and a line means that one uses the other</span>. Naboo only does one small job now and we don't use just dev anymore. <span class="key-drag">You can also drag them around.</span></p>
+  <p class="key">The size is based on each tool's commit history<span class="key-lines">, and a line means that one uses the other</span>. Naboo only labels a few pull requests now, and we don't use just dev anymore. <span class="key-drag">You can also drag them around.</span></p>
 </div>
 
 <style>
@@ -205,7 +205,7 @@ const at = (slug: string) => cells.find((cell) => cell.slug === slug)!;
     // Tools that use each other send each other work, and the one receiving it gets on with its job.
 
     onFrame((dt, now) => {
-      if (!roomy.matches) return;
+      if (!roomy.matches || !width || !height) return; // no layout yet
       for (const tool of tools) {
         // Whoever it is tied to gets tugged along a little.
         let pullX = 0, pullY = 0;

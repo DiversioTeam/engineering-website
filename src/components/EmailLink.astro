@@ -19,7 +19,7 @@ const rightCodepoints = "100,105,118,101,114,115,105,111,46,99,111,109";
 ---
 <a
   href="#"
-  class={`email-link${plain ? " email-link--plain" : ""} ${extraClass}`.trim()}
+  class={/\bbtn\b/.test(extraClass) ? extraClass : `email-link${plain ? " email-link--plain" : ""} ${extraClass}`.trim()}
   data-p={prefixCodepoints}
   data-l={leftCodepoints}
   data-r={rightCodepoints}

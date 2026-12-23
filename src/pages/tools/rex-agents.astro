@@ -4,12 +4,12 @@ import Cast from "../../components/Cast.astro";
 ---
 <ToolLayout slug="rex-agents" hook="Lets Claude Code, Codex, Antigravity and Pi talk to each other, so you don't have to copy messages between tabs." description="rex-agents lets coding agents in Rex find each other, read each other's sessions and ask for a second opinion. Open source, for macOS and Linux.">
   <h2>Why we built it</h2>
-  <p>Most of us have a few agents open at the same time in <a href="https://www.superlogical.com/rex">Rex</a>. One of them could be halfway through a migration while another one already knows why the last one failed, and to share that we had to copy text from one tab to the other. We were doing quite a lot of that.</p>
+  <p>Most of us have a few agents open at the same time in <a href="https://www.superlogical.com/rex">Rex</a>, a terminal. One of them could be halfway through a migration while another one already knows why the last one failed, and to share that we had to copy text from one tab to the other.</p>
   <p>Now you can say something like "ask the Codex tab what it decided about the schema" and your agent will go and ask it.</p>
   <div class="wide"><Cast name="rex-agents" label="One question sent to Claude Code, Codex and Antigravity at the same time" poster={16} caption="Asking three agents the same question. It's read-only, so they can't change anything in the repo." /></div>
 
   <h2>Reading another session</h2>
-  <p>You don't always have to interrupt an agent to find out what it's doing. <code>peek</code> reads the other session's log without touching its tab, and most of the time that's enough. If it isn't, you can ask it directly or send the same question to a few agents together.</p>
+  <p>You don't always have to interrupt an agent to find out what it's doing. <code>peek</code> reads the other session's log without touching its tab, and doesn't type anything. If that isn't enough, you can ask it directly or send the same question to a few agents together.</p>
   <pre tabindex="0"><code>rex-agents list
 rex-agents peek @reviewer --turns 6
 rex-agents ask @reviewer "What did you check on the auth flow?" --read-only
@@ -18,12 +18,12 @@ rex-agents fanout --headless --harnesses claude,codex,agy --read-only "Review th
   <h2>Working with your tabs</h2>
   <p>Since it types into other tabs, we made sure that it doesn't:</p>
   <ul>
-    <li>type over something you've half written</li>
+    <li>type over something that's already in the input</li>
     <li>close tabs that it didn't open</li>
     <li>accept a trust or approval prompt for you</li>
     <li>let agents keep asking each other in a loop</li>
   </ul>
 
   <h2>Using it on this site</h2>
-  <p>We asked Claude, Codex and Antigravity to review the plan for these pages before building any of them. They all thought that the recordings matter more than the design, and that you should be able to tell what a tool is without having to hover over it. One of the suggestions was a cream background with serif headings, but we skipped that because every site made with an agent kinda looks like that now :D</p>
+  <p>We asked Claude, Codex and Antigravity to review the plan for these pages before building any of them. They all thought that the recordings matter more than the design, and that you should be able to tell what a tool is without having to hover over it. One of the suggestions was a cream background with serif headings, but a lot of sites made with agents already look like that, so we skipped it.</p>
 </ToolLayout>

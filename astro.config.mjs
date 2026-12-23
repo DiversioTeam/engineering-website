@@ -2,6 +2,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import { siteConfig } from "./site.config.mjs";
+import { socialCards } from "./scripts/social-cards.mjs";
 
 // Pages are served at /page/, and Cloudflare answers /page with a redirect.
 // Templates keep the short form; the built links get the slash.
@@ -23,7 +24,7 @@ const slashLinks = {
 export default defineConfig({
   site: siteConfig.siteUrl,
   output: "static",
-  integrations: [slashLinks],
+  integrations: [slashLinks, socialCards],
   // Preserve Astro 6's HTML whitespace semantics instead of Astro 7's JSX-style compression.
   compressHTML: true,
   build: {

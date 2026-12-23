@@ -4,13 +4,9 @@ import Cast from "../../components/Cast.astro";
 ---
 <ToolLayout slug="local-ci" hook="Runs your repo's checks on your own machine and posts the result to GitHub." description="local-ci runs a repository's own checks on your machine and posts a GitHub status for the exact commit it tested. Open source, for macOS and Linux.">
   <h2>Why we built it</h2>
-  <p>Our laptops are quite fast, and they were mostly sitting idle while we waited for a hosted CI machine to boot, install everything that we already had installed and then tell us about a missing import.</p>
-  <p>With local-ci each repo has its checks in a <code>.local-ci.toml</code>. You run them on your own machine and the result goes to GitHub as a normal commit status. We only use hosted CI for deployments now, so our CI bill is pretty much zero.</p>
+  <p>Our laptops were mostly sitting idle while we waited for a hosted CI machine to boot, install everything that we already had installed and then tell us about a missing import.</p>
+  <p>With local-ci each repo has its checks in a <code>.local-ci.toml</code>. You run them on your own machine and the result goes to GitHub as a normal commit status. We mostly use hosted CI for deployments now, so our CI bill is close to zero.</p>
   <div class="wide"><Cast name="local-ci" label="Running local-ci on a small demo repository, then running it again" poster={11} caption="The first run goes through all the checks, and the second one reuses the result because nothing has changed." /></div>
-
-  <h2>How it tests a commit</h2>
-  <p>The obvious problem with running CI on a laptop is that something can pass only because of what's in your working folder. So local-ci takes a snapshot and tests that instead, which also means you can keep editing or switch branches while it's running. It posts the status only if the commit on GitHub is still the one it tested.</p>
-  <p>If the same files have already passed on another branch or in another worktree, it reuses that result instead of running everything again.</p>
 
   <h2>The config</h2>
   <p>There's nothing in local-ci that's specific to Django, pytest or npm. Each step is a command that either passes or fails, so a full config looks like this:</p>
@@ -28,5 +24,5 @@ timeout = "10m"</code></pre>
   <p>We've kept it this small on purpose, otherwise we'd have to keep updating it for every framework that somebody uses.</p>
 
   <h2>Should you use it?</h2>
-  <p>It works for us because we're a small team and we trust each other to run it. If you get pull requests from people you don't know then you should keep your hosted CI, and for some repos you'd probably want both.</p>
+  <p>It works for us because we're a small team and we trust each other to run it. If you get pull requests from people you don't know, you should keep your hosted CI, and for some repos you'd probably want both.</p>
 </ToolLayout>

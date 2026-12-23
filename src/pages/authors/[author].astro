@@ -24,7 +24,7 @@ const authorPosts = posts.filter((post) => slugifyAuthorName(post.data.author.na
 <PageLayout
   title={author.name}
   description={`Browse all articles by ${author.name} on Diversio Engineering.`}
-  ogImage="/og/blog-index.png"
+  card={{ label: "Writing by", tone: "ink" }}
   socialImageAlt={`${author.name} on Diversio Engineering`}
   currentNav="blog"
 >

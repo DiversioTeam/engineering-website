@@ -34,7 +34,6 @@ export AGENT_SKILLS_REPO_DIR=/absolute/path/to/agent-skills-marketplace
 
 Use this when:
 - `src/data/site-docs.ts` cannot find `plugins/` or `pi-packages/`
-- `scripts/generate-og-images.py` cannot find the source repo
 - you are working from a split-repo or vendored-checkout setup
 
 ## Change `/how-we-work` principles
@@ -45,28 +44,29 @@ Edit:
 Use this for:
 - principles
 - standards
-- higher-level engineering beliefs
+- what we expect from each other, as things people do and not as values
 
-Do **not** put page-specific practice rows here.
+## Add or change an engineering story
 
-## Change `/how-we-work` practice rows
+Edit or add `src/stories/<group>/<slug>.astro`. The group is a tool's slug, `systems` or `how-we-work`.
 
-Edit:
-- `src/data/engineering-practices.ts`
+- `export const story` has the title, one or two sentences (`line`) for lists and the share picture, the order, and `stack` logos.
+- The page `/<group>/<slug>/` and the section on the group's page come from this one file.
+- Put something the reader can try in an `<Exhibit>`. Its script uses `toy()` from `src/scripts/toy.ts`, and the button names match `data-do`. Nothing should start by itself.
+- Read `docs/design-guidelines.md` first, and don't give it the same order as the stories next to it.
+- Write it from what the code really does. Leave out client names, hosts, thresholds, dates of incidents and anything that would help someone get in.
 
-Use this for:
-- the concrete working habits in the practices section
-- related links for each practice
+## Change what you can follow on `/systems`
 
-Only edit `src/pages/how-we-work.astro` if the page structure itself needs to change.
+Edit `src/data/journeys.ts`. Every step is at a slug from `src/data/engineering-stack.ts` or one of our tools, and the build fails if it isn't on the map.
 
 ## Change the stack
 
-Edit `src/data/engineering-stack.ts`. Names only, each one once.
+Edit `src/data/engineering-stack.ts`. Each item has a slug, a name and one sentence about what we use it for. Its logo goes in `public/logos/stack/`.
 
 ## Change how `/agentic-tools` groups the plugins
 
-Edit the groups at the top of `src/pages/agentic-tools.astro`, and the plain one-liners in `src/data/skill-lines.ts`. Anything without a one-liner shows its ASM description.
+Edit the groups at the top of `src/pages/agentic-tools/index.astro`, and the plain one-liners in `src/data/skill-lines.ts`. Anything without a one-liner shows its ASM description.
 
 ## Change blog ordering or featured post behavior
 
@@ -99,11 +99,7 @@ Then rebuild:
 npm run build
 ```
 
-If needed, regenerate OG cards too:
-
-```bash
-uv run --with pillow python scripts/generate-og-images.py
-```
+The share pictures are drawn in the same build.
 
 ## Create a review-only draft URL for a blog post
 
@@ -207,7 +203,7 @@ If the website rendering looks wrong:
 ## Change page-local hero framing for `/how-we-work`, `/tools`, or `/community`
 
 Edit:
-- `src/pages/how-we-work.astro`
+- `src/pages/how-we-work/index.astro`
 - `src/pages/tools/index.astro`
 - `src/pages/community.astro`
 

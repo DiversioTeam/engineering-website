@@ -1,0 +1,36 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 1, title: "Deciding if something is still needed", line: "rextop has to look at a process and tell you if you can close it. If it doesn't know, it says so, and it tells you what it doesn't know." };
+const facts = [["tab", "Its tab is closed", true], ["cpu", "It isn't doing anything", true], ["port", "It's listening on a port", false], ["visitor", "Somebody is connected to it", false], ["agent", "It's a coding agent", false], ["blind", "Rex doesn't answer", false]] as const;
+---
+<p>If you leave a few agents running for a week you'll end up with a lot of old browsers and test servers. <code>top</code> shows you the big ones. It can't tell you if somebody still needs them, and the process doesn't know that either.</p>
+<Exhibit name="verdicts" who="rextop" label="What rextop says about a process, depending on what it knows" start="This is a test server that an agent started two hours ago. Change what we know about it.">
+  <div class="know">
+    <div class="x-row">{facts.map(([id, text, on]) => <label class="x-switch x-card"><input type="checkbox" value={id} checked={on} data-fact />{text}</label>)}</div>
+    <div class="x-card verdict" data-verdict><span class="x-code">node server.js, 412 MB</span><strong data-name>Likely finished</strong><ul data-why><li>Its tab is closed</li><li>Less than 1% CPU since it started</li></ul></div>
+  </div>
+</Exhibit>
+<p>rextop has three answers. It's <strong>in use</strong> if somebody is connected to it. It's <strong>likely finished</strong> if its tab is gone and it's completely silent, with no ports, no connections and less than 1% CPU since it started. Everything else is <strong>can't tell</strong>. Coding agents always go there, because a quiet agent may only be waiting for you.</p>
+<p>This is built into the types in the Rust code, so we don't have to remember it. You can't create a “likely finished” without giving a reason, and you can't create a “can't tell” without saying what's missing.</p>
+<p>rextop asks Rex, the terminal our agents run in, which tabs are open. If Rex doesn't answer, an early version would've thought that all of them were closed. It did the same with connections. Now it assumes that a tab is open and that there are connections, until it knows that there aren't.</p>
+<style>
+  .know { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; } .x-switch { padding: 0.55rem 1rem; } .verdict { display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; padding: 1.5rem; transition: background 250ms, color 250ms; } .verdict strong { font: 700 clamp(1.7rem, 1.1rem + 2vw, 2.6rem)/1.1 var(--font-headline); letter-spacing: -0.03em; } .verdict ul { margin: 0.3rem 0 0 !important; padding-left: 1.2rem !important; } .verdict :global(li) { margin: 0.2rem 0; }
+  @media (max-width: 640px) { .know { grid-template-columns: 1fr; } .verdict { min-height: 13rem; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("verdicts", ({ $, $$, say, changed }) => {
+    const boxes = $$("[data-fact]") as unknown as HTMLInputElement[], card = $("[data-verdict]"), name = $("[data-name]"), why = $("[data-why]"); let first = true;
+    changed(() => {
+      const on = Object.fromEntries(boxes.map((box) => [box.value, box.checked])) as Record<string, boolean>; let verdict: [string, string, string[], string];
+      if (on.visitor) verdict = ["In use", "ok", ["Somebody is connected to it right now"], "Somebody is using it, so please leave it alone."];
+      else {
+        const unknown = [on.blind && "Rex didn't answer, so we don't know if its tab is open", !on.blind && !on.tab && "Its tab is still open", on.agent && "It's an agent, it could be waiting for you", on.port && "It has a port open, but nobody is connected", !on.cpu && "It's still busy with something"].filter(Boolean) as string[];
+        verdict = unknown.length ? ["Can't tell", "hold", unknown, on.blind ? "I can't see the tabs anymore. That doesn't mean they're closed, so I'm not going to guess." : on.agent ? "It's quiet, but so is an agent that's waiting for your answer. You'll have to look." : "I'm missing something here, so have a look yourself before closing it."] : ["Likely finished", "bad", ["Its tab is closed", "Less than 1% CPU since it started", "No ports and no connections"], "Its tab is gone and it hasn't done anything in a while. I'd say you can close it."];
+      }
+      const same = name.textContent === verdict[0]; name.textContent = verdict[0]; card.dataset.is = verdict[1]; why.replaceChildren(...verdict[2].map((text) => { const item = document.createElement("li"); item.textContent = text; return item; }));
+      if (first) { first = false; return; }
+      if (!same) { card.classList.remove("x-pop"); card.getBoundingClientRect(); card.classList.add("x-pop"); } say(verdict[3], card);
+    });
+  });
+</script>

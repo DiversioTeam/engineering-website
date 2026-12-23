@@ -19,9 +19,6 @@ import "../../styles/thread.css";
   <h2>When it doesn't start a review</h2>
   <p>Reviewing a pull request properly takes a while and uses a lot of tokens, so it does the cheap checks first. If there are merge conflicts, failing checks or comments from its last review that nobody has replied to, it adds a label saying so and waits for that to be sorted out.</p>
 
-  <h2>Reviewing the same commit 557 times</h2>
-  <p>We found out in December that it had done 557 full reviews of the same commit on one pull request. GitHub was rejecting the review every time it tried to post it, and it'd start over from scratch. Now it saves the review and only tries to post it again, and gives up after a few attempts.</p>
-
   <h2>How much we use it</h2>
   <p>It started in April and has reviewed almost 2,200 of our pull requests since then. You can't install it because it's tied to how our own repos are set up, but the skill above is open source and works in your own agent too.</p>
 </ToolLayout>

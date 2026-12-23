@@ -4,26 +4,30 @@
 import PageLayout from "../layouts/PageLayout.astro";
 import EmailLink from "../components/EmailLink.astro";
 import { contributors } from "../data/contributors";
-import { smallTools, tools } from "../data/tools";
+import Logo from "../components/tools/Logo.astro";
+import StackLogo from "../components/StackLogo.astro";
+import { smallTools, tools, type Tool } from "../data/tools";
 import { siteConfig } from "../../site.config.mjs";
 const repoUrl = siteConfig.agentSkillsRepoUrl;
-const projects = [...tools.filter((tool) => tool.kind === "open" && tool.slug !== "agent-skills"), ...smallTools];
+const skills = tools.find((tool) => tool.slug === "agent-skills")!;
+const projects = [skills, ...tools.filter((tool) => tool.kind === "open" && tool !== skills), ...smallTools];
 ---
-<PageLayout title="Contribute" description="Where to report a problem, send a pull request or reach the Diversio Engineering team about our open source tools." ogImage="/og/community.png" socialImageAlt="Contribute to Diversio Engineering's open source tools">
-  <div class="wrap page">
-    <h1>Contribute</h1>
-    <p class="lead">Issues and pull requests are welcome on anything of ours that's public. Most of the activity is in Agent Skills, so that's the easiest place to start.</p>
-    <ul class="links">
-      <li><a href={`${repoUrl}/issues`}>Report a problem</a><span>Like a doc that's wrong, a skill that does the wrong thing or a tool that crashes.</span></li>
-      <li><a href={`${repoUrl}/pulls`}>Send a pull request</a><span>Keep it small if you can, and mention what problem it solves.</span></li>
-      <li><a href={`${repoUrl}/blob/main/CONTRIBUTING.md`}>Read the contributor guide</a><span>How packages are laid out and which checks to run.</span></li>
-      <li><a href="/security">Report a security issue</a><span>Please use this instead of a public issue.</span></li>
-    </ul>
-    <h2>Repositories</h2>
-    <ul class="links">
-      <li><a href={repoUrl}>agent-skills-marketplace</a><span>Skills, plugins and Pi packages.</span></li>
-      {projects.map((project) => <li><a href={project.repo}>{project.name}</a><span>{project.line}</span></li>)}
-    </ul>
+<PageLayout title="Contribute" description="Where to report a problem, send a pull request or reach the Diversio Engineering team about our open source tools." card={{ title: "Contribute to our open source tools", line: "Issues and pull requests are welcome on all of them.", characters: ["local-ci", "rex-agents", "rextop", "site-lens", "agent-skills", "pi-cmux"], tone: "lime" }} socialImageAlt="Contribute to Diversio Engineering's open source tools">
+  <header class="head"><div class="wrap">
+    <div><h1>Contribute</h1><p>Issues and pull requests are welcome on anything of ours that's public. Most of the activity is in Agent Skills, so that's the easiest place to start.</p></div>
+    <div class="crowd">{projects.filter((project) => "slug" in project).slice(0, 4).map((project) => <span data-poke><Logo name={(project as Tool).slug} /></span>)}</div>
+  </div></header>
+  <section class="wrap ways" aria-label="Ways to help"><ul role="list">
+    <li><a href={`${repoUrl}/issues`}>Report a problem</a><p>Like a doc that's wrong, a skill that does the wrong thing or a tool that crashes.</p></li>
+    <li><a href={`${repoUrl}/pulls`}>Send a pull request</a><p>Keep it small if you can, and mention what problem it solves.</p></li>
+    <li><a href={`${repoUrl}/blob/main/CONTRIBUTING.md`}>Read the contributor guide</a><p>How packages are laid out and which checks to run.</p></li>
+    <li><a href="/security">Report a security issue</a><p>Please use this instead of a public issue.</p></li>
+  </ul></section>
+  <section class="repos on-wash" aria-labelledby="repos"><div class="wrap">
+    <h2 id="repos">Repositories</h2>
+    <ul role="list">{projects.map((project) => <li data-poke><span class="mark">{"slug" in project ? <Logo name={(project as Tool).slug} /> : <StackLogo slug="github" size="4rem" />}</span><div><h3><a href={project.repo}>{project.name}</a></h3><p>{project.line}</p><p class="links"><a href={`${project.repo}/issues`}>Issues</a> <a href={`${project.repo}/pulls`}>Pull requests</a></p></div></li>)}</ul>
+  </div></section>
+  <div class="wrap rest">
     {contributors.length > 1 && <>
     <h2>People who've committed to this site</h2>
     <p>{contributors.map((person, index) => <>{index > 0 && ", "}{person.github ? <a href={person.github}>{person.name}</a> : person.name}</>)}.</p>
@@ -33,14 +37,11 @@ const projects = [...tools.filter((tool) => tool.kind === "open" && tool.slug !=
   </div>
 </PageLayout>
 <style>
-  .page { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) var(--space-3xl); }
-  h1 { font-size: clamp(3rem, 2rem + 5vw, 5.5rem); line-height: 1; letter-spacing: -0.035em; font-weight: 700; margin-bottom: 1.25rem; }
-  .lead { max-width: 42rem; font-size: 1.25rem; line-height: 1.55; color: var(--color-text-secondary); }
-  h2 { margin: 3.5rem 0 1rem; font-size: var(--text-headline-md); font-weight: 700; letter-spacing: -0.025em; }
-  .links { list-style: none; padding: 0; margin-top: 2rem; }
-  h2 + .links { margin-top: 0; }
-  .links li { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 0.25rem 2rem; padding: 1.1rem 0; border-top: var(--border-hairline); }
-  .links a { font: 600 1.125rem/1.4 var(--font-headline); }
+  .head { padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); background: #dce973; color: var(--ink); } .head .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 5rem); align-items: center; } .head p { max-width: 36rem; font-size: 1.25rem; line-height: 1.55; }
+  h1 { font-size: clamp(3rem, 2rem + 5vw, 5.5rem); line-height: 1; letter-spacing: -0.035em; font-weight: 700; margin-bottom: 1.25rem; } .crowd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; align-items: end; }
+  ul { padding: 0; list-style: none; } .ways ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 2rem; padding-block: var(--space-3xl); } .ways a { font: 700 1.3rem/1.3 var(--font-headline); letter-spacing: -0.02em; } .ways p { margin-top: 0.4rem; line-height: 1.6; }
   a { text-decoration: underline; text-underline-offset: 0.2em; }
-  @media (max-width: 700px) { .links li { grid-template-columns: 1fr; } }
+  .repos { padding-block: var(--space-3xl); } h2 { font-size: var(--text-headline-lg); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; } .repos ul { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem clamp(2rem, 5vw, 5rem); margin-top: 2.25rem; } .repos li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.5rem; align-items: center; } .mark { justify-self: center; width: 100%; display: grid; justify-items: center; } h3 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; } .repos p { margin-top: 0.25rem; line-height: 1.55; } .links a { display: inline-block; margin-right: 1rem; padding: 0.4rem 0; font-weight: 600; }
+  .rest { padding-block: 1rem var(--space-3xl); } .rest h2 { margin: 3rem 0 0.75rem; font-size: var(--text-headline-md); }
+  @media (max-width: 860px) { .head .wrap, .repos ul { grid-template-columns: 1fr; } } @media (max-width: 480px) { .repos li { grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; } }
 </style>

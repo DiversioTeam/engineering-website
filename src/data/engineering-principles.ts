@@ -5,33 +5,33 @@ export interface EngineeringPrinciple {
 
 export const engineeringPrinciples: EngineeringPrinciple[] = [
   {
-    label: "Put Diversio and clients first",
+    label: "Doing the extra work ourselves",
     description:
-      "We pick what's best for the company and the people using the product, even when it's more work for us.",
+      "When something would be easier for the people using the product but more work for us, we do the extra work.",
   },
   {
-    label: "High ownership beats waiting",
+    label: "Fixing a problem you notice",
     description:
-      "If you see something broken then have a go at fixing it, and ask for help if you're stuck.",
+      "If you see something broken, try to fix it, and ask for help if you're stuck.",
   },
   {
-    label: "Curiosity should reach the whole system",
+    label: "Finding out why something broke",
     description:
       "When something breaks we try to find out why it happened, even if that means going through parts of the system we don't usually work on.",
   },
   {
-    label: "Respect and humility make the team stronger",
+    label: "Helping people outside engineering",
     description:
-      "Anyone can have the better idea so we listen to each other, and we make time to help people outside engineering too.",
+      "People from other teams ask us for help or notice that something looks wrong. We make time for that, and listen when they have a better idea.",
   },
   {
-    label: "Details matter, especially under pressure",
+    label: "Checking things when you're in a hurry",
     description:
-      "Small misses usually turn into bigger ones at a bad time, so we try to stay calm and still check things properly.",
+      "Small mistakes usually turn into bigger ones at a bad time, so everything still goes through the checks and a review.",
   },
   {
-    label: "Keep learning and think long term",
+    label: "Avoiding repeat work",
     description:
-      "We'd rather spend a bit longer on something now than redo it in six months, and what we learn goes into a doc or a tool.",
+      "We spend more time on something now if it means that we don't have to redo it in six months. What we learn goes into a doc or a tool.",
   },
 ];

@@ -1,0 +1,17 @@
+/* The reading column of a tool page or a story. class="wide" gets more room. */
+.story { display: grid; grid-template-columns: minmax(var(--space-margin), 1fr) minmax(0, 14rem) minmax(0, 44rem) minmax(0, 14rem) minmax(var(--space-margin), 1fr); padding: clamp(3rem, 2rem + 4vw, 5.5rem) 0; color: var(--color-text-secondary); font-size: 1.125rem; line-height: 1.7; }
+.story > * { grid-column: 3; }
+.story > .wide { grid-column: 2 / 5; margin-block: 2rem 2.5rem; }
+.story > h2 { margin: 2.25rem 0 0.75rem; font-size: var(--text-headline-md); font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; color: var(--ink); }
+.story > h2:first-child { margin-top: 0; }
+.story > p { margin-bottom: 1.1rem; }
+.story > :is(ul, ol) { padding-left: 1.3rem; margin-bottom: 1.25rem; }
+.story li { margin-bottom: 0.5rem; }
+.story li::marker { color: var(--purple); }
+.story p a, .story li a, .story figcaption a { text-decoration: underline; text-underline-offset: 0.2em; }
+.story :not(pre) > code { padding: 0.1em 0.35em; border-radius: 4px; background: var(--mist); font-size: 0.88em; color: var(--ink); overflow-wrap: anywhere; }
+.story > pre { max-width: 100%; margin: 0.5rem 0 1.5rem; padding: 1.25rem 1.4rem; overflow-x: auto; border-radius: var(--radius-lg); background: var(--ink); color: var(--mist); font: 450 0.9375rem/1.7 var(--font-code); }
+.story figure:not(.exhibit) img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--color-hairline); }
+.story figcaption { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.55; }
+@media (max-width: 1100px) { .story { grid-template-columns: var(--space-margin) 0 minmax(0, 1fr) 0 var(--space-margin); } }
+@media (max-width: 1100px) and (min-width: 760px) { .story > :not(.wide) { max-width: 44rem; } }

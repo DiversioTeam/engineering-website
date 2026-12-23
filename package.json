@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check-homepage.mjs && node scripts/check-tool-pages.mjs",
+    "build": "node scripts/check-writing.mjs && astro build && node scripts/check-homepage.mjs && node scripts/check-tool-pages.mjs && node scripts/check-sharing.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -14,5 +14,11 @@
   },
   "dependencies": {
     "astro": "^7.1.0"
+  },
+  "devDependencies": {
+    "@fontsource/noto-sans": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.67.1"
   }
 }

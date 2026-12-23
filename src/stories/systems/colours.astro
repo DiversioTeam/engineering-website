@@ -1,0 +1,45 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 6, area: "Design system", title: "Making any brand colour readable", line: "In one of our apps, companies can use their own brand colour. Some of those are pale yellow, so our design system adjusts a colour until you can read the text on it.", stack: ["react", "typescript", "storybook", "figma"] };
+---
+<p>If companies can pick their own colour, some of them will pick a pale yellow. It can look great in a logo, but you can't read white text on it.</p>
+<p>We don't want to reject somebody's brand colour, so we keep it and adjust it where the text needs more contrast.</p>
+<Exhibit name="colours" who="diversio" label="A brand colour being adjusted until it can be read" start="Pick your brand colour, the paler the better.">
+  <Fragment slot="controls"><label class="pick"><input type="color" value="#ffe45c" data-colour /> Your colour</label><button class="x-button x-button--quiet" type="button" data-do="hard">Give me a hard one</button><label class="x-switch"><input type="checkbox" name="colours-dark" value="on" />Dark mode</label></Fragment>
+  <div class="pages">
+    <div class="page" data-page="raw"><strong>What you picked</strong><span class="go">Join the session</span><span class="link">Read the questions</span><small data-raw></small></div>
+    <div class="page" data-page="fit"><strong>What we use</strong><span class="go">Join the session</span><span class="link">Read the questions</span><small data-fit></small></div>
+  </div>
+  <div class="walk" data-walk aria-hidden="true"></div>
+</Exhibit>
+<p>The colour goes 1% at a time towards black, or towards white in dark mode, and we stop as soon as it passes the contrast that WCAG asks for. That's 4.5 to 1 for text, and 3 to 1 for a button against the page behind it. If your colour was already fine, nothing happens to it.</p>
+<p>Buttons and links are calculated separately because they have different limits. Colours that mean something, like green for a correct answer, never change. Otherwise a company with a red logo would get red ticks.</p>
+<p>It's one small function without any dependencies, and the demo above runs the same calculation in your browser.</p>
+<style>
+  .pick { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 500; cursor: pointer; } .pick input { width: 3.4rem; height: 2.75rem; padding: 3px; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; cursor: pointer; }
+  .pages { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; } .page { display: grid; justify-items: start; gap: 0.9rem; padding: 1.4rem; border-radius: 16px; background: var(--page, #fff); color: var(--text, #231052); transition: background 200ms; } .go { padding: 0.75rem 1.4rem; border-radius: 999px; background: var(--fill, #ffe45c); color: var(--on, #fff); font-weight: 600; } .link { color: var(--link, #ffe45c); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; } small { font-size: 0.875rem; }
+  .walk { display: flex; height: 2.4rem; margin-top: 1rem; border-radius: 10px; overflow: hidden; background: #fff; } .walk :global(i) { flex: 1; min-width: 0; } @media (max-width: 640px) { .page { padding: 1rem; } .go { padding: 0.65rem 0.9rem; font-size: 0.9375rem; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("colours", ({ $, press, say, value, changed }) => {
+    type Rgb = [number, number, number];
+    const input = $("[data-colour]") as unknown as HTMLInputElement, hard = ["#ffe45c", "#c8f7dc", "#ffd1e8", "#f5f5f5", "#1a1030", "#9fe8ff"]; let at = 0, first = true, spoken = "";
+    const parse = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb, css = (rgb: Rgb) => `rgb(${rgb.map(Math.round).join(" ")})`;
+    const light = (rgb: Rgb) => { const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const contrast = (a: Rgb, b: Rgb) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+    const move = (rgb: Rgb, to: number, step: number) => rgb.map((v) => v + (to - v) * step / 100) as Rgb;
+    const white: Rgb = [255, 255, 255], ink: Rgb = [35, 16, 82];
+    const show = () => {
+      const dark = value("dark") === "on", page: Rgb = dark ? [24, 12, 56] : white, to = dark ? 255 : 0, brand = parse(input.value), textOn = (fill: Rgb) => (contrast(fill, white) >= contrast(fill, ink) ? white : ink);
+      const walk = (passes: (rgb: Rgb) => boolean) => { let step = 0; while (step < 100 && !passes(move(brand, to, step))) step++; return step; };
+      const link = walk((rgb) => contrast(rgb, page) >= 4.5), fill = walk((rgb) => contrast(rgb, page) >= 3 && contrast(rgb, textOn(rgb)) >= 4.5), linkColour = move(brand, to, link), fillColour = move(brand, to, fill);
+      for (const [name, f, on, l] of [["raw", brand, white, brand], ["fit", fillColour, textOn(fillColour), linkColour]] as const) { const box = $(`[data-page=${name}]`); Object.entries({ "--page": css(page), "--text": css(dark ? white : ink), "--fill": css(f), "--on": css(on), "--link": css(l) }).forEach(([key, colour]) => box.style.setProperty(key, colour)); }
+      $("[data-raw]").textContent = `The contrast is ${contrast(brand, page).toFixed(1)} to 1`; $("[data-fit]").textContent = `The contrast is ${contrast(linkColour, page).toFixed(1)} to 1`;
+      $("[data-walk]").replaceChildren(...Array.from({ length: Math.max(link, fill) + 1 }, (_, step) => { const bar = document.createElement("i"); bar.style.background = css(move(brand, to, step)); return bar; }));
+      if (first) { first = false; return; }
+      const text = !link && !fill ? "That one was fine already, so I didn't touch it." : `I moved it ${link}% for the links and ${fill}% for the buttons, and stopped there.`; if (text !== spoken) say((spoken = text), $("[data-page=fit]"));
+    };
+    changed(show); press("hard", () => { input.value = hard[++at % hard.length]; show(); });
+  });
+</script>

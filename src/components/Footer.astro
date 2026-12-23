@@ -1,32 +1,88 @@
 ---
+// Everyone we've built, standing on what they run on. The logos are links to the tools.
 import { siteConfig } from "../../site.config.mjs";
 import BrandLockup from "./BrandLockup.astro";
+import EmailLink from "./EmailLink.astro";
+import Logo from "./tools/Logo.astro";
+import StackLogo from "./StackLogo.astro";
+import { tools } from "../data/tools";
+import { ground } from "../data/engineering-stack";
+const sizes: Record<string, number> = { "dev-center": 1.15, courage: 1.25, "little-person": 1.05, "agent-skills": 1.05, "rex-agents": 1.05, naboo: 0.85, "just-dev": 0.75, launchpad: 0.85, "survey-validator": 0.85, "pi-cmux": 0.85 };
+const awake = tools.filter((tool) => tool.kind !== "retired"), asleep = tools.filter((tool) => tool.kind === "retired");
 const groups = [
-  { title: "Tools", links: [["All tools", "/tools"], ["Dev Center", "/tools/dev-center"], ["Courage", "/tools/courage"], ["little-person", "/tools/little-person"], ["local-ci", "/tools/local-ci"], ["rex-agents", "/tools/rex-agents"], ["rextop", "/tools/rextop"], ["Site Lens", "/tools/site-lens"], ["Agent Skills", "/agentic-tools"], ["Skill docs", "/docs"]] },
-  { title: "Team", links: [["How we work", "/how-we-work"], ["Interns", "/internships"], ["Writing", "/blog"], ["Contribute", "/community"]] },
+  { title: "Engineering", links: [["Systems", "/systems"], ["How we work", "/how-we-work"], ["Interns", "/internships"], ["Writing", "/blog"]] },
+  { title: "Tools", links: [["All tools", "/tools"], ["Agent Skills", "/agentic-tools"], ["Skill docs", "/docs"], ["Contribute", "/community"]] },
   { title: "Elsewhere", links: [["GitHub", siteConfig.githubUrl], ["Diversio.com", "https://diversio.com"], ["Report a security issue", "/security"], ["Terms", "/terms"]] },
 ] as const;
 ---
 <footer class="footer">
-  <div class="wrap inner">
-    <BrandLockup href="/" ariaLabel="Diversio Engineering home" compact={true} />
-    <nav aria-label="Footer">
-      {groups.map((group) => (
-        <div>
-          <h2>{group.title}</h2>
-          <ul>{group.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
-        </div>
+  <div class="sky">
+    <nav class="wrap crowd" aria-label="All tools" data-crowd>
+      {[...awake, ...asleep].map((tool) => (
+        <a href={tool.href} style={`--scale:${sizes[tool.slug] ?? 1}`}><span class="stand"><Logo name={tool.slug} /></span><span class="name">{tool.name}</span></a>
       ))}
     </nav>
   </div>
+  <div class="ground">
+    <div class="wrap strata" aria-label="What it all runs on" role="group">
+      {ground.map((item) => <a href={`/systems#${item.layer}`} title={item.name}><StackLogo slug={item.slug} name={item.name} size="2.75rem" /></a>)}
+    </div>
+    <div class="wrap inner">
+      <div class="about">
+        <BrandLockup href="/" ariaLabel="Diversio Engineering home" />
+        <p>We're the engineers behind Diversio. Every character here is a tool that we've built, and the logos are what our product and those tools run on.</p>
+        <EmailLink plain label="Email the engineering team" />
+      </div>
+      {groups.map((group) => (
+        <nav aria-label={group.title}>
+          <h2>{group.title}</h2>
+          <ul>{group.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+        </nav>
+      ))}
+    </div>
+  </div>
 </footer>
 <style>
-  .footer { margin-top: auto; padding: 3.5rem 0 3rem; background: var(--mist); }
-  .inner { display: grid; grid-template-columns: 1fr 2.4fr; gap: 2.5rem; align-items: start; }
-  nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-  h2 { font: 700 1rem var(--font-headline); color: var(--ink); margin-bottom: 0.5rem; }
-  ul { list-style: none; padding: 0; margin: 0; }
-  li a { display: inline-block; padding: 0.35rem 0; color: var(--color-text-secondary); }
-  li a:hover { color: var(--purple); text-decoration: underline; text-underline-offset: 0.2em; }
-  @media (max-width: 760px) { .inner { grid-template-columns: 1fr; } nav { grid-template-columns: 1fr 1fr; } }
+  .footer { margin-top: auto; }
+  .sky { padding-top: clamp(3.5rem, 2rem + 3vw, 5rem); background: linear-gradient(var(--paper), var(--wash) 55%); overflow: hidden; }
+  .crowd { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.25rem; }
+  .crowd a { position: relative; flex: 1 1 0; min-width: 0; display: grid; justify-items: center; text-align: center; color: var(--ink); }
+  .stand { display: block; width: calc(clamp(3rem, 6.6vw, 6rem) * var(--scale)); margin-bottom: -4px; }
+  .name { position: absolute; bottom: calc(100% + 0.35rem); left: 50%; padding: 0.3rem 0.65rem; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 0.875rem; font-weight: 600; white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); transition: opacity 150ms, transform 250ms cubic-bezier(.2, 1.6, .4, 1); pointer-events: none; }
+  .crowd a:is(:hover, :focus-visible) { z-index: 1; }
+  .crowd a:is(:hover, :focus-visible) .name { opacity: 1; transform: translate(-50%, 0); }
+  .crowd a:first-child .name { left: 0; transform: translate(0, 6px); } .crowd a:first-child:is(:hover, :focus-visible) .name { transform: none; }
+  .crowd a:last-child .name { left: auto; right: 0; transform: translate(0, 6px); } .crowd a:last-child:is(:hover, :focus-visible) .name { transform: none; }
+  .ground { background: var(--ink); color: #d9d2f5; border-top: 10px solid var(--purple-deep); }
+  .strata { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; padding-block: 1.75rem; }
+  .strata a { transition: transform 300ms cubic-bezier(.2, 1.8, .4, 1); }
+  .strata a:is(:hover, :focus-visible) { transform: translateY(-8px); }
+  .inner { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 2.5rem; padding-block: 2.5rem 3.5rem; border-top: 1px solid rgba(245, 244, 251, 0.16); }
+  .about p { max-width: 20rem; margin: 1.1rem 0 0.9rem; line-height: 1.6; }
+  .ground :global(.brand), .ground :global(.brand .product) { color: var(--paper); }
+  .ground :global(.brand .who path) { fill: #937dff; }
+  .ground :is(li a, .about :global(a:not(.brand))) { color: #f5f4fb; }
+  .about :global(a:not(.brand)) { text-decoration: underline; text-underline-offset: 0.22em; }
+  h2 { margin-bottom: 0.5rem; font: 700 1.0625rem var(--font-headline); color: var(--paper); }
+  ul { list-style: none; padding: 0; }
+  li a { display: inline-block; padding: 0.4rem 0; }
+  li a:hover { color: var(--tangerine); text-decoration: underline; text-underline-offset: 0.22em; }
+  @media (max-width: 760px) {
+    .crowd { flex-wrap: wrap; justify-content: center; gap: 1.25rem 0; }
+    .crowd a { flex: 0 0 20%; }
+    .stand { width: calc(3.4rem * var(--scale)); }
+    .strata { justify-content: flex-start; }
+    .inner { grid-template-columns: 1fr 1fr; }
+    .about { grid-column: 1 / -1; }
+  }
 </style>
+<script>
+  import { characters } from "../scripts/alive";
+  // They notice you when you get to the bottom, one after the other.
+  const crowd = document.querySelector<HTMLElement>("[data-crowd]")!;
+  new IntersectionObserver((entries, observer) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    crowd.querySelectorAll<SVGSVGElement>("svg[data-logo]").forEach((svg, index) => setTimeout(() => characters.get(svg)?.startle(1), 150 + index * 90));
+  }, { threshold: 0.6 }).observe(crowd);
+</script>

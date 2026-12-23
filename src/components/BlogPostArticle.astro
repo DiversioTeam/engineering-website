@@ -1,4 +1,5 @@
 ---
+import PostArt from "./PostArt.astro";
 import { formatEditorialDate } from "../utils/format-date";
 import { getAuthorHref } from "../utils/authors";
 import type { BlogPost } from "../utils/blog-posts";
@@ -143,6 +144,7 @@ const isRepost = post.data.sourceType === "repost";
         )}
       </header>
 
+      {!visibleHeroImage && <div class="post-hero" data-poke><PostArt slug={post.data.slug ?? post.id} /></div>}
       {visibleHeroImage && (
         <figure class="post-hero">
           <img src={visibleHeroImage} alt={post.data.title} loading="eager" />

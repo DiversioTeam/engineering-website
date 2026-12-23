@@ -1,10 +1,12 @@
 ---
 import PageLayout from "../layouts/PageLayout.astro";
 import Logo from "../components/tools/Logo.astro";
+import NabooYears from "../components/NabooYears.astro";
+import StackLogo from "../components/StackLogo.astro";
 import EmailLink from "../components/EmailLink.astro";
 import { internshipProgramSnapshot, internshipStories } from "../data/internship-stories";
 ---
-<PageLayout title="Interns" description="Interns at Diversio Engineering work on the real product and the real tools. What they've built, how it usually goes and who does well here." ogImage="/og/internships.png" socialImageAlt="Interns at Diversio Engineering" currentNav="internships">
+<PageLayout title="Interns" description="Interns at Diversio Engineering work on the real product and the real tools. What they've built, how it usually goes and who does well here." card={{ title: "Internships at Diversio", line: "Interns work on the same codebase as the rest of us, and what they build goes to production.", characters: ["naboo"], tone: "sand" }} socialImageAlt="Interns at Diversio Engineering" currentNav="internships">
   <header class="on-wash head">
     <div class="wrap head-grid">
       <div>
@@ -15,45 +17,40 @@ import { internshipProgramSnapshot, internshipStories } from "../data/internship
     </div>
   </header>
 
-  <section class="wrap block naboo" aria-labelledby="naboo">
-    <h2 id="naboo">Naboo</h2>
-    <div class="prose">
-      <p>Back in 2022 someone on the team had to keep track of what every pull request still needed, like if it was reviewed, if CI had passed, whether it's safe to merge and who needs to know about it.</p>
-      <p>One of our interns built Naboo to do that. It listened to GitHub, explained CI failures, flagged risky merges and posted our releases to Slack, and we ended up using it for four years.</p>
-      <p>This year we moved most of that to <a href="/tools/local-ci">local-ci</a> and <a href="/tools/courage">Courage</a>, so it only has one small job on GitHub now.</p>
-    </div>
+  <section class="wrap block" aria-labelledby="naboo">
+    <h2 id="naboo">Naboo, from the first commit to now</h2>
+    <p class="intro">Back in 2022 someone on the team had to keep track of what every pull request still needed, like if it was reviewed, if CI had passed and who needs to know about it. One of our interns built Naboo to do that, and we ended up using it for four years.</p>
+    <NabooYears />
+    <p class="intro">This year we moved most of it to <a href="/tools/local-ci">local-ci</a> and <a href="/tools/courage">Courage</a>. Both of them started from what we learned with Naboo, like that a check result has to belong to one exact commit.</p>
   </section>
 
-  <section class="wrap block" aria-labelledby="others">
+  <section class="on-ink block" aria-labelledby="others"><div class="wrap">
     <h2 id="others">What others have worked on</h2>
     <div class="stories">
       {internshipStories.map((story) => (
-        <article><h3>{story.title}</h3>{story.paragraphs.map((paragraph) => <p>{paragraph}</p>)}<p class="with">Worked with {story.workedWith}.</p></article>
+        <article><div class="logos">{story.stack.map((slug) => <StackLogo {slug} size="3.5rem" />)}</div><h3>{story.title}</h3>{story.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</article>
       ))}
     </div>
+  </div></section>
+
+  <section class="wrap block" aria-labelledby="goes">
+    <h2 id="goes">How it usually goes</h2>
+    <ol class="path" role="list">
+      <li data-poke><span><Logo name="dev-center" /></span><h3>First you learn the system</h3><p>You run the whole product on your own machine, find out who uses it and how the different parts talk to each other. Breaking it is fine, it's only your copy.</p></li>
+      <li data-poke><span><Logo name="local-ci" /></span><h3>Then you ship something small</h3><p>It should be useful to somebody. It goes through the same checks and the same review as everyone else's code, and then to production.</p></li>
+      <li data-poke><span><Logo name="courage" /></span><h3>After that you take on more</h3><p>This could be data flows, platform work or tools, and how far it goes is mostly up to you.</p></li>
+    </ol>
   </section>
 
-  <section class="mist block" aria-labelledby="goes">
-    <div class="wrap two">
-      <div>
-        <h2 id="goes">How it usually goes</h2>
-        <ol>
-          <li><strong>First you learn the system.</strong> What the product does, who uses it and how the different parts talk to each other.</li>
-          <li><strong>Then you ship something small.</strong> It should be useful, and it goes through a proper review and then to production.</li>
-          <li><strong>After that you take on more.</strong> This could be data flows, platform work or tools, and how far it goes is mostly up to you.</li>
-        </ol>
-      </div>
-      <div>
-        <h2>Who does well here</h2>
-        <ul>
-          <li>People who want to know how the whole system works.</li>
-          <li>People who notice small things and bring them up.</li>
-          <li>People who can stay calm when something breaks and look for the cause.</li>
-          <li>People who are okay with being wrong. Happens to us quite often too.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+  <section class="mist block" aria-labelledby="who"><div class="wrap who">
+    <h2 id="who">Who does well here</h2>
+    <ul role="list">
+      <li>People who want to know how the whole system works.</li>
+      <li>People who notice small things and bring them up.</li>
+      <li>People who want to find the cause when something breaks.</li>
+      <li>People who are okay with saying that they were wrong.</li>
+    </ul>
+  </div></section>
 
   <section class="wrap block" aria-labelledby="ask">
     <h2 id="ask">Questions</h2>
@@ -69,18 +66,10 @@ import { internshipProgramSnapshot, internshipStories } from "../data/internship
   .block { padding-block: var(--space-3xl); }
   h2 { font-size: var(--text-headline-lg); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
   h3 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 0.75rem; }
-  .naboo { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); padding-bottom: 0; }
-  p { line-height: 1.7; }
-  .prose p, .stories p { margin-bottom: 1rem; font-size: 1.0625rem; color: var(--color-text-secondary); max-width: 44rem; }
-  .prose p { font-size: 1.125rem; }
-  .prose a, .ask a { text-decoration: underline; text-underline-offset: 0.2em; }
-  .stories { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem clamp(2rem, 6vw, 6rem); margin-top: 2rem; }
-  .stories .with { font-size: 0.9375rem; color: var(--color-text-muted); }
-  .mist { background: var(--mist); }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); }
-  .two :is(ol, ul) { margin-top: 1.25rem; padding-left: 1.3rem; }
-  .two li { margin-bottom: 0.9rem; font-size: 1.0625rem; line-height: 1.6; }
-  .two li::marker { color: var(--purple); font-weight: 700; }
+  p { line-height: 1.65; } .intro { max-width: 46rem; margin-top: 1rem; font-size: 1.125rem; } .intro a, .ask a { text-decoration: underline; text-underline-offset: 0.2em; } ol + .intro { margin-top: 2rem; }
+  .stories { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); margin-top: 2rem; } .stories p { margin-bottom: 1rem; font-size: 1.0625rem; } .logos { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.25rem; }
+  .path { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 4vw, 4rem); margin-top: 2rem; padding: 0; list-style: none; } .path span { display: block; width: 9rem; height: 9rem; margin-bottom: 1rem; } .path p { font-size: 1.0625rem; }
+  .mist { background: var(--mist); } .who { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.4fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); } .who ul { padding: 0; list-style: none; } .who li { padding: 0.9rem 0; border-top: var(--border-hairline); font: 600 clamp(1.15rem, 1rem + 0.7vw, 1.5rem)/1.35 var(--font-headline); letter-spacing: -0.015em; } .who li:first-child { border: 0; padding-top: 0; }
   .ask { margin-top: 1rem; max-width: 44rem; font-size: 1.125rem; }
-  @media (max-width: 760px) { .head-grid, .naboo, .stories, .two { grid-template-columns: 1fr; } .sleeper { max-width: 9rem; justify-self: start; } }
+  @media (max-width: 760px) { .head-grid, .stories, .path, .who { grid-template-columns: 1fr; } .sleeper { max-width: 9rem; justify-self: start; } }
 </style>

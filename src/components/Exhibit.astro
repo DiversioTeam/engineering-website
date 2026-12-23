@@ -1,0 +1,19 @@
+---
+// Something to try inside a story. The tool stands next to it and says what just happened.
+// The picture goes in the default slot, buttons and switches in "controls". What it does is
+// in the story's own <script>, using toy() from src/scripts/toy.ts.
+// Without JavaScript you get the first picture and the first line, and no controls.
+import Logo from "./tools/Logo.astro";
+import "../styles/exhibits.css";
+export interface Props { name: string; who: string; label: string; start: string; note?: string }
+const { name, who, label, start, note } = Astro.props;
+---
+<figure class="exhibit wide" data-exhibit={name} aria-label={label}>
+  <div class="x-controls" data-controls><slot name="controls" /></div>
+  <div class="x-stage"><slot /></div>
+  <div class="x-foot">
+    <span class="x-who" data-poke><Logo name={who} /></span>
+    <p class="x-say" data-say aria-live="polite">{start}</p>
+  </div>
+  {note && <figcaption>{note}</figcaption>}
+</figure>

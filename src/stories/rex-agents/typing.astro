@@ -1,0 +1,45 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 1, title: "Typing into another agent's tab", line: "rex-agents asks another agent something by typing into its tab. If you're typing there too, pressing Enter at the wrong moment would send half of your sentence." };
+---
+<p>There's no API for asking a running agent something, so rex-agents does what you would do. It pastes the question into the other tab and presses Enter.</p>
+<p>That used to be a single command. But Rex, the terminal all of them run in, only tells you that it has queued your paste, and not when it has shown up in the agent's editor. If you press Enter right away you might send an empty message, or half of one, or whatever somebody was in the middle of writing.</p>
+<Exhibit name="typing" who="rex-agents" label="Pasting a question into another agent's tab, one step at a time" start="Send the question, and try typing into the tab yourself while I do it.">
+  <Fragment slot="controls"><button class="x-button" type="button" data-do="send">Send the question</button><button class="x-button x-button--quiet" type="button" data-do="type">Type something in there</button><button class="x-button x-button--quiet" type="button" data-do="clear">Clear the tab</button></Fragment>
+  <div class="two">
+    <ol class="x-row" role="list">{["Is anything typed there already?", "Paste it, once", "Can we see all of it?", "Look at everything again", "Press Enter"].map((step) => <li class="x-chip" data-step>{step}</li>)}</ol>
+    <div class="tab"><p class="bar"><span></span>@reviewer</p><div class="talk" data-talk><p>Ready.</p></div><p class="input"><b>›</b> <span data-input></span><i></i></p></div>
+  </div>
+</Exhibit>
+<p>Pasting and pressing Enter are two separate steps now. It checks that nothing is typed there, pastes the question once, and then reads the screen every 40 milliseconds until it can see the whole thing. Right before Enter it checks everything again. If anything is different, it stops and leaves the text there for you.</p>
+<p>We changed it after Rex 1.0.1 stopped accepting the flag we were using. Our tests didn't notice, because they had a fake version of exactly that part, and <code>rex-agents doctor</code>, the command that checks your setup, said that everything was fine. Now it really checks that a paste arrives.</p>
+<p>There's still a tiny gap between the last look and Enter. Anything you type in that moment gets sent too, and we don't know how to prevent that from the outside.</p>
+<style>
+  .two { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1rem, 3vw, 2.25rem); } ol { list-style: none; padding: 0 !important; margin: 0 !important; align-content: start; gap: 0.5rem !important; } li { margin: 0 !important; padding: 0.55rem 1rem !important; }
+  .tab { display: flex; flex-direction: column; min-height: 15rem; border-radius: 14px; background: var(--ink); color: #f5f4fb; overflow: hidden; } .tab p { margin: 0; } .bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; background: #160a36; font-weight: 600; } .bar span { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #36b37e; }
+  .talk { flex: 1; display: grid; align-content: end; gap: 0.4rem; padding: 0.9rem 1rem; font: 450 0.9375rem/1.55 var(--font-code); } .talk :global(p) { margin: 0; } .input { padding: 0.8rem 1rem; border-top: 1px solid rgba(255,255,255,.2); font: 450 0.9375rem/1.55 var(--font-code); min-height: 3.2rem; overflow-wrap: anywhere; } .input i { display: inline-block; width: 0.55rem; height: 1.1rem; vertical-align: -0.2rem; background: var(--tangerine); }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("typing", ({ $, $$, press, say, run, root }) => {
+    const steps = $$("[data-step]"), input = $("[data-input]"), talk = $("[data-talk]"), question = "Did you check the login flow?", human = ["wait, ", "actually ", "can you "]; let typed = 0;
+    const put = (text: string) => { const line = document.createElement("p"); line.textContent = text; line.className = "x-pop"; talk.append(line); while (talk.children.length > 4) talk.firstElementChild!.remove(); };
+    const mark = (index: number, is: string) => (steps[index].dataset.is = is);
+    const clear = () => { input.textContent = ""; steps.forEach((step) => delete step.dataset.is); };
+    press("clear", () => run(async () => { clear(); say("It's empty again.", input); }));
+    press("type", () => { input.textContent += human[typed++ % 3]; if (!root.classList.contains("is-running")) say("Someone's writing something in there. Now ask me to send the question.", input); });
+    press("send", () => run(async (wait) => {
+      steps.forEach((step) => delete step.dataset.is);
+      mark(0, "busy"); await wait(900);
+      if (input.textContent) { mark(0, "bad"); return say("Somebody has typed something there already, so I'm not touching it.", input); }
+      mark(0, "ok"); mark(1, "busy"); await wait(350);
+      for (let end = 4; end <= question.length + 3; end += 4) { const mine = input.textContent!.replace(/(wait, |actually |can you )/g, ""); const extra = input.textContent!.slice(mine.length); input.textContent = question.slice(0, end) + extra; await wait(70); }
+      mark(1, "ok"); mark(2, "busy"); await wait(1000);
+      if (input.textContent !== question) { mark(2, "bad"); return say("There's something else next to my question now, so I won't press Enter. I'll leave it there for you.", input); }
+      mark(2, "ok"); mark(3, "busy"); say("I can see all of it. One more look before I press Enter…", input); await wait(1700);
+      if (input.textContent !== question) { mark(3, "bad"); return say("It changed while I was looking, so I'm not pressing Enter.", input); }
+      mark(3, "ok"); mark(4, "busy"); await wait(350); mark(4, "ok"); put(`› ${question}`); input.textContent = ""; await wait(900); put("Yes, with an expired session too."); say("Sent, and there's the answer.", talk);
+    }));
+  });
+</script>

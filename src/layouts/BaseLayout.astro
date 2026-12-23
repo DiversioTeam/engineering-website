@@ -4,24 +4,35 @@
 // Social-sharing first principles:
 // - every page should have a stable canonical URL
 // - every page should expose a readable title + description
-// - every page should resolve to an absolute social image URL
+// - every page gets its own picture, drawn after the build by scripts/social-cards.mjs
 // - the same metadata should work across Open Graph consumers like Slack,
 //   Facebook, LinkedIn, and iMessage, while also covering X/Twitter cards
 import "../styles/global.css";
 import "../styles/logos.css";
 import { siteConfig } from "../../site.config.mjs";
 
+export interface SocialCard {
+  title: string;
+  line: string;
+  /** Small text above the title, e.g. "Tools". */
+  label: string;
+  tone: "wash" | "ink" | "lime" | "pink" | "sand";
+  /** Tool logos from src/logos. One is drawn big, several stand in a row. */
+  characters: string[];
+  /** Stack logos from public/logos/stack. */
+  stack: string[];
+}
+
 export interface Props {
   title: string;
   description?: string;
-  ogImage?: string;
+  /** What the picture on LinkedIn, X and Slack shows. Without it: the title, the description and the tools. */
+  card?: Partial<SocialCard>;
   canonicalUrl?: string;
   socialTitle?: string;
   socialDescription?: string;
   socialImageAlt?: string;
   socialType?: "website" | "article";
-  ogImageWidth?: number;
-  ogImageHeight?: number;
 
   // Optional robots directive.
   //
@@ -41,14 +52,12 @@ const siteName = siteConfig.siteName;
 const {
   title,
   description = siteConfig.defaultDescription,
-  ogImage = "/og-default.png",
+  card = {},
   canonicalUrl,
   socialTitle,
   socialDescription,
   socialImageAlt,
   socialType = "website",
-  ogImageWidth = 1200,
-  ogImageHeight = 630,
   robots,
   structuredData: givenData,
 } = Astro.props;
@@ -60,7 +69,16 @@ const metaDescription = description.length <= 160 ? description : `${description
 const resolvedDescription = socialDescription ?? description;
 const resolvedSocialTitle = socialTitle ?? fullTitle;
 const resolvedCanonicalUrl = canonicalUrl ?? new URL(Astro.url.pathname, Astro.site).href;
-const ogImageUrl = new URL(ogImage, Astro.site).href;
+const pagePath = Astro.url.pathname.replace(/\.html$/, "").replace(/^\/|\/$/g, "");
+const cardAddress = `/og/${pagePath || "home"}.png`;
+const ogImageUrl = new URL(cardAddress, Astro.site).href;
+// A repost's canonical link is the original, but a shared link to our copy should describe our copy.
+const shareUrl = new URL(Astro.url.pathname.replace(/\.html$/, "/").replace(/\/*$/, "/"), Astro.site).href;
+// The picture says the same as the link preview's text. A page that hides its real title there, like a draft, has to hide it here too.
+const socialCard = {
+  title: socialTitle ?? title, line: resolvedDescription, label: "", tone: "wash", characters: card.stack?.length ? [] : ["dev-center", "agent-skills", "local-ci", "courage", "little-person", "rex-agents", "site-lens"], stack: [], ...card,
+  address: cardAddress, url: `engineering.diversio.com${pagePath && !robots?.includes("noindex") ? `/${pagePath}` : ""}`,
+};
 const resolvedSocialImageAlt = socialImageAlt ?? `${resolvedSocialTitle} social preview`;
 const structuredData = givenData ?? {
   "@context": "https://schema.org",
@@ -71,11 +89,6 @@ const structuredData = givenData ?? {
   isPartOf: { "@type": "WebSite", name: siteName, url: siteConfig.siteUrl },
   publisher: { "@type": "Organization", name: "Diversio", url: "https://diversio.com" },
 };
-const ogImageType = ogImage.endsWith(".png")
-  ? "image/png"
-  : ogImage.endsWith(".svg")
-    ? "image/svg+xml"
-    : undefined;
 ---
 <!doctype html>
 <html lang="en">
@@ -93,12 +106,12 @@ const ogImageType = ogImage.endsWith(".png")
   <meta property="og:type" content={socialType} />
   <meta property="og:site_name" content={siteName} />
   <meta property="og:locale" content="en_US" />
-  <meta property="og:url" content={resolvedCanonicalUrl} />
+  <meta property="og:url" content={shareUrl} />
   <meta property="og:image" content={ogImageUrl} />
   <meta property="og:image:secure_url" content={ogImageUrl} />
-  {ogImageType && <meta property="og:image:type" content={ogImageType} />}
-  <meta property="og:image:width" content={String(ogImageWidth)} />
-  <meta property="og:image:height" content={String(ogImageHeight)} />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content={resolvedSocialImageAlt} />
 
   <!-- X / Twitter -->
@@ -118,6 +131,7 @@ const ogImageType = ogImage.endsWith(".png")
 
   <link rel="preload" href="/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/noto-sans.woff2" as="font" type="font/woff2" crossorigin />
+  <script is:inline type="application/json" data-card set:html={JSON.stringify(socialCard).replace(/</g, "\\u003c")} />
   {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
 </head>
 <body>

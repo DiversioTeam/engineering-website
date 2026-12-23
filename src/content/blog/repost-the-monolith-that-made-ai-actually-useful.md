@@ -1,7 +1,7 @@
 ---
 title: The Monolith That Made AI Actually Useful
 slug: the-monolith-that-made-ai-actually-useful
-summary: How Diversio solved context switching across multiple repositories by building a monolith using git submodules, making both humans and AI 10x more effective with the codebase.
+summary: "Our code was spread over many repositories, and neither we nor an agent could see a whole change in one place. We put them into one workspace with git submodules."
 publishDate: 2025-08-07
 author:
   name: Ashwini Chaudhary

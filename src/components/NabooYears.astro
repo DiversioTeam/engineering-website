@@ -1,0 +1,21 @@
+---
+// Naboo's code over the years, drawn as Naboo. Lines of Python including tests, counted at the end of each period.
+import Logo from "./tools/Logo.astro";
+const years = [
+  ["Sep 2022", 112, "The first commits. It's a small Flask app that GitHub can talk to."],
+  ["Dec 2022", 874, "It knows which tickets belong to a pull request, and what's still missing."],
+  ["2023", 2218, "Tests, types and proper logging, and it copes with all the ways people name things."],
+  ["2024", 3611, "It tells Slack about new releases, and we mostly leave it alone."],
+  ["Jun 2026", 15136, "It explains why CI failed, decides which checks have to run and starts sandboxes."],
+  ["Nov 2026", 856, "local-ci and Courage have taken over the rest, and Naboo only labels a few pull requests now."],
+] as const;
+const largest = Math.sqrt(15136);
+---
+<ol class="years" role="list">
+  {years.map(([when, lines, text]) => <li><span class="naboo" data-poke style={`--size:${(22 + 78 * Math.sqrt(lines) / largest).toFixed(1)}%`}><Logo name="naboo" /></span><div><strong>{when}</strong><b>{lines.toLocaleString("en")} lines</b><p>{text}</p></div></li>)}
+</ol>
+<style>
+  .years { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.9fr) minmax(0, 1fr); gap: 0 1.25rem; margin-top: 2rem; padding: 0; list-style: none; } li { display: grid; grid-template-rows: clamp(9rem, 21vw, 19rem) auto; } .naboo { align-self: end; justify-self: center; width: var(--size); cursor: pointer; } li:nth-child(5) .naboo { width: 88%; } li:not(:nth-child(5)) .naboo { width: calc(var(--size) * 1.65); max-width: 100%; }
+  li > div { padding: 1rem 0; border-top: 8px solid var(--ink); } strong { display: block; font: 700 1.125rem/1.3 var(--font-headline); } b { display: block; font-weight: 600; font-variant-numeric: tabular-nums; } p { margin-top: 0.4rem; font-size: 0.9875rem; line-height: 1.5; }
+  @media (max-width: 860px) { .years { grid-template-columns: 1fr; } li { grid-template-columns: 9.5rem minmax(0, 1fr); grid-template-rows: auto; gap: 1.25rem; align-items: center; } li > div { border-top: var(--border-hairline); } li .naboo, li:not(:nth-child(5)) .naboo { width: var(--size); align-self: center; } }
+</style>

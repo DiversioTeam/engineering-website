@@ -75,7 +75,7 @@ const visibleHeroImage = post.data.heroImage;
 <PageLayout
   title={`${post.data.title} (Draft Preview)`}
   description={post.data.summary}
-  ogImage="/og/blog-default.png"
+  card={{ label: "Draft", tone: "ink", characters: [] }}
   socialTitle="Draft blog preview"
   socialDescription="Private review URL for an unpublished Diversio Engineering article."
   socialType="website"

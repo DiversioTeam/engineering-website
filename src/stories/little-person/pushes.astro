@@ -1,0 +1,43 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 3, title: "When you push in the middle of a review", line: "A review takes a few minutes and people don't stop pushing. We used to throw the review away when that happened, and busy pull requests never got one." };
+---
+<p>If you're busy with a pull request, you'll probably push again before its review is done. little-person used to check for that right before posting. If anything had changed, it threw the review away and started over with the new code.</p>
+<Exhibit name="pushes" who="little-person" label="Reviews and pushes on the same timeline" start="Each review takes me 4 minutes here. Choose how often the author pushes.">
+  <Fragment slot="controls">
+    <label class="x-range"><span>A push every <output data-every></output></span><input type="range" min="2" max="9" step="0.5" value="3" data-push /></label>
+    <fieldset class="x-choice"><legend>If there was a push</legend><label><input type="radio" name="pushes-then" value="drop" checked /><span>start over</span></label><label><input type="radio" name="pushes-then" value="pin" /><span>post it for the commit I read</span></label></fieldset>
+  </Fragment>
+  <div class="scroll" tabindex="0" role="group" aria-label="Timeline"><svg viewBox="0 0 960 210" role="img" aria-label="Timeline of pushes and reviews over 30 minutes" data-time></svg></div>
+</Exhibit>
+<p>On a pull request with a push every three minutes, no review ever gets to the end. The pull requests with the most changes were the ones that didn't get reviewed, and we were paying for all the unfinished reviews.</p>
+<p>A review is still right about the commit it was reading, so we post it for exactly that commit now. GitHub marks comments as outdated by itself if the line has changed since, and little-person adds which newer commits it hasn't seen.</p>
+<p>It does hold back its replies. If it was going to say “this is fixed now” in a conversation, that might not be true anymore after your push, and a reply doesn't belong to a commit the way a review does.</p>
+<style>svg { display: block; width: 100%; height: auto; border-radius: 12px; background: #fff; } @media (max-width: 640px) { .scroll { overflow-x: auto; border-radius: 12px; } svg { min-width: 38rem; } }</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("pushes", ({ $, say, value, changed }) => {
+    const slider = $("[data-push]") as unknown as HTMLInputElement, time = $("[data-time]");
+    let first = true;
+    changed(() => {
+      const every = Number(slider.value), pin = value("then") === "pin", x = (minute: number) => 24 + minute * 30.4;
+      $("[data-every]").textContent = `${every} minutes`;
+      const pushes: number[] = []; for (let at = 0; at < 30; at += every) pushes.push(at);
+      let out = `<g font-family="Noto Sans, sans-serif" font-size="17" fill="#231052"><text x="24" y="36">Pushes</text><text x="24" y="112">Reviews</text>`, posted = 0, lost = 0;
+      out += pushes.map((at) => `<circle cx="${x(at)}" cy="60" r="10" fill="#5b34e9"/>`).join("") + `<path d="M24 60H936" stroke="#b9aef7" stroke-width="2"/>`;
+      for (let at = 0, last = -1; at < 30; ) {
+        const reading = pushes.filter((push) => push <= at + 0.001).at(-1)!;
+        if (reading === last) { const next = pushes.find((push) => push > at + 0.001); if (next === undefined) break; at = next; continue; }
+        const end = at + 4, moved = pushes.some((push) => push > at + 0.001 && push < end);
+        if (end > 30) break;
+        const good = pin || !moved; if (good) { posted++; last = reading; } else lost++;
+        out += `<rect x="${x(at)}" y="126" width="${4 * 30.4 - 5}" height="46" rx="10" fill="${good ? "#d8f0e2" : "#fbdcd9"}"/><text x="${x(at) + 12}" y="155" font-size="15" fill="${good ? "#1b5a3f" : "#a8140f"}">${good ? (moved ? "posted*" : "posted") : "thrown away"}</text>`;
+        at = end;
+      }
+      time.innerHTML = `${out}<text x="24" y="196" font-size="14" fill="#614e93">0 min</text><text x="936" y="196" text-anchor="end" font-size="14" fill="#614e93">${pin ? "* for the commit it read, with the newer ones listed" : "30 min"}</text></g>`;
+      if (first) { first = false; return; }
+      const s = (n: number) => `${n} review${n === 1 ? "" : "s"}`;
+      say(pin ? `${s(posted)} in half an hour, and I didn't throw any of them away.` : lost && !posted ? `I wrote ${s(lost)} and posted none of them. They kept pushing before I was done.` : lost ? `${s(posted)} posted, and ${lost} thrown away.` : `${s(posted)}, all of them posted. It only works because they don't push that often.`, time);
+    });
+  });
+</script>

@@ -1,0 +1,16 @@
+---
+// Links to engineering stories, each with the logos it's about.
+import StackLogo from "./StackLogo.astro";
+import type { Story } from "../data/stories";
+export interface Props { stories: Story[] }
+---
+<ul class:list={["story-list", Astro.props.stories.length % 4 === 0 && "fours"]} role="list">
+  {Astro.props.stories.map((story) => <li><a href={story.href}><span class="logos">{story.stack?.slice(0, 4).map((slug) => <StackLogo {slug} size="2.6rem" />)}</span><strong>{story.title}</strong><span class="line">{story.line}</span></a></li>)}
+</ul>
+<style>
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2.5rem clamp(1.5rem, 3vw, 3rem); margin-top: 2.25rem; padding: 0; list-style: none; }
+  @media (min-width: 1000px) { .fours { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  a { display: block; height: 100%; padding-top: 1.25rem; border-top: 2px solid currentColor; color: inherit; } .logos { display: flex; gap: 0.45rem; min-height: 2.6rem; margin-bottom: 0.9rem; } .logos :global(.stack-logo) { transition: transform 350ms cubic-bezier(.2, 1.9, .4, 1); } a:hover .logos :global(.stack-logo) { transform: translateY(-5px) rotate(-5deg); } a:hover .logos :global(.stack-logo:nth-child(even)) { transform: translateY(-9px) rotate(5deg); }
+  strong { display: block; font: 700 1.3rem/1.25 var(--font-headline); letter-spacing: -0.02em; text-wrap: balance; } a:hover strong { text-decoration: underline; text-underline-offset: 0.18em; } .line { display: block; margin-top: 0.45rem; font-size: 1rem; line-height: 1.55; }
+  @media (prefers-reduced-motion: reduce) { .logos :global(.stack-logo) { transition: none; } }
+</style>

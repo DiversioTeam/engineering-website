@@ -1,0 +1,42 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 2, title: "Telling if a pull request has really changed", line: "little-person looks for pull requests that changed since its last review. Its own comments change them too, so it kept reviewing the same code again." };
+const events = [["push", "Someone pushes a commit"], ["person", "A person replies"], ["check", "A check finishes"], ["bot", "Another bot edits its comment"], ["self", "It edits its own comment"]] as const;
+---
+<p>GitHub tells you when a pull request was last updated, and we used that to decide if it needs another review. But almost anything on the page changes that time, including the comments that little-person leaves itself.</p>
+<p>It'd finish a review, update its own status comment, see that the pull request was just updated, and review it again. On one pull request it approved the same commit 72 times.</p>
+<Exhibit name="changes" who="little-person" label="Which events lead to a new review, under three different rules" start="Pick a rule, then make something happen on the pull request.">
+  <Fragment slot="controls">
+    <fieldset class="x-choice"><legend>Review again when</legend><label><input type="radio" name="changes-rule" value="time" checked /><span>it was updated</span></label><label><input type="radio" name="changes-rule" value="all" /><span>anything on it differs</span></label><label><input type="radio" name="changes-rule" value="people" /><span>the code changed or a person spoke</span></label></fieldset>
+  </Fragment>
+  <div class="fire">
+    <div class="x-row">{events.map(([id, text]) => <button class="event" type="button" data-do={id}>{text}</button>)}</div>
+    <div class="x-card"><strong>What I did</strong><ol role="list" data-log><li class="x-quiet">Reviewed it once, and approved it.</li></ol></div>
+  </div>
+</Exhibit>
+<p>We fixed this more than once. First we ignored our own comment. Then it was another bot that kept editing its comment, then a check that finished later, then one of our posts from a run that had failed halfway.</p>
+<p>Now it checks if the commit or the base branch is different, and if a person has said something new. Everything that a bot did gets taken out before comparing. When neither of them has changed, there's nothing to review.</p>
+<style>
+  .fire { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.25rem; align-items: start; }
+  .event { min-height: 2.9rem; padding: 0.5rem 1rem; border: 0; border-radius: 12px; background: #fff; color: var(--ink); font: 600 1rem/1.3 var(--font-body); text-align: left; cursor: pointer; box-shadow: 0 3px 0 #c6c2ea; transition: transform 120ms, box-shadow 120ms; } .event:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #c6c2ea; } .event:active { transform: translateY(3px); box-shadow: none; }
+  .exhibit:not([data-ready]) .event { box-shadow: none; }
+  .x-card { min-height: 18rem; } ol { display: grid; gap: 0.4rem; list-style: none; padding: 0 !important; margin: 0.6rem 0 0 !important; } ol :global(li) { margin: 0; padding: 0.4rem 0.75rem; border-radius: 9px; background: var(--mist); font-size: 0.9375rem; }
+  @media (max-width: 640px) { .fire { grid-template-columns: 1fr; } .x-card { min-height: 12rem; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("changes", ({ $, press, say, value, run }) => {
+    const log = $("[data-log]");
+    const put = (text: string, is: string) => { const item = document.createElement("li"); item.textContent = text; item.dataset.is = is; item.className = "x-pop"; log.append(item); while (log.children.length > 6) log.firstElementChild!.remove(); return item; };
+    const real = new Set(["push", "person"]);
+    for (const [event, name] of [["push", "a new commit"], ["person", "a reply"], ["check", "a finished check"], ["bot", "another bot"], ["self", "my own comment"]] as const) press(event, () => run(async (wait) => {
+      const rule = value("rule");
+      if (rule === "people" && !real.has(event)) return say(event === "self" ? "That was me, so I know about it. Nothing to review." : "No new code, and no person said anything. I'll leave it.", put(`Ignored ${name}`, "ok"));
+      if (real.has(event)) return say(event === "push" ? "New code, so it needs another look." : "Somebody answered me, so I'll read that and look again.", put(`Reviewed it again, because of ${name}`, "hold"));
+      say("Something on it changed, so I'll review it again.", put(`Reviewed it again, because of ${name}`, "bad")); await wait(1000);
+      if (event !== "self" && rule === "all") return say("Same code, same conversation, and another full review of it.", log.lastElementChild);
+      for (let i = 0; i < 4; i++) { put("Reviewed it again, because of my own comment", "bad"); await wait(520); }
+      say("My review updates my comment, which updates the pull request, which makes me review it again.", log.lastElementChild);
+    }));
+  });
+</script>

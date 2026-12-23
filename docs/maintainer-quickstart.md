@@ -8,15 +8,16 @@ If you need to make a routine change to the engineering site, start here. This g
 
 | Task | File to edit | Notes |
 |---|---|---|
-| Page copy on `/how-we-work` | `src/pages/how-we-work.astro` | Hero text is at top; data-driven content below uses imports |
+| Page copy on `/how-we-work` | `src/pages/how-we-work/index.astro` | Hero text is at top; data-driven content below uses imports |
 | Page copy on `/community` | `src/pages/community.astro` | Hero text at top; contribution links use `agentSkillsRepoUrl` |
 | Page copy on `/internships` | `src/pages/internships.astro` + `src/data/internship-stories.ts` | Editorial page backed by PR-history summaries and linked representative work |
 | Page copy on `/` (homepage) | `src/pages/index.astro` | Tool names and one-liners come from `src/data/tools.ts` |
 | The site name or a nav label | `site.config.mjs` | One place — updates Header, Footer, and all meta tags |
 | A section label in the footer | `site.config.mjs` → `navItems` | |
 | `/how-we-work` principles | `src/data/engineering-principles.ts` | Array of `{ label, description }` |
-| `/how-we-work` practice rows | `src/data/engineering-practices.ts` | Array of `{ title, summary, detail, relatedHref? }` |
-| Stack on `/how-we-work` | `src/data/engineering-stack.ts` | Names only, each one once |
+| An engineering story | `src/stories/<group>/<slug>.astro` | See "Add or change an engineering story" in `editing-recipes.md` |
+| What you can follow on `/systems` | `src/data/journeys.ts` | Steps are slugs from the stack or our tools |
+| The stack, on `/systems` and in the footer | `src/data/engineering-stack.ts` | Layers with a reason, and what each thing does for us |
 | A tool: name, one-liner, status, link | `src/data/tools.ts` | Feeds the homepage, `/tools`, the tool page, `/community` and `llms.txt` |
 | A tool's own page | `src/pages/tools/<tool>.astro` | Shared `ToolLayout.astro`; privacy rules are in `content-governance.md` |
 | The homepage stage | `src/data/stage.ts` + `src/components/tools/` | Timeline stops, positions, connections |
@@ -28,7 +29,7 @@ If you need to make a routine change to the engineering site, start here. This g
 | The AI writing disclaimer block | Blog markdown HTML block | Use the reusable `.ai-disclaimer` snippet documented in `docs/runbooks/blog-authoring.md` |
 | Blog ordering / featured post | `src/content/blog/<slug>.md` → `featured: true` | Only one post at a time; avoid featuring repost stubs unless there is a deliberate editorial reason; logic in `utils/pick-featured-blog-post.ts` |
 | Author page content | Derived from blog frontmatter `author.name` | Pages auto-generated from `src/pages/authors/` |
-| Social preview images | Run `uv run --with pillow python scripts/generate-og-images.py` | Regenerates OG PNGs for all routes |
+| Share pictures | `card` on the page's layout | Drawn during the build by `scripts/social-cards.mjs` |
 
 ### I need to change Agentic Tools content...
 
@@ -50,8 +51,8 @@ cp ../agent-skills-marketplace/website/src/data/marketplace.json src/data/market
 # 2. Build and check
 npm run build  # includes the homepage and tool page checks
 
-# 3. Regenerate OG images if metadata changed
-uv run --with pillow python scripts/generate-og-images.py && npm run build
+# 3. Build, and look at the share pictures in dist/og/ if titles changed
+npm run build
 ```
 
 ## Don't edit these files
@@ -85,7 +86,7 @@ engineering-website/                  ← you are here
 ├── src/components/                   ← shared UI components
 ├── src/layouts/                      ← page shells (BaseLayout, PageLayout, DocsLayout)
 ├── src/utils/                        ← helper functions
-├── public/                           ← static assets (recordings, clips, fonts, OG images)
+├── public/                           ← static assets (recordings, clips, fonts)
 ├── docs/                             ← maintainer documentation
 ├── scripts/                          ← build helpers
 ├── .github/workflows/                ← CI (validate + deploy)
@@ -99,7 +100,7 @@ engineering-website/                  ← you are here
 - `docs/local-dev.md` — first-time setup
 - `docs/architecture/overview.md` — split-repo model and core code paths
 - `docs/quality/gates.md` — build gates, CI jobs, and recurring failures
-- `docs/runbooks/development.md` — everyday workflow, OG regeneration, ASM pinning
+- `docs/runbooks/development.md` — everyday workflow, share pictures, ASM pinning
 - `docs/runbooks/blog-authoring.md` — post schema, draft previews, scheduled posts
 - `docs/route-ownership.md` — which repo owns each route and workflow
 - `docs/content-governance.md` — page scope, blog ordering, stack rules

@@ -1,0 +1,67 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 2, title: "Sending every request to the right service", line: "Our local router looked at the hostname once per connection. But connections get reused, so some requests for the frontend ended up at Django." };
+---
+<p>Every service has a name, like <code>app.fix-login.localhost</code> for the frontend and <code>api.fix-login.localhost</code> for the backend. A small router inside Dev Center reads the name from the request's <code>Host</code> header and passes it on to whichever port that service is on right now.</p>
+<p>It used to read that header when a connection opened, and then sent everything on that connection to the same place. In our previews that gave us 404s from Django for pages that belong to React.</p>
+<Exhibit name="router" who="dev-center" label="Requests going through the router to the frontend or the backend" start="Send the four requests and see where they end up.">
+  <Fragment slot="controls">
+    <fieldset class="x-choice"><legend>Read the hostname</legend><label><input type="radio" name="router-mode" value="once" checked /><span>once per connection</span></label><label><input type="radio" name="router-mode" value="each" /><span>for every request</span></label></fieldset>
+    <button class="x-button" type="button" data-do="send">Send the requests</button>
+  </Fragment>
+  <div class="plan">
+    <ol class="x-row asks" role="list">
+      <li class="x-chip x-code" data-to="api">api /login</li><li class="x-chip x-code" data-to="app">app /reports</li><li class="x-chip x-code" data-to="app">app /main.js</li><li class="x-chip x-code" data-to="api">api /scores</li>
+    </ol>
+    <div class="x-card gate" data-gate><strong>Router</strong><span data-open>Waiting</span></div>
+    <div class="x-row ends">
+      <div class="x-card" data-end="app"><strong><img src="/logos/stack/react.png" width="26" height="26" alt="" /> Frontend</strong><ul data-got role="list"></ul></div>
+      <div class="x-card" data-end="api"><strong><img src="/logos/stack/django.svg" width="26" height="26" alt="" /> Backend</strong><ul data-got role="list"></ul></div>
+    </div>
+    <span class="x-chip x-code x-mover" data-is="busy" data-mover hidden></span>
+  </div>
+</Exhibit>
+<p>There's a proxy in front of the previews, and it keeps a pool of open connections. When it has one to the router that isn't busy, it uses it for the next request, even if that's for a different name. The first request on a connection decided where all the later ones went.</p>
+<p>Now the router handles one request per connection and then closes it. The next one has to open a new connection, and we read its name again. The only exception is WebSockets, because Vite uses those for live reload and they have to stay open.</p>
+<style>
+  .plan { position: relative; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.3fr); align-items: center; gap: clamp(1rem, 5vw, 4rem); }
+  .plan::before { content: ""; position: absolute; left: 10%; right: 30%; top: 50%; border-top: 3px dotted #a79fe0; }
+  .plan > * { position: relative; } .plan > .x-mover { position: absolute; }
+  ul, ol { list-style: none; padding: 0 !important; margin: 0 !important; } .asks li { margin: 0; justify-content: center; }
+  .gate { display: grid; gap: 0.2rem; text-align: center; min-height: 6rem; align-content: center; background: var(--ink); color: #fff; }
+  .gate span { font-size: 0.9375rem; }
+  .ends strong { display: flex; align-items: center; gap: 0.5rem; }
+  .ends .x-card { min-height: 7rem; }
+  .ends ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem !important; }
+  .ends :global(li) { margin: 0; padding: 0.2rem 0.6rem; border-radius: 8px; font: 450 0.8125rem/1.5 var(--font-code); }
+  @media (max-width: 640px) { .plan { grid-template-columns: 1fr; } .plan::before { display: none; } .asks { grid-template-columns: 1fr 1fr; } .gate { min-height: 4.5rem; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("router", ({ $, $$, press, say, run, value, over, changed, stop }) => {
+    const mover = $("[data-mover]"), gate = $("[data-gate]"), open = $("[data-open]"), names = { app: "Frontend", api: "Backend" } as const;
+    const reset = () => { $$("[data-got]").forEach((list) => list.replaceChildren()); $$("[data-to]").forEach((ask) => delete ask.dataset.is); open.textContent = "Waiting"; mover.hidden = true; };
+    changed(() => { stop(); reset(); });
+    press("send", () => run(async (wait) => {
+      reset();
+      const once = value("mode") === "once";
+      let wrong = 0, decided = "" as "" | "app" | "api";
+      for (const ask of $$("[data-to]")) {
+        const to = ask.dataset.to as "app" | "api";
+        ask.dataset.is = "off";
+        mover.textContent = ask.textContent; mover.hidden = false; mover.style.transition = "none"; over(mover, ask); mover.getBoundingClientRect(); mover.style.transition = "";
+        over(mover, gate, 0, 0); await wait(620);
+        if (!once || !decided) decided = to;
+        open.textContent = once && ask !== $$("[data-to]")[0] ? "Same connection, no need to look" : `The name says ${to}`;
+        await wait(420);
+        const end = $(`[data-end="${decided}"]`); over(mover, end); await wait(620);
+        mover.hidden = true;
+        const item = document.createElement("li"), fine = decided === to; item.textContent = `${ask.textContent!.split(" ")[1]} ${fine ? "200" : "404"}`; item.dataset.is = fine ? "ok" : "bad"; item.className = fine ? "x-pop" : "x-no"; end.querySelector("ul")!.append(item);
+        if (!fine && !wrong++) say(`That was for the ${names[to].toLowerCase()}, but this connection had already been sent to the ${names[decided].toLowerCase()}.`, end);
+        await wait(260);
+      }
+      open.textContent = "Done";
+      say(once ? `${wrong} of the 4 went to the wrong place, and only because of what the first request was.` : "All four are where they should be. Each one opened its own connection, so I read the name every time.", gate);
+    }));
+  });
+</script>

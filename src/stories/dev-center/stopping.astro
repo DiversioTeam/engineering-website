@@ -1,0 +1,56 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 3, title: "Stopping a service by typing Ctrl-C", line: "When you press Stop, Dev Center types Ctrl-C into the terminal. We used to send a signal to the shell instead, and that didn't always reach what was running." };
+---
+<p>Ctrl-C and <code>SIGINT</code> are supposed to be the same thing, so our Stop button used to send a <code>SIGINT</code> to the service's shell. Most of the time that worked, and sometimes the service would carry on as if nothing had happened.</p>
+<p>A service doesn't start in one go. The shell first runs a setup step, like installing packages or running migrations, and only then the server. The shell puts each of those in a process group of its own, and a signal only goes to the group you send it to.</p>
+<Exhibit name="stopping" who="dev-center" label="Two ways of stopping a service while it is starting" start="Pick what's running at the moment, then try both ways of stopping it.">
+  <Fragment slot="controls">
+    <fieldset class="x-choice"><legend>Running now</legend><label><input type="radio" name="stopping-now" value="setup" checked /><span>the setup step</span></label><label><input type="radio" name="stopping-now" value="server" /><span>the server</span></label><label><input type="radio" name="stopping-now" value="stuck" /><span>a server that hangs</span></label></fieldset>
+    <button class="x-button x-button--quiet" type="button" data-do="signal">Send SIGINT</button>
+    <button class="x-button" type="button" data-do="type">Type Ctrl-C</button>
+  </Fragment>
+  <div class="tree">
+    <div class="x-card group" data-group="shell"><strong>Terminal</strong><span class="x-chip x-code" data-shell>zsh</span></div>
+    <div class="x-card group" data-group="front"><strong>In the foreground</strong><span class="x-chip x-code" data-front>uv sync</span></div>
+    <span class="x-mover key" data-key hidden>^C</span>
+  </div>
+  <ol class="clock" role="list" data-clock><li><b>0 s</b> Ctrl-C</li><li><b>8 s</b> SIGTERM</li><li><b>13 s</b> SIGKILL</li></ol>
+</Exhibit>
+<p>When you press Ctrl-C on your keyboard, the terminal gets one byte, <code>0x03</code>, and it's the terminal that interrupts whatever is in the foreground right now. Dev Center does the same now and types that byte.</p>
+<p>If a process has stopped reading its input, typing can block, and we were doing it on the thread that draws the window. One stuck service froze the whole app, and it never got to the part where it forces things to stop. The typing happens on its own thread now. If the service is still there after 8 seconds it gets a <code>SIGTERM</code>, and a <code>SIGKILL</code> 5 seconds after that.</p>
+<style>
+  .tree { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 6vw, 5rem); }
+  .group { display: grid; justify-items: start; gap: 0.8rem; min-height: 8rem; align-content: start; }
+  .key { padding: 0.55rem 0.8rem; border-radius: 10px; background: var(--tangerine); font: 600 1.1rem var(--font-code); box-shadow: 0 4px 0 #c39a1f; }
+  .clock { display: grid; grid-template-columns: 8fr 5fr 3fr; gap: 0.35rem; list-style: none; padding: 0 !important; margin: 1.25rem 0 0 !important; font-size: 0.9375rem; }
+  .clock li { margin: 0; padding: 0.55rem 0.7rem; border-radius: 10px; background: #fff; opacity: 0.6; transition: opacity 200ms, background 200ms; }
+  .clock b { display: block; }
+  .clock li[data-is] { opacity: 1; }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("stopping", ({ $, $$, press, say, run, value, over, changed, stop }) => {
+    const key = $("[data-key]"), shell = $("[data-shell]"), front = $("[data-front]"), clock = $$("[data-clock] li");
+    const reset = () => { const now = value("now"); front.textContent = now === "setup" ? "uv sync" : "manage.py runserver"; for (const el of [shell, front, ...clock]) { delete el.dataset.is; el.classList.remove("x-no"); } key.hidden = true; };
+    const fly = async (wait: (ms: number) => Promise<void>, text: string, to: Element) => {
+      key.textContent = text; key.hidden = false; key.style.transition = "none"; over(key, $("[data-group=shell]"), 0, -90); key.getBoundingClientRect(); key.style.transition = ""; over(key, to); await wait(720); key.hidden = true;
+    };
+    const die = (text: string) => { front.dataset.is = "bad"; front.textContent += " (stopped)"; say(text, front); };
+    changed(() => { stop(); reset(); });
+    press("signal", () => run(async (wait) => {
+      reset(); clock[0].dataset.is = "hold";
+      await fly(wait, "INT", shell); shell.dataset.is = "hold"; shell.classList.add("x-no"); await wait(600);
+      say(value("now") === "setup" ? "The shell got it, but uv sync is in another process group so it never got the signal. It keeps installing." : "The shell got it, but the server is in a group of its own. It's still running and still holding its port.", front);
+      front.dataset.is = "ok";
+    }));
+    press("type", () => run(async (wait) => {
+      reset(); clock[0].dataset.is = "hold";
+      await fly(wait, "^C", front); front.classList.add("x-no");
+      if (value("now") !== "stuck") { await wait(300); return die("The terminal passed it on to whatever was in the foreground, so it stopped right away."); }
+      say("It got the byte, but it isn't reading anything anymore. So we wait, and the app keeps working in the meantime.", front); await wait(1900);
+      clock[1].dataset.is = "hold"; await fly(wait, "TERM", front); front.classList.remove("x-no"); front.getBoundingClientRect(); front.classList.add("x-no"); say("8 seconds later it gets a SIGTERM, and this one ignores that too.", front); await wait(1900);
+      clock[2].dataset.is = "bad"; await fly(wait, "KILL", front); die("After 13 seconds it gets a SIGKILL, which it can't ignore. If it was still there after that, the app would say that the stop failed.");
+    }));
+  });
+</script>

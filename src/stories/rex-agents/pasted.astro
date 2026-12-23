@@ -1,0 +1,38 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 2, title: "Checking a paste that you can't see", line: "When you paste a lot of text, an agent only shows something like “Pasted text, 12 lines”. Each agent counts those lines in its own way, so rex-agents works out what it should say." };
+---
+<p>Before pressing Enter we want to know that the whole question arrived. You can read a short one off the screen. If it's longer, the agents fold it into a small badge, and all you get is a number.</p>
+<Exhibit name="pasted" who="rex-agents" label="The same text and what four agents would say about it" start="Change the text below. Try an emoji, or an extra line at the end.">
+  <label class="write"><span>The text to paste</span><textarea rows="4" data-text>def total(rows):
+    return sum(rows)</textarea></label>
+  <div class="four">
+    {["Claude Code", "Codex", "Antigravity", "Pi"].map((name, index) => <p class="x-card"><strong><img src={`/logos/stack/${["claude-code.svg", "codex.png", "gemini.svg", "pi.svg"][index]}`} width="22" height="22" alt="" /> {name}</strong><span class="x-code" data-badge={index}></span></p>)}
+  </div>
+  <p class="trick"><button class="x-button x-button--quiet" type="button" data-do="spaces">Take out the spaces</button> <span class="x-chip" data-first></span> <span class="x-chip" data-now></span></p>
+</Exhibit>
+<p>Claude counts the line breaks, so two lines are “+1 lines”. Antigravity and Pi count the lines themselves. For the number of characters, Codex counts an emoji as one and Pi counts most of them as two, because of how JavaScript stores text. rex-agents calculates what each badge should say for our text, and compares that with what's on the screen.</p>
+<p>When the text is visible we compare the text. At first we ignored all the spaces, since the editors wrap and indent things in their own way. That also accepted Python code which had lost its indentation, and we fixed it 13 minutes later.</p>
+<p>Now it goes backwards from the last line and only undoes what the editor itself has added. A badge still only tells us that the length is right, and we can't check every letter behind it from the outside.</p>
+<style>
+  .write { display: grid; gap: 0.4rem; font-weight: 600; } textarea { width: 100%; padding: 0.8rem 1rem; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: 450 1rem/1.6 var(--font-code); resize: vertical; }
+  .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; } .four p { margin: 0; } .four strong { display: flex; align-items: center; gap: 0.45rem; } .four span { display: block; margin-top: 0.35rem; font-size: 0.875rem; }
+  .trick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 1rem 0 0; } .exhibit:not([data-ready]) .trick { display: none; }
+  @media (max-width: 820px) { .four { grid-template-columns: 1fr 1fr; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("pasted", ({ $, $$, press, say, changed }) => {
+    const box = $("[data-text]") as unknown as HTMLTextAreaElement, badges = $$("[data-badge]"), sent = box.value; let first = true, before = "";
+    const show = () => {
+      const text = box.value, breaks = text.split("\n").length - 1, points = [...text].length, units = text.length;
+      const now = [`Pasted text +${breaks} lines`, `Pasted ${points} chars`, `Pasted ${breaks + 1} lines`, units > 0 ? `paste, ${breaks + 1} lines / ${units} chars` : "nothing"];
+      now.forEach((badge, index) => { if (badges[index].textContent !== badge) { badges[index].textContent = badge; badges[index].classList.remove("x-pop"); badges[index].getBoundingClientRect(); if (!first) badges[index].classList.add("x-pop"); } });
+      const loose = text.replace(/\s/g, "") === sent.replace(/\s/g, ""), exact = text === sent;
+      const say1 = $("[data-first]"), say2 = $("[data-now]"); say1.textContent = `First version: ${loose ? "looks right" : "not my text"}`; say1.dataset.is = loose && !exact ? "bad" : "ok"; say2.textContent = `Now: ${exact ? "looks right" : "not my text"}`; say2.dataset.is = "ok";
+      if (!first) say(loose && !exact ? "Our first version ignored the spaces, so it would've accepted this. Python won't run it." : points !== units ? `Codex says ${points} characters and Pi says ${units}, for the same text. They count the emoji differently.` : text !== before ? `${breaks + 1} line${breaks ? "s" : ""} or +${breaks}, depending on who you ask.` : "Same as before.", badges[0]);
+      first = false; before = text;
+    };
+    changed(show); press("spaces", () => { box.value = box.value.replace(/ {2,}/g, ""); show(); });
+  });
+</script>

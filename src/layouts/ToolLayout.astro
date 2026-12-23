@@ -3,11 +3,15 @@
 // Children sit in a readable column. Add class="wide" for media that needs room.
 import PageLayout from "./PageLayout.astro";
 import Logo from "../components/tools/Logo.astro";
+import Stories from "../components/Stories.astro";
+import "../styles/story.css";
 import Install from "../components/Install.astro";
+import StackLogo from "../components/StackLogo.astro";
+import { technology } from "../data/engineering-stack";
 import { kindLabel, toolBySlug, tools } from "../data/tools";
 import { siteConfig } from "../../site.config.mjs";
-export interface Props { slug: string; description: string; hook: string }
-const { slug, description, hook } = Astro.props;
+export interface Props { slug: string; description: string; hook: string; /** A sentence above the engineering stories. */ insideIntro?: string }
+const { slug, description, hook, insideIntro } = Astro.props;
 const tool = toolBySlug(slug);
 const live = tools.filter((candidate) => candidate.kind !== "retired" && candidate.href.startsWith("/"));
 const next = live[(live.findIndex((candidate) => candidate.slug === slug) + 1) % live.length];
@@ -18,7 +22,7 @@ const structuredData = {
   ...(tool.repo ? { codeRepository: tool.repo, isAccessibleForFree: true } : {}),
 };
 ---
-<PageLayout title={tool.name} {description} ogImage={`/og/tools-${slug}.png`} socialImageAlt={`${tool.name}, by Diversio Engineering`} currentNav="tools" {structuredData}>
+<PageLayout title={tool.name} {description} card={{ label: kindLabel[tool.kind], line: hook, characters: [slug], tone: tool.kind === "open" ? "lime" : slug === "courage" ? "pink" : "wash" }} socialImageAlt={`${tool.name}, by Diversio Engineering`} currentNav="tools" {structuredData}>
   <header class="tool-head on-wash">
     <div class="wrap grid">
       <div class="copy">
@@ -30,11 +34,13 @@ const structuredData = {
           {kindLabel[tool.kind]}, {tool.language}, since {tool.since}.
           {tool.repo ? <a href={tool.repo}>Source on GitHub</a> : "It's private, so there's nothing to install."}
         </p>
+        {tool.stack && <ul class="made" role="list" aria-label="Built with and made for">{tool.stack.map((slug) => { const { name, layer } = technology(slug); return <li><a href={`/systems#${layer}`}><StackLogo {slug} size="2.5rem" />{name}</a></li>; })}</ul>}
       </div>
       <div class="portrait" data-poke><Logo name={slug} /></div>
     </div>
   </header>
   <article class="story"><slot /></article>
+  <Stories of={slug} intro={insideIntro} />
   <a class="next" href={next.href}>
     <span class="wrap next-inner"><span class="next-mark"><Logo name={next.slug} /></span><span><span class="next-label">Next tool</span><strong>{next.name}</strong><span class="next-line">{next.line}</span></span></span>
   </a>
@@ -48,6 +54,10 @@ const structuredData = {
   .hook { max-width: 36rem; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.45rem); line-height: 1.5; margin-bottom: 1.75rem; }
   .facts { margin-top: 1.25rem; }
   .facts a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .made { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin-top: 1.5rem; padding: 0; list-style: none; }
+  .made a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 600; } .made a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .made :global(.stack-logo) { transition: transform 350ms cubic-bezier(.2, 1.9, .4, 1); } .made a:hover :global(.stack-logo) { transform: translateY(-4px) rotate(-6deg); }
+  @media (prefers-reduced-motion: reduce) { .made :global(.stack-logo) { transition: none; } }
   .portrait { max-width: 25rem; width: 100%; justify-self: center; }
   .next { display: block; padding: 2.5rem 0; background: var(--mist); color: var(--ink); }
   .next-inner { display: flex; align-items: center; gap: 1.5rem; }
@@ -56,23 +66,5 @@ const structuredData = {
   .next strong { font: 700 1.6rem/1.2 var(--font-headline); letter-spacing: -0.02em; }
   .next:hover strong { text-decoration: underline; text-underline-offset: 0.15em; text-decoration-color: var(--purple); }
   .next-line { display: block; max-width: 46rem; margin-top: 0.25rem; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .portrait { max-width: 11rem; justify-self: start; grid-row: 1; } }
-</style>
-<style is:global>
-  .story { display: grid; grid-template-columns: minmax(var(--space-margin), 1fr) minmax(0, 14rem) minmax(0, 44rem) minmax(0, 14rem) minmax(var(--space-margin), 1fr); padding: clamp(3rem, 2rem + 4vw, 5.5rem) 0; color: var(--color-text-secondary); font-size: 1.125rem; line-height: 1.7; }
-  .story > * { grid-column: 3; }
-  .story > .wide { grid-column: 2 / 5; margin-block: 2rem 2.5rem; }
-  .story > h2 { margin: 2.25rem 0 0.75rem; font-size: var(--text-headline-md); font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; color: var(--ink); }
-  .story > h2:first-child { margin-top: 0; }
-  .story > p { margin-bottom: 1.1rem; }
-  .story > :is(ul, ol) { padding-left: 1.3rem; margin-bottom: 1.25rem; }
-  .story li { margin-bottom: 0.5rem; }
-  .story li::marker { color: var(--purple); }
-  .story p a, .story li a, .story figcaption a { text-decoration: underline; text-underline-offset: 0.2em; }
-  .story :not(pre) > code { padding: 0.1em 0.35em; border-radius: 4px; background: var(--mist); font-size: 0.88em; color: var(--ink); overflow-wrap: anywhere; }
-  .story > pre { max-width: 100%; margin: 0.5rem 0 1.5rem; padding: 1.25rem 1.4rem; overflow-x: auto; border-radius: var(--radius-lg); background: var(--ink); color: var(--mist); font: 450 0.9375rem/1.7 var(--font-code); }
-  .story figure img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--color-hairline); }
-  .story figcaption { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.55; }
-  @media (max-width: 1100px) { .story { grid-template-columns: var(--space-margin) 0 minmax(0, 1fr) 0 var(--space-margin); } }
-  @media (max-width: 1100px) and (min-width: 760px) { .story > :not(.wide) { max-width: 44rem; } }
+  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } .portrait { max-width: 11rem; justify-self: start; grid-row: 1; } }
 </style>

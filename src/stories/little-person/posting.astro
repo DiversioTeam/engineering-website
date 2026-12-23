@@ -1,0 +1,43 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 1, title: "Reviewing the same commit 557 times", line: "GitHub kept rejecting a review, so little-person kept starting a new one. It wrote 557 of them for the same commit in three days." };
+---
+<p>In December we noticed that little-person had done 557 full reviews of the same commit on one pull request, over three days. That's a new one about every eight minutes.</p>
+<p>It writes a review and tries to post it, and GitHub says no. A commit only counts as reviewed once its review has been posted. The next time it looked for something to do, it found a commit without a review and started again.</p>
+<Exhibit name="posting" who="little-person" label="Posting a review that GitHub rejects, with and without saving it" start="GitHub is going to reject this review. Let me work on it for a while.">
+  <Fragment slot="controls">
+    <fieldset class="x-choice"><legend>GitHub answers</legend><label><input type="radio" name="posting-answer" value="no" checked /><span>“I can't accept this”</span></label><label><input type="radio" name="posting-answer" value="later" /><span>“Try again later”</span></label></fieldset>
+    <label class="x-switch"><input type="checkbox" name="posting-save" value="on" />Save the review</label>
+    <button class="x-button" type="button" data-do="go">Let it work</button>
+  </Fragment>
+  <div class="counts"><p class="x-card"><strong data-reviews>0</strong> full reviews written</p><p class="x-card"><strong data-posts>0</strong> times posted to GitHub</p><p class="x-card" data-result><strong data-end>…</strong> <span data-end-text>not started</span></p></div>
+  <div class="papers" data-papers aria-hidden="true"></div>
+</Exhibit>
+<p>Writing a review takes minutes and a lot of tokens, and posting it takes a second. We had put the two together as one step, so when posting failed, it wrote the whole review again.</p>
+<p>They're separate now. The finished review is saved, and if GitHub is having problems it only tries to post it again, after 5, 15 and then 30 minutes. If GitHub says there's something wrong with the review itself, it stops working on that commit and tells the author why. It starts again when there's a new commit or someone asks for a review.</p>
+<style>
+  .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; } .counts p { margin: 0; transition: background 250ms; } .counts strong { display: block; font: 700 2.4rem/1.1 var(--font-headline); font-variant-numeric: tabular-nums; }
+  .papers { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; height: 9.5rem; margin-top: 1rem; overflow: hidden; } .papers :global(i) { width: 12px; height: 16px; border-radius: 2px; background: #fff; box-shadow: inset 0 -5px 0 -3px #e5a19d, inset 0 4px 0 -2px #cfc9ee; }
+  @media (max-width: 640px) { .counts { grid-template-columns: 1fr 1fr; } .counts p:last-child { grid-column: 1 / -1; } .papers { height: 13rem; } .papers :global(i) { width: 9px; height: 12px; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("posting", ({ $, press, say, run, value, changed, stop }) => {
+    const papers = $("[data-papers]"), result = $("[data-result]");
+    const show = (reviews: number, posts: number, end = "…", text = "still going", is = "") => { $("[data-reviews]").textContent = String(reviews); $("[data-posts]").textContent = String(posts); $("[data-end]").textContent = end; $("[data-end-text]").textContent = text; if (is) result.dataset.is = is; else delete result.dataset.is; };
+    const reset = () => { papers.replaceChildren(); show(0, 0, "…", "not started"); };
+    changed(() => { stop(); reset(); });
+    press("go", () => run(async (wait) => {
+      reset(); const save = value("save") === "on", later = value("answer") === "later";
+      if (!save) {
+        say("Written, posted, rejected. There's a commit without a review, so I'll write one.", papers);
+        for (let n = 1; n <= 557; ) { const step = n < 5 ? 1 : n < 40 ? 3 : 13; for (let i = 0; i < step && n <= 557; i++, n++) papers.append(document.createElement("i")); show(n - 1, n - 1); await wait(n < 5 ? 420 : 45); }
+        show(557, 557, "3 days", "until we noticed", "bad"); return say("557 reviews of the same commit, and none of them made it to GitHub.", result);
+      }
+      papers.append(document.createElement("i")); show(1, 0); say("I wrote it once and saved it.", papers); await wait(1100);
+      if (!later) { show(1, 1); await wait(700); show(1, 1, "Stopped", "and told the author why", "ok"); return say("GitHub won't accept this one in five minutes either. I left a note on the pull request that says why.", result); }
+      for (const [index, minutes] of [0, 5, 15, 30].entries()) { show(1, index + 1, "…", minutes ? `waited ${minutes} minutes` : "first try"); if (index < 2) { say(index ? "Still not working. I'll wait a bit longer this time." : "GitHub isn't answering right now. I still have the review, so I only have to post it again.", result); await wait(1300); } else break; }
+      show(1, 3, "Posted", "on the third try", "ok"); say("It's posted. I wrote it once, and only had to repeat the part that takes a second.", result);
+    }));
+  });
+</script>

@@ -1,7 +1,7 @@
 ---
 title: Managing Context Metadata in Django-PGHistory
 slug: managing-context-metadata-django-pghistory
-summary: How Diversio solved metadata leakage between contexts in django-pghistory for cleaner, more accurate audit trails, and what other Django teams can learn from the approach.
+summary: "Some rows in our audit trail had details on them that belonged to another change. django-pghistory was carrying them over from a parent context, and we changed how we use it."
 publishDate: 2025-04-02
 author:
   name: Ashwini Chaudhary

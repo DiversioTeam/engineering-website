@@ -1,9 +1,9 @@
 ---
 import Exhibit from "../../components/Exhibit.astro";
-export const story = { order: 1, title: "When we don't know if a message was sent", line: "Slack can lose its reply to us after it has already posted our message. If Courage tried again you'd get the same answer twice, so it goes and looks first." };
+export const story = { order: 1, title: "When we don't know if a message was sent", line: "Sometimes Slack posts our message, but its reply to us gets lost. Courage checks the thread before it tries again, so you don't get the same answer twice." };
 ---
 <p>When Courage posts an answer in Slack there are three things that can happen. It works, it fails, or the connection drops and we never hear back. In that last case the message could very well be there already.</p>
-<p>Trying again might post the same answer twice, and not trying again might mean you never get one. We've seen people do both, and neither is fun when somebody is waiting for that answer.</p>
+<p>If it tries again you might get the same answer twice, and if it doesn't then you might never get one.</p>
 <Exhibit name="sending" who="courage" label="Courage posts an answer while something goes wrong on the way" start="Pick what goes wrong and what I should do about it, then ask me something.">
   <Fragment slot="controls">
     <fieldset class="x-choice"><legend>What goes wrong</legend><label><input type="radio" name="sending-wrong" value="nothing" /><span>nothing</span></label><label><input type="radio" name="sending-wrong" value="request" /><span>the message gets lost</span></label><label><input type="radio" name="sending-wrong" value="reply" checked /><span>Slack's reply gets lost</span></label></fieldset>
@@ -16,9 +16,9 @@ export const story = { order: 1, title: "When we don't know if a message was sen
     <span class="x-mover dot" data-dot hidden></span>
   </div>
 </Exhibit>
-<p>So before posting anything, Courage saves the finished answer along with the fact that it's about to post it. Every message it posts also carries a small hidden note with the id of the request. If the reply gets lost then it reads the thread and looks for its own note.</p>
-<p>If it's there, we're done. If it isn't, or only a part of a long answer is, it posts a single notice with the saved answer. It also writes down that it's going to do that before doing it, because Courage could be restarted right in between, and then the new process has to know what the old one was up to.</p>
-<p>There's still a case where this doesn't work. If the notice gets lost too, the request ends up as blocked and one of us has to look at it. We'd rather have that than an agent repeating itself in a channel.</p>
+<p>Before posting anything, Courage saves the finished answer along with the fact that it's about to post it. Every message it posts also carries a small hidden note with the id of the request. If the reply gets lost, it reads the thread and looks for its own note.</p>
+<p>If the note is there, it was posted and there's nothing left to do. If it isn't, or if only a part of a long answer is there, it posts a single notice with the saved answer, so you might see a part of it twice. It also writes down that it's going to do that before doing it. Courage could be restarted right in between, and the new process has to know what the old one was doing.</p>
+<p>If the notice gets lost too, the request ends up as blocked and one of us has to look at it.</p>
 <style>
   .sides { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 7vw, 6rem); }
   .x-card { min-height: 14rem; } .x-card > strong { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
@@ -46,8 +46,8 @@ export const story = { order: 1, title: "When we don't know if a message was sen
       note("Answer saved, about to post it"); await wait(700);
       await travel(ours, slack, wrong === "request");
       if (wrong !== "request") { post(); await wait(300); await travel(slack, ours, wrong === "reply"); }
-      if (wrong === "nothing") { note("Slack says it's posted", "ok"); return say("Easy, it's there and I know that it's there.", slack); }
-      note("No reply from Slack", "bad"); say("I didn't hear back. Did it post or not? From here both of these look exactly the same.", ours); await wait(2300);
+      if (wrong === "nothing") { note("Slack says it's posted", "ok"); return say("It's posted, and Slack has told me so.", slack); }
+      note("No reply from Slack", "bad"); say("I didn't hear back. Did it post or not? I can't tell from here.", ours); await wait(2300);
       if (!look) {
         note("Trying again"); await travel(ours, slack, false); const again = post(); if (wrong === "reply") again.classList.add("x-no");
         return say(wrong === "reply" ? "Now you've got the same answer twice. The first one was there all along." : "It worked this time, but only because the first one really was lost. I couldn't have known that.", again);

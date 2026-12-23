@@ -1,10 +1,9 @@
 ---
 import Exhibit from "../../components/Exhibit.astro";
-export const story = { order: 1, title: "Only calling something fixed when we've seen it", line: "If a problem is missing from the second report, it might be fixed. Or the page didn't load that time. Site Lens looks for proof before it says which one." };
+export const story = { order: 1, title: "Checking that a problem is really fixed", line: "If a problem is missing from the second report, it might be fixed. But the page could also have failed to load, so Site Lens checks before it calls it fixed." };
 const pages = [["/pricing", "No title"], ["/about", "Broken link"], ["/blog", "Two pages with the same title"], ["/contact", "Image without a description"]] as const;
 ---
-<p>You run Site Lens, fix a few things and run it again to see if it worked. The easy way to do that is to compare the two lists, and whatever isn't in the second one anymore must be fixed.</p>
-<p>That's also how you end up celebrating because half of your site was down.</p>
+<p>You run Site Lens, fix a few things and run it again to see if it worked. If you only compared the two lists, everything that isn't in the second one would look fixed. That includes every problem on a page that didn't load this time.</p>
 <Exhibit name="fixed" who="site-lens" label="Comparing two crawls of the same site" start="These are the problems from the first crawl. Decide what happened to each page before the second one.">
   <Fragment slot="controls"><button class="x-button" type="button" data-do="crawl">Crawl it again</button></Fragment>
   <div class="grid">
@@ -12,8 +11,8 @@ const pages = [["/pricing", "No title"], ["/about", "Broken link"], ["/blog", "T
     {pages.map(([page, issue], index) => <div class="row x-card" data-row><p><b class="x-code">{page}</b><small>{issue}</small></p><fieldset class="x-choice"><legend class="visually-hidden">What happened to {page}</legend>{[["fix", "fixed it"], ["down", "it's down"], ["none", "nothing"]].map(([id, text], at) => <label><input type="radio" name={`fixed-${index}`} value={id} checked={at === [0, 1, 1, 2][index]} /><span>{text}</span></label>)}</fieldset><span class="x-chip" data-naive>?</span><span class="x-chip" data-real>?</span></div>)}
   </div>
 </Exhibit>
-<p>So Site Lens doesn't look for what's missing, it looks for proof. For a broken link it has to find that link on the page again, and the place it goes to has to answer. If two pages had the same title then it needs to have seen both of them again, since either one could have been changed.</p>
-<p>If it didn't get to a page the second time, that problem is shown as not checked. And if a crawl didn't finish, you don't get a health score for it at all, since a score for half of a site would usually look better than the real one.</p>
+<p>Site Lens only calls something fixed after checking it in the second crawl. For a broken link it has to find that link on the page again, and the place it goes to has to answer. If two pages had the same title, it needs to have seen both of them again, since either one could have been changed.</p>
+<p>If it didn't get to a page the second time, that problem is shown as not checked. And if a crawl didn't finish, you don't get a health score for it, since a score for half of a site would usually look better than the real one.</p>
 <style>
   .grid { display: grid; gap: 0.5rem; } .row { display: grid; grid-template-columns: 1.2fr 2fr 0.9fr 0.9fr; gap: 0.5rem 1rem; align-items: center; } .head { padding: 0 1rem; font-weight: 600; } .row p { margin: 0; } small { display: block; font-size: 0.875rem; } .row :global(.x-choice span) { background: var(--mist); min-height: 2.75rem; padding: 0.3rem 0.75rem; } .row :global(.x-choice input:checked + span) { background: var(--ink); } .row .x-chip { justify-content: center; background: var(--mist); }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

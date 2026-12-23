@@ -7,10 +7,10 @@ export interface StackLayer { slug: string; label: string; /** Why this part of 
 
 export const engineeringStack: StackLayer[] = [
   {
-    slug: "apps", label: "What people use", why: "Two React apps with quite different histories, and one component library that both of them share.",
+    slug: "apps", label: "What people use", why: "The Diversio dashboard shows survey results, and Optimo is our app for HR teams. Both are React apps, and they share one component library.",
     items: [
-      { slug: "react", name: "React", use: "Both of our dashboards are React apps. The older one still has some Redux-Saga in it, the newer one doesn't." },
-      { slug: "typescript", name: "TypeScript", use: "Types for both apps and for the shared components, so a wrong prop fails the build and not the page." },
+      { slug: "react", name: "React", use: "Both apps are written in it. The Diversio dashboard is older and still has some Redux-Saga in it, Optimo doesn't." },
+      { slug: "typescript", name: "TypeScript", use: "Types for both apps and for the shared components, so a wrong prop is caught when we build it." },
       { slug: "vite", name: "Vite", use: "Builds both apps and runs them locally." },
       { slug: "diversio", name: "Our design system", use: "The buttons, charts and tables that all our apps share. It's a package, and each app decides when to upgrade." },
       { slug: "storybook", name: "Storybook", use: "Every shared component has its stories here, more than 450 files of them, so you can see it on its own before using it." },
@@ -19,7 +19,7 @@ export const engineeringStack: StackLayer[] = [
     ],
   },
   {
-    slug: "backend", label: "Backend", why: "One Django project that we've been working on for years. We know where everything is, and so do the agents.",
+    slug: "backend", label: "Backend", why: "One Django project that we've been working on for years. Everything is in one place, which also makes it easier for agents to find things.",
     items: [
       { slug: "django", name: "Django", use: "Runs the whole product. The older APIs use Django REST Framework, and the newer ones use Django Ninja with typed schemas." },
       { slug: "python", name: "Python", use: "The backend, the background workers and all of our analysis code." },
@@ -27,7 +27,7 @@ export const engineeringStack: StackLayer[] = [
     ],
   },
   {
-    slug: "data", label: "Data", why: "PostgreSQL first. We only add something else when it has a job that PostgreSQL shouldn't be doing. New ideas start in a notebook, and most of them never have to become product code.",
+    slug: "data", label: "Data", why: "Almost everything is in PostgreSQL. We only add something else when it has a job that PostgreSQL shouldn't be doing. New ideas start in a notebook, and most of them never have to become product code.",
     items: [
       { slug: "postgresql", name: "PostgreSQL", use: "Holds all of the product's data." },
       { slug: "redis", name: "Redis", use: "The cache, and the queues for background jobs. Slow analysis has its own queue so that it can't hold up notifications." },
@@ -75,7 +75,7 @@ export const engineeringStack: StackLayer[] = [
       { slug: "zed", name: "Zed", use: "The editor some of us use." },
       { slug: "cmux", name: "cmux", use: "A terminal made for having a lot of agents open. pi-cmux is our library for it." },
       { slug: "ghostty", name: "Ghostty", use: "The other terminal you'll see on our screens." },
-      { slug: "uv", name: "uv", use: "Installs Python and all the packages. We stopped thinking about virtualenvs after this one." },
+      { slug: "uv", name: "uv", use: "Installs Python and all the packages. It also takes care of the virtualenvs." },
       { slug: "ruff", name: "Ruff", use: "Formats and lints the Python code, on every commit." },
     ],
   },

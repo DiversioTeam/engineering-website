@@ -4,10 +4,10 @@ import Logo from "./tools/Logo.astro";
 import StackLogo from "./StackLogo.astro";
 const stations = [
   { id: "ask", name: "Someone asks", who: "courage", stack: ["slack", "github"], href: "/tools/courage", text: "It starts with an issue or a message in Slack. If it's in Slack then Courage can pick it up from there." },
-  { id: "build", name: "It gets a worktree", who: "dev-center", stack: ["claude-code", "codex"], href: "/tools/dev-center", text: "Dev Center starts a full copy of the product for it. An agent types most of the code, and one of us works out what it should do." },
+  { id: "build", name: "It gets a worktree", who: "dev-center", stack: ["claude-code", "codex"], href: "/tools/dev-center", text: "Dev Center starts a full copy of the product for it. An agent types most of the code, and one of us decides what it should do." },
   { id: "check", name: "The checks run", who: "local-ci", stack: ["pytest", "ruff"], href: "/tools/local-ci", text: "local-ci runs the tests on our own machine and posts the result for that exact commit." },
   { id: "review", name: "It gets reviewed", who: "little-person", stack: ["github"], href: "/tools/little-person", text: "little-person reviews it in a new session, not in the one that wrote the code. It finds the smaller things, so we can think about the design." },
-  { id: "merge", name: "One of us merges", who: "diversio", stack: ["github"], href: "", text: "One of us reads it, tries it if it's something you can see, and merges it. This part is always a person." },
+  { id: "merge", name: "One of us merges", who: "diversio", stack: ["github"], href: "", text: "One of us reads it, tries it if it's something you can see, and decides if it gets merged." },
   { id: "live", name: "It's live", who: "", stack: ["circleci", "aws", "sentry"], href: "/systems/rollout", text: "It goes to staging first and then to production. After that we watch for errors for a while." },
 ];
 ---
@@ -28,7 +28,7 @@ const stations = [
     ))}
   </ol>
   <div class="paper" data-paper hidden aria-hidden="true"><b data-title>Faster export</b><span data-commit>1 commit</span><i data-mark></i></div>
-  <p class="log" aria-live="polite" data-log>Every change goes this way, no matter how small it is. Send one through and see where it can get stuck.</p>
+  <p class="log" aria-live="polite" data-log>This is how most changes get to production. Send one through and see what can send it back.</p>
 </div>
 <style>
   .line { position: relative; margin-top: 2rem; }
@@ -71,14 +71,14 @@ const stations = [
     const again = (says: string) => { commits.textContent = `${++count} commits`; return says; };
     const checks = async (says: string) => { await move("check", says); flag("ok"); await wait(500); };
     try {
-      await move("ask", "“The export takes ages for bigger companies.” That's how most of our work starts, somebody runs into it.");
+      await move("ask", "“The export takes ages for bigger companies.” A lot of our work starts like this.");
       await move("build", "It has its own database and its own URLs now, so nobody else has to stop what they're doing.");
-      if (wrong === "test") { await move("check", "Running everything on the commit it's on right now."); await reject("check", "One of the tests failed. It found out about it in a few minutes and on our own machine, before anyone else had to look."); await move("build", again("Back to the worktree. The failing test stays, and it should pass this time."), true); }
+      if (wrong === "test") { await move("check", "Running everything on the commit it's on right now."); await reject("check", "One of the tests failed. We know after a few minutes, and nobody else has had to look at it yet."); await move("build", again("Back to the worktree. The failing test stays, and it should pass this time."), true); }
       await checks(wrong === "test" ? "All of them pass now, and the result is only valid for this commit." : "All of them pass, and the result is only valid for this commit.");
-      await move("review", "A new session reads the whole change, without knowing what the first one was thinking.");
-      if (wrong === "review") { await reject("review", "“This loads every row into memory. What happens with a company that has 50,000 people?” Good question."); await move("build", again("Back to the worktree, and this time we try it with a lot of rows as well."), true); await checks("It's a new commit, so all the checks run again."); await move("review", "It reads the new commit, sees that its question is answered, and approves it."); }
-      flag("ok"); await move("merge", wrong === "person" ? "One of us tries it out. It works, but…" : "One of us reads it and tries it out. Looks good, so it gets merged.");
-      if (wrong === "person") { await reject("merge", "It does what we asked for, we just asked for the wrong thing. People don't want a faster export, they want it by email."); await move("ask", "So it goes all the way back to the start. All the checks were green, and none of them can tell you this.", true); count = 0; await move("build", again("A smaller change this time, and we throw the first one away.")); await checks("All green."); await move("review", "This one is quick to review."); flag("ok"); await move("merge", "Much better. Merged."); }
+      await move("review", "A new session reads the whole change, and all it knows is what's in the pull request.");
+      if (wrong === "review") { await reject("review", "“This loads every row into memory. What happens with a company that has 50,000 people?”"); await move("build", again("Back to the worktree, and this time we try it with a lot of rows as well."), true); await checks("The code is different now, so all the checks run again."); await move("review", "It reads the new commit, sees that its question is answered, and approves it."); }
+      flag("ok"); await move("merge", wrong === "person" ? "One of us tries it out, and it's not what we needed." : "One of us reads it and tries it out. Looks good, so it gets merged.");
+      if (wrong === "person") { await reject("merge", "It does what we asked for, but people didn't need a faster export. They wanted to get it by email."); await move("ask", "It goes back to the start, this time with a request for an email.", true); count = 0; await move("build", again("A smaller change this time, and we throw the first one away.")); await checks("All green."); await move("review", "This one is quick to review."); flag("ok"); await move("merge", "Much better. Merged."); }
       await move("live", "It's live, and we watch for errors for a while. Whoever asked for it gets a message, too."); at("live").classList.replace("now", "done"); go.textContent = "Send another one";
     } catch (error) { if (error) throw error; }
   };

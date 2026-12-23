@@ -1,9 +1,9 @@
 ---
 import Exhibit from "../../components/Exhibit.astro";
-export const story = { order: 4, title: "Previews that said they were awake", line: "Courage puts previews to sleep when nobody's using them. A list that takes a few seconds to load kept telling it that a sleeping one was still running." };
+export const story = { order: 4, title: "Keeping track of which previews are running", line: "Courage puts previews to sleep when nobody's using them. A list that takes a few seconds to load kept telling it that a sleeping one was still running." };
 ---
 <p>A preview is a full running copy of our product, so we can't leave all of them on. When nobody has opened one for a while Courage puts it to sleep, and posts a button in Slack to wake it up again.</p>
-<p>Someone can also stop or start a preview without Courage knowing. So every minute it asks what's actually running and corrects its own records. That list takes a few seconds to put together, and by the time we get it, it's already a bit old.</p>
+<p>Someone can also stop or start a preview without Courage knowing. Every minute it asks what's actually running and corrects its own records. That list takes a few seconds to put together, so it can already be out of date when we get it.</p>
 <Exhibit name="previews" who="courage" label="A timeline where a preview falls asleep while a list is loading" start="Move the moment when the preview falls asleep, then let the list load.">
   <Fragment slot="controls">
     <label class="x-range"><span>It falls asleep at <output data-at></output></span><input type="range" min="0" max="10" step="0.5" value="4.5" data-asleep /></label>
@@ -16,8 +16,8 @@ export const story = { order: 4, title: "Previews that said they were awake", li
     <p class="x-code who-is">Our record</p><div class="track"><span class="x-chip record" data-record>awake, version 7</span></div>
   </div>
 </Exhibit>
-<p>If the preview falls asleep while the list is loading then the list still says it's running. Courage believed that, marked it as awake, and removed the button to wake it up. So you'd have a preview that's asleep and no way to get to it.</p>
-<p>Our first idea was to skip the previews that are busy at that moment. That doesn't help, because it could've been busy when we asked and be done by the time we get the answer. So now every record has a version that goes up when anything about it changes. Courage writes down the versions before it asks, and only believes the list for the previews whose version is still the same. For the others it waits for the next list, that's only a minute.</p>
+<p>If the preview falls asleep while the list is loading, the list still says it's running. Courage believed that, marked it as awake and removed the wake-up button, so nobody could wake it up again.</p>
+<p>We thought about skipping the previews that are busy at that moment. That doesn't help, because one could've been busy when we asked and be done by the time we get the answer. Instead every record has a version, which goes up when anything about it changes. Courage writes down the versions before it asks, and only uses the list for the previews that still have the same one. The others have to wait a minute for the next list.</p>
 <style>
   .time { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem 1.1rem; align-items: center; } .who-is { margin: 0; }
   .track { position: relative; display: flex; height: 3.2rem; border-radius: 12px; background: #fff; overflow: hidden; }
@@ -40,7 +40,7 @@ export const story = { order: 4, title: "Previews that said they were awake", li
       const running = asleep > 2; says.textContent = running ? "says “running”" : "says “asleep”"; says.hidden = false; await wait(700);
       if (!slept) return say("It was awake the whole time the list was loading, so the list is right. Try an earlier moment.", record);
       if (!running) return say("It was already asleep when I asked, so the list agrees with me. Try moving it to the middle.", record);
-      if (checks) { record.dataset.is = "ok"; return say("I wrote down version 7 before asking and it's 8 now. Something happened in between, so I'll ignore this one and ask again in a minute.", record); }
+      if (checks) { record.dataset.is = "ok"; return say("I wrote down version 7 before asking and it's 8 now. It changed in between, so I'll ignore this one and ask again in a minute.", record); }
       record.textContent = "awake, version 9"; record.dataset.is = "bad"; record.classList.remove("x-no"); record.getBoundingClientRect(); record.classList.add("x-no");
       say("The list said it's running, so I marked it as awake and took away the wake-up button. But it's asleep.", record);
     }));

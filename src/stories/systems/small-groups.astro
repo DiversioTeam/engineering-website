@@ -1,12 +1,12 @@
 ---
 import SmallGroups from "../../components/exhibits/SmallGroups.astro";
-export const story = { order: 0, area: "Product and data", title: "Hiding a small team isn't enough", line: "We don't show results for very small groups. But if you can see the total and all the other teams, then you can just subtract. So we have to hide a bit more than that.", stack: ["python", "django", "postgresql", "react"] };
+export const story = { order: 0, area: "Product and data", title: "How we hide results for small teams", line: "We don't show results for very small teams. But if you can see the total and all the other teams, you can work out the missing one by subtracting, so hiding the small team isn't always enough.", stack: ["python", "django", "postgresql", "react"] };
 ---
-<p>People tell us things in a survey that they wouldn't say in a meeting. They only do that because they know that nobody can tell it was them, so this is the one thing we really can't get wrong.</p>
-<p>The first part is easy. If only a few people in a team have answered, we don't show anything for that team. Most survey tools do that. But there's usually a total on the same page.</p>
+<p>People tell us things in a survey that they wouldn't say in a meeting, so the results can't give away who said what. If only a few people in a team have answered, we don't show anything for that team.</p>
+<p>There's usually a total on the same page though, and you can subtract all the other teams from it.</p>
 <SmallGroups />
-<p>So if there's only one small team, we hide another one with it, even though that one would've been fine to show. Now you only know what both of them add up to.</p>
-<p>That still isn't enough sometimes. If two teams are hidden and there are two people left, it has to be one each, and you can get the same problem at the other end when all of them are as big as they can be. So we work out the smallest and the biggest that each of them could be, and if that doesn't leave enough room we keep hiding teams. When we run out of teams, the total goes as well.</p>
-<p>Then there are teams inside of departments inside of offices, and each of those has a total too. We start at the bottom and work our way up, because something that's safe in one team can still be worked out from the office above it.</p>
-<p>Our first version of this could pick a team where nobody had answered as the second one to hide. But you can tell from the rest of the page that it's empty, so it wasn't protecting anybody. Empty teams don't count now.</p>
-<p>It does mean that a team of a perfectly normal size can be missing its number. This is why :)</p>
+<p>If there's only one small team, we hide a second one with it, even though that one would've been fine to show. You can then only tell what both of them add up to.</p>
+<p>Sometimes that still gives it away. If two teams are hidden, both of them have answers and there are two people left, it has to be one each. So we work out the smallest and the biggest that each hidden team could be, and if those are too close together we hide another one. When we run out of teams, the total goes as well.</p>
+<p>Teams are inside of departments, those are inside of offices, and each of them has a total too. We start at the bottom and work our way up, because a number that's safe in one team can still be worked out from the office above it.</p>
+<p>Our first version could pick a team where nobody had answered as the second one to hide. You can tell from the rest of the page that it's empty, so hiding it didn't protect anyone. Empty teams don't count now.</p>
+<p>That's why we sometimes hide a team that has more than enough people in it.</p>

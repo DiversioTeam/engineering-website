@@ -23,8 +23,20 @@ for (const slug of pages) {
   for (const [, href] of page.matchAll(/(?:src|poster|data-cast|data-cast-phone)="(\/(?:media|casts)\/[^"]+)"/g)) assert.ok(exists(href), `${slug}: ${href} is missing`);
 }
 assert.doesNotMatch(index, privatePlaces);
+// A story's demo and its text share one <style>, so a bare "li { display: flex }" that is meant for the demo
+// also breaks a list in the text. It happened once, so every rule for a plain tag has to name its demo first.
+const storyFiles = readdirSync(new URL("../src/stories/", import.meta.url), { recursive: true }).filter((file) => file.endsWith(".astro"));
+for (const file of storyFiles) {
+  const source = readFileSync(new URL(`../src/stories/${file}`, import.meta.url), "utf8"), css = source.match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1] ?? "";
+  const text = source.replace(/^---[\s\S]*?\n---/, "").replace(/<(Exhibit|style|script)\b[\s\S]*?<\/\1>/g, "");
+  const tags = new Set([...text.matchAll(/<([a-z][a-z0-9]*)\b/g)].map(([, tag]) => tag));
+  for (const [, selectors] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)) for (const selector of selectors.split(",")) {
+    const tag = selector.trim().match(/^([a-z][a-z0-9]*)(?![\w-])/)?.[1];
+    assert.ok(!tag || !tags.has(tag), `src/stories/${file}: "${selector.trim()}" also styles the <${tag}> in the text, put the demo's class in front of it`);
+  }
+}
 // The same goes for the engineering stories, wherever they live.
-const stories = readdirSync(new URL("../src/stories/", import.meta.url), { recursive: true }).filter((file) => file.endsWith(".astro")).map((file) => file.replace(".astro", "")).map((file) => (/^(systems|how-we-work)\//.test(file) ? file : file.startsWith("agent-skills/") ? file.replace("agent-skills", "agentic-tools") : `tools/${file}`));
+const stories = storyFiles.map((file) => file.replace(".astro", "")).map((file) => (/^(systems|how-we-work)\//.test(file) ? file : file.startsWith("agent-skills/") ? file.replace("agent-skills", "agentic-tools") : `tools/${file}`));
 for (const story of stories) {
   const page = read(`${story}/index.html`);
   assert.doesNotMatch(page, privatePlaces, story);

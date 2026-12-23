@@ -9,7 +9,7 @@
 .x-say::before { content: ""; position: absolute; left: -9px; bottom: 1.3rem; width: 18px; height: 18px; background: #fff; transform: rotate(45deg) skew(14deg, 14deg); border-radius: 3px; }
 .exhibit figcaption { padding: 0 clamp(1rem, 3vw, 1.75rem) 1.25rem; margin: 0 !important; }
 
-.x-button { min-height: 2.75rem; padding: 0.55rem 1.25rem; border: 0; border-radius: 999px; background: var(--purple); color: #fff; font: 600 1rem/1.2 var(--font-body); cursor: pointer; transition: transform 200ms cubic-bezier(.2, 1.8, .4, 1), background 150ms; }
+.x-button { min-height: 2.75rem; padding: 0.55rem 1.25rem; border: 0; border-radius: 999px; background: var(--purple); color: #fff; font: 600 1rem/1.2 var(--font-body); cursor: pointer; transition: transform 200ms cubic-bezier(.2, 1.8, .4, 1), background 150ms, color 150ms; }
 .x-button:hover { background: var(--purple-deep); transform: translateY(-2px); }
 .x-button:active { transform: scale(0.95); }
 .x-button:disabled { opacity: 0.45; cursor: default; transform: none; }

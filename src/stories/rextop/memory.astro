@@ -1,8 +1,8 @@
 ---
 import Exhibit from "../../components/Exhibit.astro";
-export const story = { order: 2, title: "Counting memory that's shared", line: "A browser is a few dozen processes that share most of their memory. If you add up what each one says it uses, you can end up with more memory than the machine has." };
+export const story = { order: 2, title: "Counting memory that's shared", line: "A browser is a few dozen processes that share most of their memory. If you add up what each one reports, you can end up with more memory than the machine has." };
 ---
-<p>Every process can tell you how much memory it's using, so you'd think you can add them all up. But a browser starts a process for each tab, and they all use the same copy of the browser's own code. Each of them reports that copy as its own.</p>
+<p>Every process can tell you how much memory it's using. But a browser starts a process for each tab, and they all use the same copy of the browser's own code. Each of them reports that copy as its own, so you can't add them up.</p>
 <Exhibit name="shared" who="rextop" label="Three ways of adding up the memory of a browser" start="Open some more tabs, and compare what the three of them say.">
   <Fragment slot="controls">
     <label class="x-range"><span><output data-tabs></output> processes</span><input type="range" min="1" max="50" value="12" data-count /></label>
@@ -10,9 +10,9 @@ export const story = { order: 2, title: "Counting memory that's shared", line: "
   </Fragment>
   <div class="bars">{[["Adding them all up", "sum"], ["Splitting what's shared", "split"], ["Only what's its own", "own"]].map(([name, id]) => <><p>{name}</p><div class="track"><b data-bar={id}><i></i></b><output data-size={id}></output></div></>)}</div>
 </Exhibit>
-<p>Linux has an exact answer for this, where everything that's shared gets divided by how many are using it. We used that at first. It has to walk through all the memory of a process to work it out though, and with a big browser open that took seconds, which isn't great for something that you leave open all day.</p>
-<p>So now we only count the memory that a process made by itself. The kernel already knows that number, so reading it is almost free. It leaves out what's shared, and we show that separately as “System and others” so that the numbers still add up to what your machine says.</p>
-<p>It isn't perfect, but it's the number you care about here, because it's about what you'd get back by closing it.</p>
+<p>Linux has a number for this, where everything that's shared gets divided by how many processes are using it. We used that at first. It has to go through all the memory of a process though, and with a big browser open that took seconds. That's too slow for something that you leave open all day.</p>
+<p>Now we only count the memory that a process made by itself. On Linux that's a number called <code>RssAnon</code>, which the kernel already keeps, so reading it is almost free. What's shared is shown separately as “System and others”, so the numbers still add up to what your machine says.</p>
+<p>That's also closer to the memory you'd get back by closing the process.</p>
 <style>
   .bars { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem 1.1rem; align-items: center; } .bars p { margin: 0; font-weight: 600; } .track { display: flex; align-items: center; gap: 0.75rem; min-width: 0; } .track b { flex: none; display: block; height: 2.6rem; border-radius: 10px; background: #f4b7b2; overflow: hidden; transition: width 300ms cubic-bezier(.2, 1.3, .4, 1); min-width: 4px; } .track i { display: block; height: 100%; background: var(--purple); } output { font: 600 1rem var(--font-code); white-space: nowrap; }
   @media (max-width: 640px) { .bars { grid-template-columns: 1fr; gap: 0.25rem; } .bars p { margin-top: 0.5rem; } }
@@ -26,7 +26,7 @@ export const story = { order: 2, title: "Counting memory that's shared", line: "
       $("[data-tabs]").textContent = String(n); $("[data-each]").textContent = String(s);
       for (const [id, total] of [["sum", sum], ["split", split], ["own", mine]] as const) { const bar = $(`[data-bar=${id}]`); bar.style.width = `${(total / most) * 78}%`; bar.querySelector("i")!.style.width = `${(mine / total) * 100}%`; $(`[data-size=${id}]`).textContent = total >= 1000 ? `${(total / 1000).toFixed(1)} GB` : `${total} MB`; }
       if (first) { first = false; return; }
-      const text = sum > 16000 ? "Adding them up says you need more than the 16 GB your laptop has. And yet it's working." : sum > split * 1.8 ? `The first one counts the same ${s} MB ${n} times over.` : s === 0 ? "If nothing is shared then all three of them are the same." : "Not much of a difference yet. Open some more tabs.";
+      const text = sum > 16000 ? "Adding them up gives you more than the 16 GB that this laptop has." : sum > split * 1.8 ? `The first one counts the same ${s} MB ${n} times over.` : s === 0 ? "If nothing is shared, all three of them are the same." : "Not much of a difference yet. Open some more tabs.";
       if (text !== spoken) { spoken = text; say(text, $("[data-bar=sum]")); }
     });
   });

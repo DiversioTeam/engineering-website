@@ -1,7 +1,7 @@
 ---
 title: No Code by Hand
 slug: no-code-by-hand-agentic-platform-acceleration
-summary: CI dropped from 37 minutes to 9, at 35% lower cost. What Diversio learned about mixing Claude and Codex, clearing the hidden queue, and where the real multiplier came from.
+summary: "We got our CI from 37 minutes down to 9 and paid 35% less for it, with Claude and Codex writing the code. This is about the unplanned work that agents could take over, and what we learned from using both."
 publishDate: 2026-02-28
 author:
   name: Ashwini Chaudhary

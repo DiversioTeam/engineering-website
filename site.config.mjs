@@ -38,7 +38,7 @@ export const siteConfig = {
   githubUrl: "https://github.com/DiversioTeam",
   agentSkillsRepoUrl: "https://github.com/DiversioTeam/agent-skills-marketplace",
   defaultDescription:
-    "How we build Diversio: the systems it runs on, the problems we had to work out, how our team works, and the tools we made along the way.",
+    "How we build Diversio: the systems it runs on, the problems we've solved in it, how our team works, and the tools we've built.",
   routes: {
     home: "/",
     howWeWork: "/how-we-work",

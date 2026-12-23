@@ -1,7 +1,7 @@
 ---
 title: Evolving Engineering Recruitment at Diversio in the Age of AI
 slug: evolving-engineering-recruitment-at-diversio-in-the-age-of-ai
-summary: What Diversio learned about hiring engineers as the landscape shifted from take-home exercises and resume screening to AI-assisted filtering and streamlined interviews.
+summary: "We used to rely on resumes and take-home exercises for hiring engineers. Now AI helps us go through the applications, and the interviews are different too."
 publishDate: 2025-02-23
 author:
   name: Ashwini Chaudhary

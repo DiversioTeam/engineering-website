@@ -44,7 +44,7 @@ Edit:
 Use this for:
 - principles
 - standards
-- higher-level engineering beliefs
+- what we expect from each other, as things people do and not as values
 
 ## Add or change an engineering story
 
@@ -53,6 +53,7 @@ Edit or add `src/stories/<group>/<slug>.astro`. The group is a tool's slug, `sys
 - `export const story` has the title, one or two sentences (`line`) for lists and the share picture, the order, and `stack` logos.
 - The page `/<group>/<slug>/` and the section on the group's page come from this one file.
 - Put something the reader can try in an `<Exhibit>`. Its script uses `toy()` from `src/scripts/toy.ts`, and the button names match `data-do`. Nothing should start by itself.
+- Read `docs/design-guidelines.md` first, and don't give it the same order as the stories next to it.
 - Write it from what the code really does. Leave out client names, hosts, thresholds, dates of incidents and anything that would help someone get in.
 
 ## Change what you can follow on `/systems`
@@ -61,11 +62,11 @@ Edit `src/data/journeys.ts`. Every step is at a slug from `src/data/engineering-
 
 ## Change the stack
 
-Edit `src/data/engineering-stack.ts`. Names only, each one once.
+Edit `src/data/engineering-stack.ts`. Each item has a slug, a name and one sentence about what we use it for. Its logo goes in `public/logos/stack/`.
 
 ## Change how `/agentic-tools` groups the plugins
 
-Edit the groups at the top of `src/pages/agentic-tools.astro`, and the plain one-liners in `src/data/skill-lines.ts`. Anything without a one-liner shows its ASM description.
+Edit the groups at the top of `src/pages/agentic-tools/index.astro`, and the plain one-liners in `src/data/skill-lines.ts`. Anything without a one-liner shows its ASM description.
 
 ## Change blog ordering or featured post behavior
 
@@ -202,7 +203,7 @@ If the website rendering looks wrong:
 ## Change page-local hero framing for `/how-we-work`, `/tools`, or `/community`
 
 Edit:
-- `src/pages/how-we-work.astro`
+- `src/pages/how-we-work/index.astro`
 - `src/pages/tools/index.astro`
 - `src/pages/community.astro`
 

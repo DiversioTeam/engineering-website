@@ -27,15 +27,15 @@ import Exhibit from "../Exhibit.astro";
       stop(); const two = value("two") === "on"; counts = two ? [14, 11, 9, 1, 1] : [14, 11, 9, 6, 3]; total = counts.reduce((a, b) => a + b, 0); hidden = counts.flatMap((count, index) => (count < limit ? [index] : []));
       if (value("hide") === "more") hidden = [Math.min(...hidden) - 1, ...hidden];
       $("[data-total]").textContent = String(total); sum.innerHTML = "&nbsp;"; paint(); if (first) { first = false; return; }
-      say(value("hide") === "more" ? `${rows[hidden[0]].dataset.team} is hidden now too, even though it's big enough to show.` : two ? "Legal and Design are both hidden. Two of them, so that should be safe?" : "Only Design is hidden.", rows[hidden[0]]);
+      say(value("hide") === "more" ? `${rows[hidden[0]].dataset.team} is hidden now too, even though it's big enough to show.` : two ? "Legal and Design are both hidden now, with two people in them together." : "Only Design is hidden.", rows[hidden[0]]);
     });
     press("guess", () => run(async (wait) => {
       paint(); let left = total; sum.textContent = String(total); say("I have the total, and I can see the other teams…", $("[data-total]")); await wait(900);
       for (const [index, count] of counts.entries()) if (!hidden.includes(index)) { left -= count; sum.textContent += ` − ${count}`; await wait(450); }
       sum.textContent += ` = ${left}`; await wait(500);
       const reveal = () => hidden.forEach((index) => { rows[index].classList.add("is-found"); rows[index].querySelector("[data-count]")!.textContent = String(counts[index]); });
-      if (value("hide") === "more") return say(hidden.length === 2 ? `That's ${left} for Legal and Design together. It could be 8 and 1, or 5 and 4. I can't tell.` : `That's ${left} for three teams together, and there are quite a few ways to split it. I can't tell.`, sum);
-      reveal(); say(hidden.length === 1 ? "Three. So hiding it didn't really hide anything, it only made me do some maths." : "Two people in two teams, and neither of them is empty. So it's one person each, and now you know who said what.", rows[hidden[0]]);
+      if (value("hide") === "more") return say(hidden.length === 2 ? `That's ${left} for Legal and Design together. It could be 8 and 1, or 5 and 4. I can't tell.` : `That's ${left} for three teams together, and there are a lot of ways to split that. I can't tell.`, sum);
+      reveal(); say(hidden.length === 1 ? "That's three people in Design, even though their number is hidden." : "Two people in two teams, and neither of them is empty. So it has to be one person each.", rows[hidden[0]]);
     }));
   });
 </script>

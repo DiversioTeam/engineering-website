@@ -1,9 +1,9 @@
 ---
 import Exhibit from "../../components/Exhibit.astro";
-export const story = { order: 1, title: "Typing into a tab that somebody might be using", line: "rex-agents asks another agent something by typing into its tab. If you're typing there too, pressing Enter at the wrong moment would send half of your sentence." };
+export const story = { order: 1, title: "Typing into another agent's tab", line: "rex-agents asks another agent something by typing into its tab. If you're typing there too, pressing Enter at the wrong moment would send half of your sentence." };
 ---
 <p>There's no API for asking a running agent something, so rex-agents does what you would do. It pastes the question into the other tab and presses Enter.</p>
-<p>That was one command in the first version. The problem is that Rex tells you when it has queued your paste, and not when it has shown up in the agent's editor. If you press Enter right away then you might send an empty message, or half of one, or the thing that somebody was in the middle of writing.</p>
+<p>That used to be a single command. But Rex, the terminal all of them run in, only tells you that it has queued your paste, and not when it has shown up in the agent's editor. If you press Enter right away you might send an empty message, or half of one, or whatever somebody was in the middle of writing.</p>
 <Exhibit name="typing" who="rex-agents" label="Pasting a question into another agent's tab, one step at a time" start="Send the question, and try typing into the tab yourself while I do it.">
   <Fragment slot="controls"><button class="x-button" type="button" data-do="send">Send the question</button><button class="x-button x-button--quiet" type="button" data-do="type">Type something in there</button><button class="x-button x-button--quiet" type="button" data-do="clear">Clear the tab</button></Fragment>
   <div class="two">
@@ -11,9 +11,9 @@ export const story = { order: 1, title: "Typing into a tab that somebody might b
     <div class="tab"><p class="bar"><span></span>@reviewer</p><div class="talk" data-talk><p>Ready.</p></div><p class="input"><b>›</b> <span data-input></span><i></i></p></div>
   </div>
 </Exhibit>
-<p>So now it's two separate steps with a lot of looking in between. It checks that nothing is typed there, pastes the question once, and then reads the screen every 40 milliseconds until it can see the whole thing. Right before Enter it checks everything again. If anything is different then it stops and leaves the text there for you, and it never tries again by itself.</p>
-<p>We only got here because it broke. Rex 1.0.1 stopped accepting the flag we were using, and our tests didn't notice because they had a fake version of that exact part. Our own <code>doctor</code> command said that everything was fine as well. Now it really checks that a paste arrives.</p>
-<p>There's still a tiny gap between the last look and Enter, and if you manage to type something right then it'll go through. We don't know how to close that one from the outside.</p>
+<p>Pasting and pressing Enter are two separate steps now. It checks that nothing is typed there, pastes the question once, and then reads the screen every 40 milliseconds until it can see the whole thing. Right before Enter it checks everything again. If anything is different, it stops and leaves the text there for you.</p>
+<p>We changed it after Rex 1.0.1 stopped accepting the flag we were using. Our tests didn't notice, because they had a fake version of exactly that part, and <code>rex-agents doctor</code>, the command that checks your setup, said that everything was fine. Now it really checks that a paste arrives.</p>
+<p>There's still a tiny gap between the last look and Enter. Anything you type in that moment gets sent too, and we don't know how to prevent that from the outside.</p>
 <style>
   .two { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1rem, 3vw, 2.25rem); } ol { list-style: none; padding: 0 !important; margin: 0 !important; align-content: start; gap: 0.5rem !important; } li { margin: 0 !important; padding: 0.55rem 1rem !important; }
   .tab { display: flex; flex-direction: column; min-height: 15rem; border-radius: 14px; background: var(--ink); color: #f5f4fb; overflow: hidden; } .tab p { margin: 0; } .bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; background: #160a36; font-weight: 600; } .bar span { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #36b37e; }
@@ -36,9 +36,9 @@ export const story = { order: 1, title: "Typing into a tab that somebody might b
       mark(0, "ok"); mark(1, "busy"); await wait(350);
       for (let end = 4; end <= question.length + 3; end += 4) { const mine = input.textContent!.replace(/(wait, |actually |can you )/g, ""); const extra = input.textContent!.slice(mine.length); input.textContent = question.slice(0, end) + extra; await wait(70); }
       mark(1, "ok"); mark(2, "busy"); await wait(1000);
-      if (input.textContent !== question) { mark(2, "bad"); return say("That's not only my question anymore, so I won't press Enter. I'll leave it there so you can sort it out.", input); }
+      if (input.textContent !== question) { mark(2, "bad"); return say("There's something else next to my question now, so I won't press Enter. I'll leave it there for you.", input); }
       mark(2, "ok"); mark(3, "busy"); say("I can see all of it. One more look before I press Enter…", input); await wait(1700);
-      if (input.textContent !== question) { mark(3, "bad"); return say("Something changed right at the end. I'm not pressing Enter on that.", input); }
+      if (input.textContent !== question) { mark(3, "bad"); return say("It changed while I was looking, so I'm not pressing Enter.", input); }
       mark(3, "ok"); mark(4, "busy"); await wait(350); mark(4, "ok"); put(`› ${question}`); input.textContent = ""; await wait(900); put("Yes, with an expired session too."); say("Sent, and there's the answer.", talk);
     }));
   });

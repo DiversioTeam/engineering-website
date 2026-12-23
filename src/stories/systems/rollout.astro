@@ -1,9 +1,9 @@
 ---
 import Exhibit from "../../components/Exhibit.astro";
-export const story = { order: 4, area: "Staying up", title: "Changing a database that people are using", line: "While we deploy, the old code and the new code are both running on the same database. So a column can't just be renamed, even if it's a tiny change.", stack: ["postgresql", "django", "docker", "aws"] };
+export const story = { order: 4, area: "Staying up", title: "Changing a database that people are using", line: "While we deploy, the old and the new code are both running on the same database. That's why renaming one column takes us three deploys.", stack: ["postgresql", "django", "docker", "aws"] };
 ---
-<p>A deploy isn't one moment. We build the new version, run the database migrations, and only then replace the web servers. So for a little while, the old code is running on a database that has already changed.</p>
-<p>Say you want to rename a column from <code>name</code> to <code>full_name</code>. It's one line in Django, it passes all the tests and it works on your laptop.</p>
+<p>Our deploys happen in steps. We build the new version, run the database migrations, and then replace the web servers. Until the last one has been replaced, the old code is running on a database that has already changed.</p>
+<p>Say you want to rename a column from <code>name</code> to <code>full_name</code>. It's one line in Django, it passes all the tests and it works on your laptop. In production, every server that's still on the old code would be asking for a column that isn't there anymore.</p>
 <Exhibit name="rollout" who="diversio" label="Three servers being replaced while people use them" start="Three servers, all on the old code. Pick how to rename the column, and deploy it.">
   <Fragment slot="controls">
     <fieldset class="x-choice"><legend>Rename it</legend><label><input type="radio" name="rollout-how" value="once" checked /><span>in one go</span></label><label><input type="radio" name="rollout-how" value="steps" /><span>in three deploys</span></label></fieldset>
@@ -15,9 +15,8 @@ export const story = { order: 4, area: "Staying up", title: "Changing a database
     <p class="score"><strong data-step>Nothing deployed yet</strong> <span data-errors>0 failed requests</span></p>
   </div>
 </Exhibit>
-<p>So something like this has to be split up. The first deploy only adds the new column and starts writing to both. Then we copy over the old values, and the next one reads from the new column. The old one gets removed at the very end, when no code that's still running knows about it anymore. At every point, the version before it has to be able to work with the database as well.</p>
-<p>Some changes are also slow or lock the table while they run, so those get done in a way that people can keep writing to it. An index gets built concurrently, for example. And before the new version gets any traffic, we start each of its containers once to check that it comes up at all.</p>
-<p>It's more work and it's a bit boring. But the people using the product shouldn't have to know that we're deploying.</p>
+<p>We split a change like this up. The first deploy adds the new column, keeps reading the old one and writes to both. Then we copy over the old values, and the second deploy only uses the new column. The third one removes the old column, when no running code asks for it anymore. After every step, the servers that still have the version before it have to keep working.</p>
+<p>Some changes are slow or lock the table while they run, so we do those in a way that people can keep writing to it, like building an index concurrently. And before the new version gets any traffic, we start each of its containers once to check that it comes up at all.</p>
 <style>
   .servers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; } .servers .x-card { display: grid; gap: 0.35rem; justify-items: start; } .servers .x-chip { font-size: 0.875rem; } .table { margin-top: 1rem; } .table strong { display: flex; align-items: center; gap: 0.5rem; } .table div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; } .table .x-chip { background: var(--mist); } .table .x-chip[hidden] { display: none; } .score { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; margin: 1rem 0 0; }
   @media (max-width: 640px) { .servers .x-card { min-width: 0; padding: 0.6rem 0.5rem; font-size: 0.875rem; } .servers .x-code { font-size: 0.72rem; overflow-wrap: anywhere; } .servers { gap: 0.4rem; } .servers .x-chip { padding-inline: 0.5rem; } }
@@ -35,11 +34,11 @@ export const story = { order: 4, area: "Staying up", title: "Changing a database
       reset(); await wait(300);
       if (value("how") === "once") {
         step.textContent = "The migration runs"; column("name").hidden = true; column("full_name").hidden = false; column("full_name").classList.add("x-pop"); check(); say("The column has a new name now, and all three servers are still asking for the old one.", $("[data-columns]")); await beat(wait, 14);
-        step.textContent = "The servers get replaced"; await replace(wait, ["full_name"]); step.textContent = "Done"; return say(`It fixed itself once every server had the new code. But ${failed} requests failed before that, and somebody was behind each one of them.`, errors);
+        step.textContent = "The servers get replaced"; await replace(wait, ["full_name"]); step.textContent = "Done"; return say(`Every server has the new code now and it works again, but ${failed} requests failed before that.`, errors);
       }
       step.textContent = "1. Add the new column, write to both"; column("full_name").hidden = false; check(); say("Nobody is using the new column yet, so adding it can't break anything.", column("full_name")); await beat(wait, 7); await replace(wait, ["name", "full_name"]); await wait(500);
       step.textContent = "2. Read from the new one"; say("The old values have been copied over, so the code can move to the new column.", servers[0]); await replace(wait, ["full_name"]); await wait(500);
-      step.textContent = "3. Remove the old column"; column("name").hidden = true; check(); await beat(wait, 5); say("Three deploys for one rename, and nobody noticed any of them.", $("[data-columns]"));
+      step.textContent = "3. Remove the old column"; column("name").hidden = true; check(); await beat(wait, 5); say("That was three deploys for one rename, without a single failed request.", $("[data-columns]"));
     }));
   });
 </script>

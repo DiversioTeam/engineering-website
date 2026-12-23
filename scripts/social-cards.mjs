@@ -52,6 +52,7 @@ export function fit(text, room) {
 
 /** card: { title, line, label, tone, characters: [], stack: [] } */
 function draw({ title, line, label, tone = "wash", characters = [], stack = [], url }) {
+  if (stack.length > 16) throw new Error(`The picture for "${title}" has ${stack.length} logos, and only 16 fit.`);
   const color = tones[tone] ?? tones.wash;
   const alone = characters.length === 1;
   const side = alone ? 400 : stack.length ? 430 : 0;
@@ -69,7 +70,7 @@ function draw({ title, line, label, tone = "wash", characters = [], stack = [], 
       ),
       alone && h("div", { width: side, height: "100%", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 24 }, stack.length > 0 && h("div", { gap: 18 }, stack.map((name) => tile(name, 104))), img(character(characters[0]), stack.length ? 320 : side, { marginBottom: -6 })),
       !characters.length && stack.length > 0 && h("div", { width: side, flexWrap: "wrap", justifyContent: "flex-end", gap: stack.length > 4 ? 16 : 24 },
-        stack.slice(0, 16).map((name) => tile(name, stack.length > 4 ? 90 : 176))),
+        stack.map((name) => tile(name, stack.length > 4 ? 90 : 176))),
     ),
     characters.length > 1 && h("div", { height: 196, padding: "0 60px", justifyContent: "space-between", alignItems: "flex-end" },
       characters.map((name) => img(character(name), Math.min(190, 1040 / characters.length), { marginBottom: -4 }))),

@@ -2,8 +2,10 @@
 
 This repo does not currently have separate lint, unit-test, or dedicated type-check
 wrapper commands. The primary gate is a clean Astro production build with the
-correct ASM inputs present, followed by `scripts/check-homepage.mjs` and
-`scripts/check-tool-pages.mjs` (all run through `npm run build`). The homepage
+correct ASM inputs present, with `scripts/check-writing.mjs` before it and
+`scripts/check-homepage.mjs`, `scripts/check-tool-pages.mjs` and `scripts/check-sharing.mjs`
+after it (all run through `npm run build`). The writing check reads our own copy and names the
+line and the rule from `docs/design-guidelines.md`. The homepage
 check verifies that every tool shows its own logo, is named and links to a real page, and that
 `llms.txt` lists the tools. The tools check verifies each tool page, a small
 private-link denylist, that recordings hold no home paths or credentials, that
@@ -53,6 +55,10 @@ npm run build
   - Fix the frontmatter so only one post has `featured: true`.
 - A logo on the homepage links nowhere
   - Its `href` in `src/data/tools.ts` has no built page.
+- `Writing: … to fix`
+  - Rewrite the sentence. Only change the list in `scripts/check-writing.mjs` if the rule itself is wrong.
+- `"li" also styles the <li> in the text`
+  - Put the demo's class in front of that selector in the story's `<style>`.
 - Two pages share the same title, description or picture
   - Give one of them its own. `scripts/check-sharing.mjs` names both pages.
 - LinkedIn still shows an old picture

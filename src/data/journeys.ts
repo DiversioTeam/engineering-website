@@ -3,7 +3,7 @@
 export interface Journey { id: string; name: string; steps: [at: string, says: string][] }
 export const journeys: Journey[] = [
   { id: "dashboard", name: "Someone opens the dashboard", steps: [
-    ["aws", "The browser gets the page from a server close by. It's only files at this point, there's no data in them yet."],
+    ["aws", "The browser gets the page from a server close by. These are only the files, without any data in them."],
     ["react", "React starts up and loads the code for the page they're on, and nothing else."],
     ["django", "The page asks our API for the results. Django checks who's asking and which companies they're allowed to see."],
     ["postgresql", "PostgreSQL goes through the responses."],
@@ -12,7 +12,7 @@ export const journeys: Journey[] = [
   ] },
   { id: "response", name: "Someone answers a survey", steps: [
     ["django", "The survey provider tells us there's a new response. We check that it's really them, and fetch the whole thing."],
-    ["postgresql", "We save it exactly the way we got it, before doing anything else. If something goes wrong after this then we still have the original."],
+    ["postgresql", "We save it exactly the way we got it, before doing anything else. If something goes wrong after this, we still have the original."],
     ["python", "Now we turn it into answers that the product can use. This is a separate step, so if it fails we can just run it again."],
     ["react", "It shows up in the results."],
   ] },
@@ -23,9 +23,9 @@ export const journeys: Journey[] = [
     ["python", "If not, a worker starts on it in the background. The dashboard says that it's working on it, and checks back."],
     ["postgresql", "The worker reads all of the responses and goes through every group."],
     ["redis", "It saves the result, so the next person doesn't have to wait."],
-    ["react", "And there it is."],
+    ["react", "The dashboard shows it the next time it checks."],
   ] },
-  { id: "change", name: "We change something", steps: [
+  { id: "change", name: "We change the product", steps: [
     ["slack", "Someone notices that something's off and says so in Slack."],
     ["courage", "Courage looks into it, or one of us does."],
     ["dev-center", "The work gets its own copy of the whole product, so it can't get in the way of anything else."],
@@ -35,15 +35,15 @@ export const journeys: Journey[] = [
     ["little-person", "little-person reviews it, and so does one of us. A person does the merging."],
     ["circleci", "CircleCI builds it and deploys it to staging, and then someone presses the button for production."],
     ["aws", "It's live."],
-    ["sentry", "And we keep an eye on Sentry for a while, just in case."],
+    ["sentry", "We watch Sentry for a while, to see if there are any new errors."],
   ] },
   { id: "tool", name: "We build a tool", steps: [
     ["rex", "This is how rextop started. We have a lot of agents open in Rex, on machines that we never restart, and they kept leaving browsers and servers running."],
-    ["claude-code", "We work out what it should do, and an agent writes most of the code."],
+    ["claude-code", "We decide what it should do, and an agent writes most of the code."],
     ["rust", "This one is in Rust. local-ci and Site Lens are in Go. Either way you get one file, with nothing else to install."],
-    ["local-ci", "It gets checked by a tool that we built before it."],
+    ["local-ci", "local-ci runs the checks on it."],
     ["github", "It goes through pull requests like everything else, and the code is public."],
-    ["homebrew", "Then it's one brew install away, for us and for you."],
+    ["homebrew", "You can install it with Homebrew, and that's how we install it too."],
   ] },
   { id: "infrastructure", name: "We change a server", steps: [
     ["terraform", "Nobody clicks around in the AWS console for this. The change is written down in Terraform."],

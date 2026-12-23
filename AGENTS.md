@@ -30,6 +30,10 @@ If ASM is not a sibling checkout, set
   one blog post with `featured: true`. Every tool we show lives once in
   `src/data/tools.ts`; the homepage, `/tools`, the tool pages and `llms.txt`
   all read it.
+- **Design and writing:** read [docs/design-guidelines.md](docs/design-guidelines.md)
+  before changing anything a visitor can see: tone, colours, logos, characters,
+  motion, demos and sharing. `scripts/check-writing.mjs` checks what a script can
+  (em dashes, hype, teasers, repeated openings), a person has to read the rest.
 - **Engineering stories:** one file per story in `src/stories/<group>/`. It shows
   up on the group's page and on a page of its own. Each needs something the
   reader can try. See [docs/editing-recipes.md](docs/editing-recipes.md).

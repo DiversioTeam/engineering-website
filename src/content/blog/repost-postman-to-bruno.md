@@ -1,7 +1,7 @@
 ---
 title: From Postman to Bruno - How AI Changed Our API Workflow
 slug: from-postman-to-bruno-how-ai-changed-our-api-workflow
-summary: Diversio migrated the entire Postman collection to Bruno over a weekend and leveraged Claude Code to automate API documentation, reducing documentation time by 90% and catching breaking changes at review time.
+summary: "We moved all of our Postman requests to Bruno over a weekend. They're files in the repo now, so Claude Code can write the docs for them, and we can see breaking changes in a review."
 publishDate: 2025-07-13
 author:
   name: Ashwini Chaudhary

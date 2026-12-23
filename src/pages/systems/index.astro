@@ -7,25 +7,25 @@ import Stories from "../../components/Stories.astro";
 import "../../styles/story.css";
 import { engineeringStack } from "../../data/engineering-stack";
 const reading = [
-  { title: "Security", stack: ["postgresql", "aws", "django"], text: "We're a customer of our own product, so our own data sits next to everyone else's. This is about why it should be the hardest one to get to.", href: "/blog/protecting-our-own-tenant-in-a-multi-tenant-saas", label: "Protecting our own tenant" },
+  { title: "Security", stack: ["postgresql", "aws", "django"], text: "We use Optimo, our own app for HR teams, so our employee data is in there next to our customers'. We limit who can get to it, and that includes us.", href: "/blog/protecting-our-own-tenant-in-a-multi-tenant-saas", label: "Protecting our own tenant" },
   { title: "One workspace for everything", stack: ["github", "claude-code", "codex"], text: "All of our repos sit in one workspace, so a change that touches the API and both apps can be seen as one thing, by us and by an agent.", href: "/blog/the-monolith-that-made-ai-actually-useful", label: "The monolith that made AI useful" },
   { title: "API requests as files", stack: ["bruno", "django"], text: "Our API requests used to live in a tool that only some of us had open. Now they're in the repo and get reviewed with the code.", href: "/blog/from-postman-to-bruno-how-ai-changed-our-api-workflow", label: "Moving from Postman to Bruno" },
-  { title: "Who changed what", stack: ["postgresql", "django"], text: "Every change to important data gets recorded along with who made it and from where. Getting that second part right was harder than it sounds.", href: "/blog/managing-context-metadata-django-pghistory", label: "Context in Django-PGHistory" },
+  { title: "Who changed what", stack: ["postgresql", "django"], text: "Every change to important data gets recorded along with who made it and from where. For a while, some changes were recorded with details that belonged to another one.", href: "/blog/managing-context-metadata-django-pghistory", label: "Context in Django-PGHistory" },
 ];
 ---
-<PageLayout title="Systems" description="What Diversio runs on, on one map you can follow from logo to logo, and the engineering problems we had to work out in our product, data, deploys and tests." card={{ title: "What Diversio runs on", line: "Our whole stack on one map, and the problems we had to work out.", stack: ["react", "typescript", "django", "python", "postgresql", "redis", "aws", "cloudflare", "terraform", "docker", "github", "circleci", "slack", "rust", "go", "claude-code", "codex"], tone: "ink" }} socialImageAlt="The logos of the technologies Diversio Engineering builds on" currentNav="systems">
+<PageLayout title="Systems" description="What Diversio runs on, on one map you can follow from logo to logo, and the engineering problems we've solved in our product, data, deploys and tests." card={{ title: "What Diversio runs on", line: "Our whole stack on one map, and the problems we've solved.", stack: ["react", "typescript", "django", "python", "postgresql", "redis", "aws", "cloudflare", "terraform", "github", "circleci", "slack", "rust", "go", "claude-code", "codex"], tone: "ink" }} socialImageAlt="The logos of the technologies Diversio Engineering builds on" currentNav="systems">
   <section class="on-ink top" aria-labelledby="systems-title">
     <div class="wrap">
-      <div class="head"><h1 id="systems-title">Systems</h1><p>Diversio measures how it is to work somewhere. Companies run surveys with us, and then use our dashboards to find out what to fix. This is everything that runs on, and you can follow what happens from one logo to the next.</p></div>
+      <div class="head"><h1 id="systems-title">Systems</h1><p>Companies survey their employees with Diversio, and then use our dashboards to find out what to fix. This is everything we use to build and run it.</p></div>
       <SystemsMap />
     </div>
   </section>
 
-  <Stories of="systems" title="Problems we had to work out" intro="Having the right logos doesn't get you very far. Most of the work is in what happens between them, and all of these taught us something. You can break each of them yourself." />
+  <Stories of="systems" title="Problems we've solved" intro="These are about keeping survey answers private, deploying without breaking the dashboard, and background jobs that run twice. Each one has a small demo that you can try to break." />
 
   <section class="parts" aria-labelledby="parts"><div class="wrap">
-    <h2 id="parts">Why we use these</h2>
-    <p class="intro">We like to keep the product's stack boring, and try out new things in our tools instead. Open one to see what each thing does for us.</p>
+    <h2 id="parts">What we use each of them for</h2>
+    <p class="intro">We don't add new things to the product's stack very often, and try them out in our own tools first. Open one to see what we use it for.</p>
     {engineeringStack.map((layer) => (
       <details class="layer" id={layer.slug}>
         <summary><span class="about"><strong>{layer.label}</strong><span>{layer.why}</span></span><span class="logos">{layer.items.map((item) => <StackLogo slug={item.slug} size="3.5rem" />)}</span></summary>

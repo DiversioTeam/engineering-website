@@ -7,21 +7,21 @@ import "../../styles/story.css";
 import { engineeringPrinciples } from "../../data/engineering-principles";
 const faces = ["diversio", "courage", "site-lens", "rex-agents", "little-person", "agent-skills"];
 const people = [
-  { title: "Who is responsible for the code", text: "Whoever opens the pull request, even if an agent typed all of it. “The agent did that” isn't an answer when somebody asks you why something works the way it does.", href: "/blog/how-we-use-ai-like-engineers", label: "How we use AI like engineers" },
-  { title: "Disagreeing in a review", text: "The person who wrote it and the person who reads it both want it to be good. If you think a comment is wrong then say why, and that goes for comments from little-person too. It gets things wrong as well.", href: "/tools/little-person", label: "How little-person reviews" },
+  { title: "Who is responsible for the code", text: "Whoever opens the pull request, even if an agent typed all of it. You should be able to explain why it works the way it does.", href: "/blog/how-we-use-ai-like-engineers", label: "How we use AI like engineers" },
+  { title: "Disagreeing in a review", text: "If you think a comment is wrong, say why. That goes for comments from little-person as well, which isn't always right.", href: "/tools/little-person", label: "How little-person reviews" },
   { title: "Joining the team", text: "We've changed how we hire a few times, mostly since everyone has started using AI. What we look for has stayed the same, people who want to know why something happened.", href: "/blog/evolving-engineering-recruitment-at-diversio-in-the-age-of-ai", label: "How our hiring changed" },
   { title: "Learning on real work", text: "Interns get the same codebase, the same reviews and the same production as everyone else. A few of the things they built were in use for years.", href: "/internships", label: "What interns have built" },
 ];
 ---
-<PageLayout title="How we work" description="How a change gets to production at Diversio and what can send it back, the habits behind it, and what we expect from each other on the team." card={{ line: "Follow a change to production, and break it on the way.", characters: ["courage", "dev-center", "local-ci", "little-person", "diversio"] }} socialImageAlt="How Diversio Engineering works" currentNav="howWeWork">
+<PageLayout title="How we work" description="How a change gets to production at Diversio and what can send it back, the habits behind it, and what we expect from each other on the team." card={{ line: "How a change gets to production, and what can send it back.", characters: ["courage", "dev-center", "local-ci", "little-person", "diversio"] }} socialImageAlt="How Diversio Engineering works" currentNav="howWeWork">
   <section class="on-ink top" aria-labelledby="work-title">
     <div class="wrap">
-      <div class="head"><h1 id="work-title">How we work</h1><p>We're a small team, and most of our code is typed by agents now. So deciding what to build, reviewing it and testing it matter a lot more than they used to. This is how a change gets to production.</p></div>
+      <div class="head"><h1 id="work-title">How we work</h1><p>We're a small team, and most of our code is typed by agents now. Deciding what to build, reviewing it and testing it matter a lot more than they used to. This is how a change gets to production.</p></div>
       <PullRequest />
     </div>
   </section>
 
-  <Stories of="how-we-work" title="Habits, and why we have them" intro="You can try all of these here, it's cheaper than in production." />
+  <Stories of="how-we-work" title="Habits, and why we have them" intro="Each of these has an example that you can try." />
 
   <section class="team" aria-labelledby="team">
     <div class="wrap"><h2 id="team">Working together</h2>
@@ -32,7 +32,7 @@ const people = [
   <section class="people" aria-labelledby="people">
     <div class="wrap">
       <h2 id="people">What we expect from each other</h2>
-      <p class="intro">These matter more for settling in here than already knowing our stack.</p>
+      <p class="intro">You can learn our stack after you join. These are the things we'd like you to care about from the start.</p>
       <dl>{engineeringPrinciples.map((principle, index) => <div data-poke><span class="face"><Logo name={faces[index]} /></span><dt>{principle.label}</dt><dd>{principle.description}</dd></div>)}</dl>
     </div>
   </section>

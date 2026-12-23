@@ -14,7 +14,7 @@ const rest = posts.filter((post) => post.id !== featured?.id);
 const slugOf = (post: (typeof posts)[number]) => (post.data.slug ?? post.id).replace(/\.md$/, "");
 const hrefOf = (post: (typeof posts)[number]) => `/blog/${slugOf(post)}`;
 ---
-<PageLayout title="Writing" description="What we learnt building software and tools at Diversio, written by the people who did it. Original posts and reposts from our own blogs." card={{ tone: "ink" }} socialImageAlt="Writing from Diversio Engineering" currentNav="blog">
+<PageLayout title="Writing" description="What we learned building software and tools at Diversio, written by the people who built it." card={{ tone: "ink" }} socialImageAlt="Writing from Diversio Engineering" currentNav="blog">
   <header class="wrap head">
     <h1>Writing</h1>
     <p>Mostly about things we've built and what we got wrong while building them. These were first published on ashwch.com, and each one links to the full post there.</p>
@@ -44,10 +44,10 @@ const hrefOf = (post: (typeof posts)[number]) => `/blog/${slugOf(post)}`;
     ))}
   </div>
   <section class="mist" aria-labelledby="stories"><div class="wrap">
-    <h2 id="stories">Shorter ones you can play with</h2>
-    <p>These live next to the thing they're about, and each one has something in it that you can break.</p>
+    <h2 id="stories">Shorter write-ups with a demo</h2>
+    <p>These are about single problems in our product, and each one has a small demo in it.</p>
     <StoryList stories={storiesOf("systems")} />
-    <p>There are more about <a href="/how-we-work#inside">how we work</a> and <a href="/tools">inside our tools</a>.</p>
+    <p>You can find more of these under <a href="/how-we-work#inside">How we work</a> and on the page of <a href="/tools">each tool</a>.</p>
   </div></section>
 </PageLayout>
 <style>

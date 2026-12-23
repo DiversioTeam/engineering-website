@@ -1,7 +1,7 @@
 ---
 title: Protecting Our Own Tenant in a Multi-Tenant SaaS
 slug: protecting-our-own-tenant-in-a-multi-tenant-saas
-summary: How Diversio treats its own tenant inside Optimo as the hardest one to reach, using layered controls across Django admin, approvals, Postgres RLS, IAM, and automation.
+summary: "We use Optimo, our own app for HR teams, so our employee data is in the same product as our customers' data. We limit who can get to it with several layers, and that includes ourselves."
 publishDate: 2025-11-24
 author:
   name: Ashwini Chaudhary

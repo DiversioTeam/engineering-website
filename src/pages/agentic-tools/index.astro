@@ -30,13 +30,13 @@ const sections = groups.map(([title, names]) => ({ title, items: names.flatMap((
 const rest = plugins.filter((plugin) => !grouped.has(plugin.name));
 if (rest.length) sections.push({ title: "More", items: rest });
 ---
-<PageLayout title="Agent Skills" description={`${plugins.length} plugins and ${piPackages.length} Pi packages that teach Claude Code, Codex and Pi how Diversio reviews, commits, releases and documents code.`} card={{ label: "Open source", characters: ["agent-skills"], tone: "lime" }} socialImageAlt="Agent Skills by Diversio Engineering" currentNav="tools">
+<PageLayout title="Agent Skills" description={`${plugins.length} plugins and ${piPackages.length} Pi packages with our review, commit, release and docs workflows, for Claude Code, Codex, Pi and Antigravity.`} card={{ label: "Open source", characters: ["agent-skills"], tone: "lime" }} socialImageAlt="Agent Skills by Diversio Engineering" currentNav="tools">
   <header class="on-wash head">
     <div class="wrap head-grid">
       <div>
         <p class="crumb"><a href="/tools">Tools</a></p>
         <h1>Agent Skills</h1>
-        <p class="hook">Our review, commit and release workflows as skills, so we don't have to explain them again in every new agent session.</p>
+        <p class="hook">Our review, commit, release and docs workflows as skills, so we don't have to explain them again in every new agent session.</p>
         <p class="facts">{plugins.length} plugins and {piPackages.length} Pi packages. Open source, since Nov 2025. <a href={siteConfig.agentSkillsRepoUrl}>Source on GitHub</a></p>
       </div>
       <div class="portrait" data-poke><Logo name="agent-skills" /></div>
@@ -69,7 +69,7 @@ if (rest.length) sections.push({ title: "More", items: rest });
     </section>
   </div>
 
-  <Stories of="agent-skills" title="How they work" intro="Two things that we had to think about a bit longer than we expected." />
+  <Stories of="agent-skills" title="How they work" intro="How an agent finds the right skill without reading all of them, and how a background watcher gets a message to it in time." />
 
   <section class="wrap more"><p>There's also a page for <a href="/skills">every skill</a> and <a href="/pi">every Pi package</a>. If you want to add one, start with the <a href="/docs">docs</a>.</p></section>
 </PageLayout>

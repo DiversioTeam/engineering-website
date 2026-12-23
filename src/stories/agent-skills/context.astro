@@ -3,7 +3,7 @@ import Exhibit from "../../components/Exhibit.astro";
 import { plugins } from "../../data/marketplace.json";
 export const story = { order: 1, title: "Adding more skills without filling up the context", line: "Every skill you install takes up some of an agent's attention, even when it isn't used. We've added more of them, and what always gets loaded is smaller than it used to be." };
 ---
-<p>An agent can only keep so much in its head at a time, and everything you put in there makes it a bit worse at the rest. So if it had to read all of our skills before starting, it'd be busy with our release process while you're asking it about a button.</p>
+<p>Everything you load takes up some of the agent's context window, even if the task doesn't need it. If you ask it to fix a button, it shouldn't have to read about our release process first.</p>
 <p>Skills are made for this. An agent first only sees the name and a short description of each one. If one of them fits, it reads that skill, and that one can point to longer documents that it only opens if it needs them.</p>
 <Exhibit name="context" who="agent-skills" label="How much text an agent reads for a task" start="Give the agent something to do, and see how much it has to read for it.">
   <Fragment slot="controls">
@@ -13,9 +13,9 @@ export const story = { order: 1, title: "Adding more skills without filling up t
   <div class="cards" data-cards>{plugins.slice(0, 24).map((plugin) => <span class="x-chip" data-skill={plugin.name}>{plugin.title}</span>)}</div>
   <p class="meter"><i><b data-part="names"></b><b data-part="body"></b><b data-part="extra"></b></i><output data-total></output></p>
 </Exhibit>
-<p>For that to work the descriptions have to be short and clear, because the agent picks a skill from those alone. They weren't. Ours had grown into small essays, and three of the skills were over 500 lines, with one at 810.</p>
-<p>In September we rewrote all 24 of them. The names and descriptions went from 5,664 bytes to 3,163, the skills themselves from 248 KB to 195 KB, and the documents behind them grew from 357 KB to 442 KB. So there's more in there now than before, it's just not in the way. A check in CI keeps every skill under 500 lines.</p>
-<p>What we can't check like that is if an agent picks the right skill. For that you have to watch some real sessions.</p>
+<p>An agent picks a skill from its description alone, so those have to be short and clear. Ours had grown into small essays. Three of the skills were over 500 lines too, with one at 810.</p>
+<p>In September we rewrote all 24 skills, which are in 22 plugins. The names and descriptions went from 5,664 bytes to 3,163, the skills themselves from 248 KB to 195 KB, and the documents behind them grew from 357 KB to 442 KB. There's more in there now than before, but most of it only gets opened when it's needed. A check in CI keeps every skill under 500 lines.</p>
+<p>We can't check in CI if an agent picks the right skill. For that you have to watch some real sessions.</p>
 <style>
   .cards { display: flex; flex-wrap: wrap; gap: 0.45rem; } .meter { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1rem; margin: 1.25rem 0 0; } .meter i { display: flex; height: 1.6rem; border-radius: 9px; background: #fff; overflow: hidden; } .meter b { width: 0; transition: width 450ms cubic-bezier(.2, 1.2, .4, 1); } .meter b:nth-child(1) { background: var(--purple); } .meter b:nth-child(2) { background: #ffd861; } .meter b:nth-child(3) { background: #e67fb9; } output { font: 600 1.05rem var(--font-code); min-width: 5rem; text-align: right; }
 </style>
@@ -30,7 +30,7 @@ export const story = { order: 1, title: "Adding more skills without filling up t
       $("[data-total]").textContent = `${Math.round(names + body + extra)} KB`;
       chips.forEach((chip) => { if (everything) chip.dataset.is = "hold"; else if (chip.dataset.skill === pick) chip.dataset.is = "busy"; else delete chip.dataset.is; });
       if (first) { first = false; return; }
-      say(everything ? "That's 640 KB of text before you've even said hello. It's all very interesting, but you only wanted one thing." : pick ? "I only opened the one that fits, and the two documents it pointed me to." : "None of these are about typos, so I only looked at the names and got started.", chips.find((chip) => chip.dataset.skill === pick) ?? chips[0]);
+      say(everything ? "That's 640 KB of text, and you only needed one of these skills." : pick ? "I only opened the one that fits, and the two documents it pointed me to." : "None of these are about typos, so I only looked at the names and got started.", chips.find((chip) => chip.dataset.skill === pick) ?? chips[0]);
     });
   });
 </script>

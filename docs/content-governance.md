@@ -18,7 +18,8 @@ Keep each top-level page on one job:
 
 - `/` = what we built, and the way in to everything else
 - `/tools` = every tool we made, including the retired ones
-- `/how-we-work` = habits, standards, decision rules, and the stack
+- `/systems` = what the product runs on, and the problems we solved in it
+- `/how-we-work` = how a change gets to production, habits, and what we expect from each other
 - `/internships` = what interns worked on
 - `/community` = how to follow, engage, contribute, and contact
 - `/agentic-tools` = tools, packages, and docs surface
@@ -26,7 +27,7 @@ Keep each top-level page on one job:
 
 When in doubt:
 - if it is a durable engineering habit, start with `/how-we-work`
-- if it is something we built, start with `/tools`; the stack is on `/how-we-work`
+- if it is something we built, start with `/tools`; the stack is on `/systems`
 - if it explains a reusable tool/package, it probably belongs under `/agentic-tools` or `/docs`
 - if it needs nuance or examples, write a blog post instead of expanding a top-level page
 
@@ -137,7 +138,7 @@ Where the copy comes from:
 
 Dev Center's screenshots and clips in `public/media/tools/` are from the same article and show a demo worktree. Keep the full article canonical on ashwch.com; the blog has a short repost.
 
-Site conventions: purple means clickable, lime is open source, lilac is internal, an outline is retired. Motion stops offscreen, on "Hold still", and for people who ask for reduced motion. Recordings and clips play once and never with reduced motion or data saver on.
+What everything should look and sound like is in `docs/design-guidelines.md`. Motion stops offscreen, on "Hold still", and for people who ask for reduced motion. Recordings and clips play once and never with reduced motion or data saver on.
 
 ## Maintenance rule of thumb
 

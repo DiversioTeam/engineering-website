@@ -2,8 +2,8 @@
 import Exhibit from "../../components/Exhibit.astro";
 export const story = { order: 2, title: "Starting a job only once", line: "Slack sends the same event again if we're slow, and we also go looking for messages we missed. The same question can reach Courage in a few ways, and it should still only start one job." };
 ---
-<p>Slack expects us to confirm every event within a few seconds, and sends it again if we don't. Courage writes the job to its database first and confirms after that, so if it crashes right after confirming, your question is already saved.</p>
-<p>That still leaves the time when it isn't running at all, or when the connection is down. So when it comes back, it also reads the recent messages in its channels and picks up any mention it never answered.</p>
+<p>Slack expects us to confirm every event within a few seconds, and sends it again if we don't. Courage writes the job to its database first and confirms after that. If it crashes right after confirming, your question is already saved.</p>
+<p>It can also miss a message, when it isn't running or when the connection is down. When it comes back, it reads the recent messages in its channels and picks up any mention it never answered.</p>
 <Exhibit name="once" who="courage" label="The same question arriving more than once" start="Send me the same question in different ways, and see how many jobs I start.">
   <Fragment slot="controls">
     <button class="x-button" type="button" data-do="event">Slack sends it</button>
@@ -17,8 +17,8 @@ export const story = { order: 2, title: "Starting a job only once", line: "Slack
     <div class="x-card"><strong>Jobs</strong><ul role="list" data-jobs></ul></div>
   </div>
 </Exhibit>
-<p>This is where it got interesting. At first we only remembered the event's id, and that's enough when Slack sends the same event twice. But a message that we find by reading the channel doesn't come with an event, so to that check it looked completely new.</p>
-<p>Now Courage keeps two notes, one for the event and one for the message itself, which is the workspace, the channel and the time it was posted. Both of them are saved together with the job in one database commit. So whichever way your question gets here first wins, and the others find a note saying it's already taken care of.</p>
+<p>We used to remember only the event's id, and that's enough when Slack sends the same event twice. But a message that we find by reading the channel doesn't come with an event, so Courage would've started a second job for it.</p>
+<p>Now it keeps two notes, one for the event and one for the message itself, which is the workspace, the channel and the time it was posted. Both are saved together with the job in one database commit. Whichever way your question gets here first, the others will find the note and stop there.</p>
 <style>
   .desk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } .x-card { min-height: 11rem; }
   ul { display: grid; gap: 0.4rem; list-style: none; padding: 0 !important; margin: 0.6rem 0 0 !important; } ul :global(li) { margin: 0; padding: 0.35rem 0.7rem; border-radius: 9px; background: var(--mist); font-size: 0.9375rem; overflow-wrap: anywhere; }
@@ -37,7 +37,7 @@ export const story = { order: 2, title: "Starting a job only once", line: "Slack
       if (known) return say(event && seen.has(event) ? "I know this event already, so there's nothing to do." : "It's a new event, but I've already got a note about this exact message. Still one job.", row);
       if (event) { seen.add(event); put(lists.seen, event); } if (both) { seen.add("message 10:42"); put(lists.seen, "message 10:42"); }
       jobs++; const job = put(lists.jobs, `Job ${jobs}: “Can you check why the export is slow?”`, jobs > 1 ? "bad" : "hold");
-      say(jobs > 1 ? `That's job ${jobs} for the same question, so you'd get ${jobs} answers. I only remembered the event, and this one didn't have it.` : "New to me. I saved the job and the note together, and only then told Slack that I've got it.", job);
+      say(jobs > 1 ? `That's job ${jobs} for the same question, so you'd get ${jobs} answers. I only remembered the event, and this one didn't have it.` : "I haven't seen this one. I saved the job and the note together, and only then told Slack that I've got it.", job);
     };
     press("event", () => arrive("Event 7F2", "event 7F2")); press("again", () => arrive("Event 7F2, again", "event 7F2")); press("scan", () => arrive("Found in the channel", null));
   });

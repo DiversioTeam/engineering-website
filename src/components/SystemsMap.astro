@@ -28,7 +28,7 @@ const blocks = [...engineeringStack.slice(0, 5), { slug: "own", label: "Our own 
     <i class="packet" aria-hidden="true" data-packet hidden></i>
   </div>
   <div class="now" data-now hidden>
-    <div class="now-text" aria-live="polite"><strong data-title>{engineeringStack.flatMap((layer) => layer.items).filter((item) => item.slug !== "diversio").length} things we didn't build, and a few that we did</strong><p data-text>Tap any of them to see what it does for us, or pick something above and follow it.</p></div>
+    <div class="now-text" aria-live="polite"><strong data-title>{engineeringStack.flatMap((layer) => layer.items).filter((item) => item.slug !== "diversio").length} technologies we use, and the tools we've built ourselves</strong><p data-text>Pick something above to see what happens from start to end, or tap a logo to see what we use it for.</p></div>
     <div class="steer" data-steer hidden><button type="button" data-back aria-label="Previous step">←</button><button type="button" data-play>Pause</button><button type="button" data-next aria-label="Next step">→</button></div>
   </div>
 </div>

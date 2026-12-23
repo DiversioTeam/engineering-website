@@ -2,8 +2,7 @@
 import Exhibit from "../../components/Exhibit.astro";
 export const story = { order: 3, title: "When you push in the middle of a review", line: "A review takes a few minutes and people don't stop pushing. We used to throw the review away when that happened, and busy pull requests never got one." };
 ---
-<p>A review takes a few minutes, and if you're busy with a pull request then you'll probably push again before it's done. The first version checked for that right before posting. If anything had changed, it threw the review away and started over with the new code.</p>
-<p>That sounds careful, and we were quite happy with it.</p>
+<p>If you're busy with a pull request, you'll probably push again before its review is done. little-person used to check for that right before posting. If anything had changed, it threw the review away and started over with the new code.</p>
 <Exhibit name="pushes" who="little-person" label="Reviews and pushes on the same timeline" start="Each review takes me 4 minutes here. Choose how often the author pushes.">
   <Fragment slot="controls">
     <label class="x-range"><span>A push every <output data-every></output></span><input type="range" min="2" max="9" step="0.5" value="3" data-push /></label>
@@ -11,9 +10,9 @@ export const story = { order: 3, title: "When you push in the middle of a review
   </Fragment>
   <div class="scroll" tabindex="0" role="group" aria-label="Timeline"><svg viewBox="0 0 960 210" role="img" aria-label="Timeline of pushes and reviews over 30 minutes" data-time></svg></div>
 </Exhibit>
-<p>On a pull request with a push every three minutes, no review ever gets to the end. The pull requests with the most going on were the ones that never got reviewed, and we were paying for all the half-finished ones.</p>
-<p>So we turned it around. The review is still right about the commit it was reading, so now it gets posted for exactly that commit. GitHub marks comments as outdated by itself if the line has changed since, and little-person adds which newer commits it hasn't seen.</p>
-<p>The one thing it does hold back is replies. If it was going to say “this is fixed now” in a conversation then that might not be true anymore after your push, and unlike a review, a reply doesn't belong to any commit.</p>
+<p>On a pull request with a push every three minutes, no review ever gets to the end. The pull requests with the most changes were the ones that didn't get reviewed, and we were paying for all the unfinished reviews.</p>
+<p>A review is still right about the commit it was reading, so we post it for exactly that commit now. GitHub marks comments as outdated by itself if the line has changed since, and little-person adds which newer commits it hasn't seen.</p>
+<p>It does hold back its replies. If it was going to say “this is fixed now” in a conversation, that might not be true anymore after your push, and a reply doesn't belong to a commit the way a review does.</p>
 <style>svg { display: block; width: 100%; height: auto; border-radius: 12px; background: #fff; } @media (max-width: 640px) { .scroll { overflow-x: auto; border-radius: 12px; } svg { min-width: 38rem; } }</style>
 <script>
   import { toy } from "../../scripts/toy";

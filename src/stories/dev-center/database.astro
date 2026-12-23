@@ -7,8 +7,8 @@ const runs = [
   { name: "Binary dump, 8 jobs", total: 10, parts: [["Restore it", 10]] },
 ] as const;
 ---
-<p>If two worktrees share a database then a migration in one of them breaks the other. So each one gets a PostgreSQL of its own, filled from a dump, and you wait for that every time you create a worktree.</p>
-<p>The first version took 93 seconds. We assumed that was just what it costs to import a 2.3 GB file, until we measured each step on its own.</p>
+<p>If two worktrees share a database, a migration in one of them breaks the other. Each worktree gets a PostgreSQL of its own, filled from a dump, and you wait for that every time you create one.</p>
+<p>That took 93 seconds. We thought it's just how long it takes to import a 2.3 GB file, until we measured each step on its own.</p>
 <Exhibit name="database" who="dev-center" label="Three versions of loading the same database, raced against each other" start="These are the times we measured, running ten times faster than real life.">
   <Fragment slot="controls"><button class="x-button" type="button" data-do="race">Race them</button></Fragment>
   <div class="x-row">
@@ -21,8 +21,8 @@ const runs = [
   </div>
 </Exhibit>
 <p>18 seconds went to <code>grep</code>, which was going through the whole file only to find the names of some database roles. The one that ships with macOS is very slow at this, and <code>perl</code> does it in about a second. Another 11 seconds went to making a copy of the file that we didn't need.</p>
-<p>That got us to 33 seconds. The rest came from changing the dump itself to PostgreSQL's binary format, because then <code>pg_restore</code> can load up to eight tables at the same time.</p>
-<p>We did give something up for it. The old import was a single transaction, so either all of it was there or none of it was. With eight jobs that isn't possible, and you could end up with half a database that looks fine. So Dev Center writes a small marker as the very last step, and a database without it gets dropped and loaded again.</p>
+<p>The import itself went from 64 seconds to 32 with different PostgreSQL settings. This is a database that you can always load again, so it doesn't have to be as careful about a crash as a real one, and it can use more memory for building the indexes.</p>
+<p>That was 33 seconds in total. The rest came from changing the dump to PostgreSQL's binary format, because then <code>pg_restore</code> can use up to eight jobs at the same time. The old import was a single transaction, so you had either all of it or nothing. With eight jobs you could end up with half a database that looks fine, so Dev Center writes a small marker as the very last step. A database without it gets dropped and loaded again.</p>
 <style>
   .lane { min-width: 0; } .lane p { display: flex; justify-content: space-between; margin: 0 0 0.35rem; }
   output { font: 600 1.05rem var(--font-code); }
@@ -37,7 +37,7 @@ const runs = [
   import { toy } from "../../scripts/toy";
   toy("database", ({ $$, press, say, run }) => press("race", () => run(async (wait) => {
     const lanes = $$("[data-lane]").map((lane) => ({ lane, total: Number(lane.dataset.total), time: lane.querySelector("[data-time]")!, parts: [...lane.querySelectorAll<HTMLElement>("[data-part]")].map((part) => ({ seconds: parseFloat(part.style.flexGrow), fill: part.querySelector<HTMLElement>("[data-fill]")! })) }));
-    say("Off they go.", lanes[2].lane);
+    say("Loading the same database three times.", lanes[2].lane);
     const start = performance.now(), told = new Set<number>();
     for (let now = 0; now < 93; ) {
       now = Math.min(93, (performance.now() - start) / 100);
@@ -45,7 +45,7 @@ const runs = [
         let left = Math.min(now, total);
         time.textContent = `${Math.round(left)} s`;
         for (const { seconds, fill } of parts) { fill.style.transform = `scaleX(${Math.min(1, Math.max(0, left / seconds))})`; left -= seconds; }
-        if (now >= total && !told.has(index)) { told.add(index); say(["That was the first version, 93 seconds later. We could've made a coffee.", "33 seconds, and all we did was stop doing things we didn't need.", "The binary one is already done, and you can start working."][index], lane); }
+        if (now >= total && !told.has(index)) { told.add(index); say(["That was the first version, after 93 seconds.", "33 seconds, without the extra copy and the slow search, and with better settings for the import.", "The binary one is done after 10 seconds."][index], lane); }
       });
       await wait(30);
     }

@@ -10,7 +10,7 @@ const retired = tools.filter((tool) => tool.kind === "retired");
 <PageLayout title="Tools" description="Every tool Diversio Engineering builds and uses: the open source ones you can install, the internal ones we can show, and the ones we retired." card={{ title: "The tools we build", line: "What each one does, how it works inside, and the ones we've retired.", tone: "wash" }} socialImageAlt="Tools built by Diversio Engineering" currentNav="tools">
   <header class="wrap head">
     <h1>Tools</h1>
-    <p>Most of these started because we kept running into the same problem. You can install the open source ones, the internal ones are tied to our own product, and there are a few that we've already replaced.</p>
+    <p>We built most of these because we kept running into the same problem. You can install the open source ones, the internal ones are tied to our own product, and there are a few that we've already replaced.</p>
     <nav class="jump" aria-label="On this page"><a href="#internal">Internal</a><a href="#open">Open source</a><a href="#retired">Retired</a></nav>
   </header>
 
@@ -24,14 +24,14 @@ const retired = tools.filter((tool) => tool.kind === "retired");
 
   <section class="open on-ink" aria-labelledby="open"><div class="wrap">
     <h2 id="open">Open source</h2>
-    <p class="intro">These don't need anything of ours to run, so you can install them right now.</p>
+    <p class="intro">You can install all of these. Some of the skills are written for our own repos, the rest works anywhere.</p>
     <div class="panels">{open.map((tool) => <Panel {tool} />)}</div>
     <p class="also">Also on GitHub: {smallTools.map((tool, index) => <>{index > 0 && " "}<a href={tool.repo}>{tool.name}</a>. {tool.line}</>)}</p>
   </div></section>
 
   <section class="retired" aria-labelledby="retired"><div class="wrap">
     <h2 id="retired">Retired</h2>
-    <p class="intro">We don't use most of these anymore and Naboo only does one small thing now, but they helped us figure out what to build next. They're asleep, you can wake them up though.</p>
+    <p class="intro">We've replaced most of these, and Naboo still labels a few pull requests for us on GitHub. What we learned from them went into the tools above.</p>
     <ul class="shelf" role="list">
       {retired.map((tool) => (
         <li id={tool.slug}><span class="sleeper" data-poke><Logo name={tool.slug} /></span><div><h3>{tool.name}</h3><p class="years">{tool.since} to {tool.until}</p><p>{tool.line}</p>{tool.slug === "naboo" && <a href="/internships">Who built it</a>}{tool.slug === "just-dev" && <a href="/tools/dev-center">What we use now</a>}</div></li>

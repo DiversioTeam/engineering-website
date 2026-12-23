@@ -1,9 +1,9 @@
 ---
 import Exhibit from "../../components/Exhibit.astro";
-export const story = { order: 6, area: "Design system", title: "Any brand colour, and you can still read it", line: "In one of our apps, companies can use their own brand colour. Some of those are pale yellow, so our design system moves a colour just far enough until people can read it.", stack: ["react", "typescript", "storybook", "figma"] };
+export const story = { order: 6, area: "Design system", title: "Making any brand colour readable", line: "In one of our apps, companies can use their own brand colour. Some of those are pale yellow, so our design system adjusts a colour until you can read the text on it.", stack: ["react", "typescript", "storybook", "figma"] };
 ---
-<p>If you let a company pick its own colour, sooner or later somebody will pick a pale yellow. It looks great in their logo, and then we put white text on it.</p>
-<p>We could've told them that their colour isn't allowed. But it is their colour, and “please choose a different brand” isn't a very helpful error message.</p>
+<p>If companies can pick their own colour, some of them will pick a pale yellow. It can look great in a logo, but you can't read white text on it.</p>
+<p>We don't want to reject somebody's brand colour, so we keep it and adjust it where the text needs more contrast.</p>
 <Exhibit name="colours" who="diversio" label="A brand colour being adjusted until it can be read" start="Pick your brand colour, the paler the better.">
   <Fragment slot="controls"><label class="pick"><input type="color" value="#ffe45c" data-colour /> Your colour</label><button class="x-button x-button--quiet" type="button" data-do="hard">Give me a hard one</button><label class="x-switch"><input type="checkbox" name="colours-dark" value="on" />Dark mode</label></Fragment>
   <div class="pages">
@@ -12,9 +12,9 @@ export const story = { order: 6, area: "Design system", title: "Any brand colour
   </div>
   <div class="walk" data-walk aria-hidden="true"></div>
 </Exhibit>
-<p>So we move it. The colour goes 1% at a time towards black, or towards white in dark mode, and we stop as soon as it passes the contrast that WCAG asks for. That's 4.5 to 1 for text, and 3 to 1 for a button against the page behind it. If your colour was already fine then nothing happens to it.</p>
-<p>Buttons and links are worked out separately because they need different things. And colours that mean something, like green for a correct answer, never change. If your brand is red, a right answer still shouldn't look like a mistake.</p>
-<p>It's one small function without any dependencies, so what you just used is the same maths running in your browser.</p>
+<p>The colour goes 1% at a time towards black, or towards white in dark mode, and we stop as soon as it passes the contrast that WCAG asks for. That's 4.5 to 1 for text, and 3 to 1 for a button against the page behind it. If your colour was already fine, nothing happens to it.</p>
+<p>Buttons and links are calculated separately because they have different limits. Colours that mean something, like green for a correct answer, never change. Otherwise a company with a red logo would get red ticks.</p>
+<p>It's one small function without any dependencies, and the demo above runs the same calculation in your browser.</p>
 <style>
   .pick { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 500; cursor: pointer; } .pick input { width: 3.4rem; height: 2.75rem; padding: 3px; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; cursor: pointer; }
   .pages { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; } .page { display: grid; justify-items: start; gap: 0.9rem; padding: 1.4rem; border-radius: 16px; background: var(--page, #fff); color: var(--text, #231052); transition: background 200ms; } .go { padding: 0.75rem 1.4rem; border-radius: 999px; background: var(--fill, #ffe45c); color: var(--on, #fff); font-weight: 600; } .link { color: var(--link, #ffe45c); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; } small { font-size: 0.875rem; }
@@ -38,7 +38,7 @@ export const story = { order: 6, area: "Design system", title: "Any brand colour
       $("[data-raw]").textContent = `The contrast is ${contrast(brand, page).toFixed(1)} to 1`; $("[data-fit]").textContent = `The contrast is ${contrast(linkColour, page).toFixed(1)} to 1`;
       $("[data-walk]").replaceChildren(...Array.from({ length: Math.max(link, fill) + 1 }, (_, step) => { const bar = document.createElement("i"); bar.style.background = css(move(brand, to, step)); return bar; }));
       if (first) { first = false; return; }
-      const text = !link && !fill ? "That one was fine already, so I didn't touch it." : `I moved it ${link}% for the links and ${fill}% for the buttons, and stopped there. It's still your colour, more or less.`; if (text !== spoken) say((spoken = text), $("[data-page=fit]"));
+      const text = !link && !fill ? "That one was fine already, so I didn't touch it." : `I moved it ${link}% for the links and ${fill}% for the buttons, and stopped there.`; if (text !== spoken) say((spoken = text), $("[data-page=fit]"));
     };
     changed(show); press("hard", () => { input.value = hard[++at % hard.length]; show(); });
   });

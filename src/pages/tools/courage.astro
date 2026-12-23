@@ -5,7 +5,7 @@ import "../../styles/thread.css";
 <ToolLayout slug="courage" hook="The agent we ask in Slack to look into things, fix them, review pull requests or put up a preview." description="Courage is Diversio's private engineering agent. We ask it in Slack to look into something, open or review a pull request, or put up a preview.">
   <h2>What we use it for</h2>
   <p>Someone usually notices something odd and asks about it in a Slack channel. Before Courage they had to wait for an engineer to get to it, now they can ask Courage in the same thread and it starts looking into it.</p>
-  <p>Depending on what you asked for, you get an answer, a pull request or a link to a running copy of the change. Quite a few of the people using it aren't engineers, and they don't have to open a terminal for any of this.</p>
+  <p>Depending on what you asked for, you get an answer, a pull request or a link to a running copy of the change. A lot of the people using it aren't engineers, and they don't have to open a terminal for any of this.</p>
 
   <figure class="wide thread">
     <div class="message"><strong>You</strong><p>Can I try the new export button before it ships?</p></div>
@@ -22,9 +22,9 @@ import "../../styles/thread.css";
   </figure>
 
   <h2>Pull requests</h2>
-  <p>Courage opens pull requests and can review them as well, but we still do the merging ourselves. Every pull request has a link to the agent's session with the secrets taken out, so while reviewing you can also see how it ended up with that change.</p>
+  <p>Courage opens pull requests, and it can review one if you ask it to in Slack. The reviewer we request on GitHub is <a href="/tools/little-person">little-person</a>, and we do the merging ourselves. Every pull request has a link to the agent's session with the secrets taken out, so while reviewing you can also see how it ended up with that change.</p>
 
   <h2>What it replaced</h2>
-  <p>It's named after Courage the Cowardly Dog. We started it in October and it already has more commits than any other tool on this site. The release posts and previews moved over to it from <a href="/tools#naboo">Naboo</a>, its checks run through <a href="/tools/local-ci">local-ci</a>, and it uses the same <a href="/agentic-tools">skills</a> that we publish for everyone else.</p>
+  <p>We started Courage in October, and it's named after Courage the Cowardly Dog. The release posts and previews moved over to it from <a href="/tools#naboo">Naboo</a>, its checks run through <a href="/tools/local-ci">local-ci</a>, and it uses the same <a href="/agentic-tools">skills</a> that we publish for everyone else.</p>
   <p>It's private and not something you can sign up for. If you're building something similar though, what worked for us was putting it in Slack, where people were already asking these questions, and making sure it gives you something back that you can check yourself.</p>
 </ToolLayout>

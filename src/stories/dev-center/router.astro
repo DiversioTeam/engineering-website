@@ -1,9 +1,9 @@
 ---
 import Exhibit from "../../components/Exhibit.astro";
-export const story = { order: 2, title: "Sending every request to the right service", line: "Our local router looked at the hostname once per connection. Browsers reuse connections, so some requests for the frontend ended up at Django." };
+export const story = { order: 2, title: "Sending every request to the right service", line: "Our local router looked at the hostname once per connection. But connections get reused, so some requests for the frontend ended up at Django." };
 ---
 <p>Every service has a name, like <code>app.fix-login.localhost</code> for the frontend and <code>api.fix-login.localhost</code> for the backend. A small router inside Dev Center reads the name from the request's <code>Host</code> header and passes it on to whichever port that service is on right now.</p>
-<p>The first version read that header when a connection opened, and then sent everything on that connection to the same place. It worked when we tried it. Then we'd get a 404 from Django for a page that belongs to React, and after a refresh it would be fine again.</p>
+<p>It used to read that header when a connection opened, and then sent everything on that connection to the same place. In our previews that gave us 404s from Django for pages that belong to React.</p>
 <Exhibit name="router" who="dev-center" label="Requests going through the router to the frontend or the backend" start="Send the four requests and see where they end up.">
   <Fragment slot="controls">
     <fieldset class="x-choice"><legend>Read the hostname</legend><label><input type="radio" name="router-mode" value="once" checked /><span>once per connection</span></label><label><input type="radio" name="router-mode" value="each" /><span>for every request</span></label></fieldset>
@@ -21,8 +21,8 @@ export const story = { order: 2, title: "Sending every request to the right serv
     <span class="x-chip x-code x-mover" data-is="busy" data-mover hidden></span>
   </div>
 </Exhibit>
-<p>Whoever connects to the router can keep that connection open and use it again for the next request, even when the next one is for a different name. Browsers do it, and so does any proxy that keeps a pool of connections. So the first request decided where all the later ones went.</p>
-<p>Now the router handles one request per connection and closes it, which means the next one has to come in through the front door and gets read again. The only exception is WebSockets, because Vite uses those for live reload and they have to stay open.</p>
+<p>There's a proxy in front of the previews, and it keeps a pool of open connections. When it has one to the router that isn't busy, it uses it for the next request, even if that's for a different name. The first request on a connection decided where all the later ones went.</p>
+<p>Now the router handles one request per connection and then closes it. The next one has to open a new connection, and we read its name again. The only exception is WebSockets, because Vite uses those for live reload and they have to stay open.</p>
 <style>
   .plan { position: relative; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.3fr); align-items: center; gap: clamp(1rem, 5vw, 4rem); }
   .plan::before { content: ""; position: absolute; left: 10%; right: 30%; top: 50%; border-top: 3px dotted #a79fe0; }
@@ -61,7 +61,7 @@ export const story = { order: 2, title: "Sending every request to the right serv
         await wait(260);
       }
       open.textContent = "Done";
-      say(once ? `${wrong} of the 4 went to the wrong place, and only because of what the first request was.` : "All four are where they should be. Each one opened its own connection, so each one got read.", gate);
+      say(once ? `${wrong} of the 4 went to the wrong place, and only because of what the first request was.` : "All four are where they should be. Each one opened its own connection, so I read the name every time.", gate);
     }));
   });
 </script>

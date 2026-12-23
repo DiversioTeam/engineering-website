@@ -78,7 +78,7 @@ export const tools: Tool[] = [
   {
     slug: "naboo", name: "Naboo", kind: "retired", language: "Python", since: "Sep 2022", until: "Oct 2026", href: "/tools#naboo",
     job: "Mostly retired now", usedTo: "Watches our PRs",
-    line: "Used to look after our pull requests, CI and releases. Most of that has moved to local-ci and Courage, so it only does one small thing on GitHub now.",
+    line: "Used to look after our pull requests, CI and releases. Most of that has moved to local-ci and Courage, but it still labels a few pull requests for us on GitHub.",
   },
   {
     slug: "just-dev", name: "just dev", kind: "retired", language: "Shell", since: "Feb 2026", until: "Oct 2026", href: "/tools#just-dev",
@@ -93,7 +93,7 @@ export const tools: Tool[] = [
   {
     slug: "survey-validator", name: "SurveyMonkey validator", kind: "retired", language: "Python", since: "Mar 2026", until: "Nov 2026", href: "/tools#survey-validator",
     job: "Checked surveys before launch",
-    line: "Checked our SurveyMonkey surveys and documents for mistakes before they went out. The checks are still in use, they're just part of Courage now.",
+    line: "Checked our SurveyMonkey surveys and documents for mistakes before they went out. The checks are part of Courage now.",
   },
 ];
 

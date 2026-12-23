@@ -1,0 +1,6 @@
+/* A made-up conversation on a tool page. .message--tool is the tool talking. */
+.thread { max-width: 44rem; justify-self: center; width: 100%; margin-inline: auto; }
+.message { padding: 1.1rem 0; border-top: var(--border-hairline); }
+.message strong { font-family: var(--font-headline); color: var(--ink); }
+.message--tool { padding-left: 1.25rem; border-left: 4px solid var(--lilac); }
+.message p { color: var(--ink); }

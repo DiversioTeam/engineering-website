@@ -1,0 +1,249 @@
+---
+// The homepage stage: our tools' own logos, with real dates and real dependencies.
+// Works without JavaScript (today's tools, every logo a link). The script adds
+// the timeline, the pause button, messages between tools that use each other,
+// and picking them up. On phones it is a grid: see the media query.
+import Logo from "./Logo.astro";
+import { cells, growth, stops, threads } from "../../data/stage";
+import { toolBySlug } from "../../data/tools";
+
+const last = stops.length - 1;
+const at = (slug: string) => cells.find((cell) => cell.slug === slug)!;
+---
+<div class="stage-wrap" data-stage>
+  <div class="stage">
+    <svg class="threads" viewBox="0 0 1000 580" preserveAspectRatio="none" aria-hidden="true">
+      {threads.map(([from, to, curve]) => {
+        const a = at(from), b = at(to);
+        const [x1, y1, x2, y2] = [a.x * 10, a.y * 5.8, b.x * 10, b.y * 5.8];
+        const length = Math.hypot(x2 - x1, y2 - y1) || 1, bend = curve ?? Math.min(60, length * 0.16);
+        const cx = (x1 + x2) / 2 - ((y2 - y1) / length) * bend, cy = (y1 + y2) / 2 + ((x2 - x1) / length) * bend;
+        return <path d={`M${x1} ${y1} Q${cx.toFixed(0)} ${cy.toFixed(0)} ${x2} ${y2}`} data-from={from} data-to={to} data-bend={bend.toFixed(1)} vector-effect="non-scaling-stroke" />;
+      })}
+    </svg>
+    <ul class="cells" role="list">
+      {cells.map((cell) => {
+        const tool = toolBySlug(cell.slug);
+        return (
+          <li
+            class="cell"
+            style={`--x:${cell.x}%;--y:${cell.y}%;--size:${cell.size}%;--grow:${growth(cell, last)}`}
+            data-slug={cell.slug}
+            data-x={cell.x} data-y={cell.y}
+            data-growth={JSON.stringify(stops.map((_, index) => growth(cell, index)))}
+            data-retired-at={cell.retiredAt}
+          >
+            <a href={tool.href} draggable="false">
+              <span class="body-box"><Logo name={cell.slug} /></span>
+              <span class="tag"><strong>{tool.name}</strong><span class="job" data-now={tool.usedTo && tool.job} data-then={tool.usedTo}>{tool.job}</span></span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <i class="message" data-message aria-hidden="true"></i>
+  </div>
+
+  <div class="history" data-history hidden>
+    <div class="history-track" role="group" aria-label="How the tools changed over time">
+      {stops.map((stop, index) => (
+        <button type="button" data-stop={index} data-note={stop.note} aria-pressed={index === last ? "true" : "false"}><span>{stop.label}</span></button>
+      ))}
+    </div>
+    <p class="note" aria-live="polite" data-note-text>{stops[last].note}</p>
+    <button type="button" class="pause" data-pause aria-pressed="false">Pause</button>
+  </div>
+  <p class="key">The size is based on each tool's commit history<span class="key-lines">, and a line means that one uses the other</span>. Naboo only does one small job now and we don't use just dev anymore. <span class="key-drag">You can also drag them around.</span></p>
+</div>
+
+<style>
+  .stage-wrap { position: relative; }
+  .stage { position: relative; aspect-ratio: 1000 / 580; }
+  .threads { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .threads path { fill: none; stroke: #937dff; stroke-opacity: 0.45; stroke-width: 1.5; transition: stroke-opacity 250ms, stroke 250ms; }
+  .threads path:global(.is-lit) { stroke: var(--purple); stroke-opacity: 1; stroke-width: 2.5; }
+  .threads path:global(.is-off) { stroke-opacity: 0; }
+  .cells { list-style: none; padding: 0; margin: 0; }
+  .cell { position: absolute; left: var(--x); top: var(--y); width: var(--size); transform: translate(-50%, -50%); }
+  .cell a { display: block; color: var(--ink); text-align: center; border-radius: 24px; touch-action: manipulation; -webkit-user-drag: none; user-select: none; }
+  .body-box { display: block; transform: scale(var(--grow)); transition: transform 900ms cubic-bezier(.2, 1.2, .3, 1); }
+  @media (hover: hover) and (min-width: 1061px) { .cell a { cursor: grab; } .cell:global(.is-carried) { z-index: 3; } .cell:global(.is-carried) a { cursor: grabbing; } .cell:global(.is-carried) .tag { opacity: 0; } }
+  .message { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--purple); opacity: 0; pointer-events: none; }
+  .tag { position: absolute; left: 50%; top: calc(100% + 0.1rem); transform: translateX(-50%); width: max-content; max-width: 13rem; line-height: 1.3; padding: 0 0.35rem; background: var(--wash); border-radius: 6px; transition: opacity 300ms; }
+  .tag strong { display: block; font-family: var(--font-headline); font-size: 1rem; font-weight: 700; color: var(--ink); }
+  .job { display: block; font-size: 0.875rem; color: #3c2478; }
+  .cell a:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--purple); text-decoration-thickness: 2px; }
+  /* Not born yet: a small ring marks where the tool will turn up. */
+  .cell::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; border: 2px solid #937dff; opacity: 0; transition: opacity 500ms 200ms; }
+  .cell:global(.is-unborn)::before { opacity: 0.55; }
+  .cell a { transition: visibility 0s; }
+  .cell:global(.is-unborn) a { visibility: hidden; transition: visibility 0s 500ms; }
+  .cell:global(.is-unborn) .tag { opacity: 0; }
+
+  .history { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.75rem 2rem; margin-top: 2.25rem; }
+  .history[hidden] { display: none; }
+  .history-track { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); border-top: 2px solid rgba(91, 52, 233, 0.3); }
+  .history-track button { position: relative; padding: 0.9rem 0.25rem 0.5rem 0; background: none; border: 0; text-align: left; font: 600 0.9375rem/1.3 var(--font-body); color: #3c2478; cursor: pointer; }
+  .history-track button::before { content: ""; position: absolute; left: 0; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--wash); border: 2px solid #937dff; transition: background 200ms, transform 200ms; }
+  .history-track button:hover { color: var(--purple); }
+  .history-track button[aria-pressed="true"] { color: var(--purple); }
+  .history-track button[aria-pressed="true"]::before { background: var(--purple); border-color: var(--purple); transform: scale(1.25); }
+  .note { max-width: 46rem; min-height: 3.3em; font-size: 1.0625rem; line-height: 1.6; color: var(--ink); }
+  .pause { align-self: start; min-height: 2.75rem; padding: 0 0.25rem; background: none; border: 0; color: #3c2478; font: 600 0.9375rem var(--font-body); text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+  .pause:hover { color: var(--purple); }
+  .key { margin-top: 1rem; font-size: 0.875rem; color: #3c2478; }
+  .key-drag { display: none; }
+  @media (hover: hover) and (min-width: 1061px) and (prefers-reduced-motion: no-preference) { .key-drag { display: inline; } }
+
+  @media (max-width: 1060px) {
+    .stage { aspect-ratio: auto; }
+    .threads, .job, .message, .key-lines { display: none; }
+    .cells { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem 0; }
+    .cell { position: relative; left: auto; top: auto; width: 25%; transform: none; }
+    .body-box { max-width: 5rem; margin-inline: auto; }
+    .cell a { border-radius: 12px; }
+    .tag { position: static; display: block; transform: none; width: auto; margin-top: 0.4rem; padding: 0; }
+    .tag strong { font-size: 0.875rem; letter-spacing: -0.01em; }
+    .history { grid-template-columns: minmax(0, 1fr); margin-top: 1.75rem; }
+    .history-track { display: flex; gap: 0; overflow-x: auto; margin-inline: calc(var(--space-margin) * -1); padding: 10px var(--space-margin) 0.5rem; border-top: 0; scrollbar-width: none; }
+    .history-track button { flex: 0 0 6.25rem; min-height: 3rem; border-top: 2px solid rgba(91, 52, 233, 0.3); }
+    .note { min-height: 6.5em; }
+    .key { margin-top: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .body-box { transition: none; } .pause { display: none; } }
+</style>
+
+<script>
+  import { characters, hold, onFrame, Spring } from "../../scripts/alive";
+  const stage = document.querySelector<HTMLElement>("[data-stage]");
+  if (stage) {
+    const field = stage.querySelector<HTMLElement>(".stage")!;
+    const tools = [...stage.querySelectorAll<HTMLElement>("[data-slug]")].map((el) => ({
+      el, slug: el.dataset.slug!, home: { x: Number(el.dataset.x), y: Number(el.dataset.y) },
+      character: characters.get(el.querySelector<SVGSVGElement>("svg[data-logo]")!)!,
+      x: new Spring(), y: new Spring(), born: true, grip: null as { x: number; y: number } | null, shown: "",
+    }));
+    type Tool = (typeof tools)[number];
+    const find = (slug: string) => tools.find((tool) => tool.slug === slug)!;
+    const lines = [...stage.querySelectorAll<SVGPathElement>(".threads path")].map((path) => ({ path, from: find(path.dataset.from!), to: find(path.dataset.to!), bend: Number(path.dataset.bend), drawn: "" }));
+    const buttons = [...stage.querySelectorAll<HTMLButtonElement>("[data-stop]")];
+    const note = stage.querySelector<HTMLElement>("[data-note-text]")!;
+    const pause = stage.querySelector<HTMLButtonElement>("[data-pause]")!;
+    stage.querySelector<HTMLElement>("[data-history]")!.hidden = false;
+
+    const message = stage.querySelector<HTMLElement>("[data-message]")!;
+    let post: { line: (typeof lines)[number]; back: boolean; t: number } | null = null, nextAt = 1.5;
+    let width = field.clientWidth, height = field.clientHeight;
+    new ResizeObserver(() => { width = field.clientWidth; height = field.clientHeight; }).observe(field);
+
+    const show = (stop: number) => {
+      for (const tool of tools) {
+        const { el } = tool, size = JSON.parse(el.dataset.growth!)[stop] as number, was = tool.born;
+        tool.born = size > 0;
+        el.style.setProperty("--grow", String(size));
+        el.classList.toggle("is-unborn", !size);
+        const retired = el.dataset.retiredAt !== undefined && stop >= Number(el.dataset.retiredAt);
+        if (tool.born && !was && !retired) setTimeout(() => tool.character.startle(1.6), 350);
+        el.classList.toggle("is-working", el.dataset.retiredAt !== undefined && !retired);
+        const job = el.querySelector<HTMLElement>("[data-then]");
+        if (job) job.textContent = (retired ? job.dataset.now : job.dataset.then) ?? "";
+      }
+      for (const { path, from, to } of lines) path.classList.toggle("is-off", !from.born || !to.born);
+      buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === stop)));
+      note.textContent = buttons[stop].dataset.note!;
+      if (post && (!post.line.from.born || !post.line.to.born)) { post = null; message.style.opacity = "0"; }
+    };
+    buttons.forEach((button, index) => button.addEventListener("click", () => { show(index); button.scrollIntoView({ block: "nearest", inline: "center" }); }));
+    const track = buttons[0].parentElement!;
+    track.scrollLeft = track.scrollWidth;
+
+    for (const { el } of tools) {
+      const light = (on: boolean) => lines.forEach(({ path, from, to }) => { if (from.el === el || to.el === el) path.classList.toggle("is-lit", on); });
+      el.addEventListener("pointerenter", () => light(true));
+      el.addEventListener("pointerleave", () => light(false));
+      el.addEventListener("focusin", () => light(true));
+      el.addEventListener("focusout", () => light(false));
+    }
+
+    let held = false;
+    pause.addEventListener("click", () => {
+      held = !held;
+      pause.setAttribute("aria-pressed", String(held));
+      stage.classList.toggle("is-paused", held);
+      hold(held);
+    });
+
+    // Picking one up. A click still follows the link; only a real drag moves it.
+    const roomy = matchMedia("(min-width: 1061px)");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    for (const tool of tools) {
+      const link = tool.el.querySelector("a")!;
+      let start: { x: number; y: number } | null = null, carried = false;
+      link.addEventListener("dragstart", (event) => event.preventDefault());
+      link.addEventListener("pointerdown", (event) => {
+        carried = false;
+        if (event.pointerType === "touch" || event.button || held || calm.matches || !roomy.matches) return;
+        start = { x: event.clientX - tool.x.value, y: event.clientY - tool.y.value };
+      });
+      link.addEventListener("pointermove", (event) => {
+        if (!start) return;
+        // Let go somewhere we could not see it.
+        if (!event.buttons) { drop(); return; }
+        const x = event.clientX - start.x, y = event.clientY - start.y;
+        if (!carried && Math.hypot(x - tool.x.value, y - tool.y.value) > 6) { carried = true; link.setPointerCapture(event.pointerId); tool.el.classList.add("is-carried"); }
+        // It can go anywhere on the stage, not off it.
+        const reachX = (share: number) => (share - tool.home.x / 100) * width, reachY = (share: number) => (share - tool.home.y / 100) * height;
+        if (carried) tool.grip = { x: Math.min(reachX(0.97), Math.max(reachX(0.03), x)), y: Math.min(reachY(0.95), Math.max(reachY(0.05), y)) };
+      });
+      const drop = () => { start = null; tool.grip = null; tool.el.classList.remove("is-carried"); };
+      link.addEventListener("pointerup", drop);
+      link.addEventListener("pointercancel", drop);
+      link.addEventListener("lostpointercapture", drop);
+      link.addEventListener("click", (event) => { if (carried) { event.preventDefault(); carried = false; } });
+    }
+
+    // Tools that use each other send each other work, and the one receiving it gets on with its job.
+
+    onFrame((dt, now) => {
+      if (!roomy.matches) return;
+      for (const tool of tools) {
+        // Whoever it is tied to gets tugged along a little.
+        let pullX = 0, pullY = 0;
+        if (!tool.grip) for (const { from, to } of lines) {
+          const other: Tool | null = from === tool ? to : to === tool ? from : null;
+          if (other?.grip) { pullX += other.x.value * 0.16; pullY += other.y.value * 0.16; }
+        }
+        const stiff = tool.grip ? 3 : 1;
+        for (let i = 0; i < stiff; i++) { tool.x.step(tool.grip?.x ?? pullX, dt); tool.y.step(tool.grip?.y ?? pullY, dt); }
+        tool.character.moving = { x: tool.x.velocity, y: tool.y.velocity };
+        const moved = `${tool.x.value.toFixed(1)}px ${tool.y.value.toFixed(1)}px`;
+        if (moved !== tool.shown) tool.el.style.translate = tool.shown = moved;
+      }
+      for (const line of lines) {
+        const { from, to } = line, sx = 1000 / width, sy = 580 / height;
+        const x1 = from.home.x * 10 + from.x.value * sx, y1 = from.home.y * 5.8 + from.y.value * sy, x2 = to.home.x * 10 + to.x.value * sx, y2 = to.home.y * 5.8 + to.y.value * sy;
+        const length = Math.hypot(x2 - x1, y2 - y1) || 1;
+        const cx = (x1 + x2) / 2 - ((y2 - y1) / length) * line.bend, cy = (y1 + y2) / 2 + ((x2 - x1) / length) * line.bend;
+        const d = `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        if (d !== line.drawn) line.path.setAttribute("d", line.drawn = d);
+        if (post?.line === line) {
+          post.t += dt / 1.1;
+          const t = post.back ? 1 - post.t : post.t, u = 1 - t;
+          const x = (u * u * x1 + 2 * u * t * cx + t * t * x2) / sx, y = (u * u * y1 + 2 * u * t * cy + t * t * y2) / sy;
+          message.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+          message.style.opacity = String(Math.min(1, Math.sin(Math.min(1, post.t) * Math.PI) * 3));
+          const box = field.getBoundingClientRect();
+          (post.back ? to : from).character.lookAt(box.x + x, box.y + y, 0.3);
+          (post.back ? from : to).character.lookAt(box.x + x, box.y + y, 0.3);
+          if (post.t >= 1) { (post.back ? from : to).character.startle(0.8); message.style.opacity = "0"; post = null; nextAt = now + 1.4 + Math.random() * 1.8; }
+        }
+      }
+      if (!post && now > nextAt) {
+        const open = lines.filter(({ from, to }) => from.born && to.born && !from.grip && !to.grip);
+        const line = open[Math.floor(Math.random() * open.length)];
+        if (line) { post = { line, back: Math.random() < 0.35, t: 0 }; (post.back ? line.to : line.from).character.startle(0.4); }
+        else nextAt = now + 1;
+      }
+    });
+  }
+</script>

@@ -1,24 +1,25 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
-// Check rendered output so the homepage cannot drift from the skill directory.
-const homepage = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
-const skillCount = readdirSync(new URL("../dist/skills/", import.meta.url), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory()).length;
-const resourceCards = [...homepage.matchAll(/<a\b[^>]*class="home-proof-item"[^>]*>([\s\S]*?)<\/a>/g)];
-assert.equal(resourceCards.length, 4);
-assert.ok(skillCount > 0);
-assert.match(resourceCards[0][1], new RegExp(`home-proof-value[^>]*>${skillCount}</span>`));
-for (const [, card] of resourceCards) {
-  assert.match(card, /home-proof-description[^>]*>[^<]+<\/p>/);
+// Check rendered output, so the homepage can't drift from the pages it links to.
+const dist = (path) => new URL(`../dist/${path}`, import.meta.url);
+const homepage = readFileSync(dist("index.html"), "utf8");
+const cells = [...homepage.matchAll(/<li\b[^>]*data-slug="([^"]+)"[^>]*>\s*<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+assert.equal(cells.length, 11, "every tool we run is on the stage, and the two best known retired ones");
+for (const [, slug, href, inner] of cells) {
+  assert.match(inner, /<strong[^>]*>[^<]+<\/strong>/, `${slug}: name is always visible`);
+  assert.match(inner, /class="job"[^>]*>[^<]+</, `${slug}: says what it does`);
+  assert.match(inner, new RegExp(`data-logo="${slug}"[^>]*>[\\s\\S]*<path`), `${slug}: shows its own logo`);
+  const [path, anchor] = href.replace(/^\//, "").split("#");
+  const page = readFileSync(dist(`${path}/index.html`), "utf8");
+  if (anchor) assert.ok(page.includes(`id="${anchor}"`), `${slug}: #${anchor} exists`);
 }
-
-const projects = homepage.slice(homepage.indexOf('id="open-source-projects"'));
-const expectedOrder = ["local-ci-runner", "pi-cmux", "clickup-mcp", "gemini-cli-mcp"];
-let previousPosition = -1;
-for (const repository of expectedOrder) {
-  const position = projects.indexOf(`https://github.com/DiversioTeam/${repository}`);
-  assert.ok(position > previousPosition, `${repository} missing or out of order`);
-  previousPosition = position;
+const ids = [...homepage.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
+assert.equal(new Set(ids).size, ids.length, "ids are unique, so no logo borrows another one's colours");
+assert.equal([...homepage.matchAll(/<h1\b/g)].length, 1);
+const { siteConfig } = await import("../site.config.mjs");
+for (const [page, text] of [["llms.txt", readFileSync(dist("llms.txt"), "utf8")], ["homepage", homepage.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/)?.[0] ?? ""]]) {
+  assert.ok(text.includes(siteConfig.defaultDescription), `${page}: describes the site`);
+  assert.doesNotMatch(text, /undefined/, page);
 }
-console.log(`Homepage: ${skillCount} workflows, four explained resource cards, expected project order.`);
+console.log(`Homepage: ${cells.length} logos, all named and linked to a real place.`);

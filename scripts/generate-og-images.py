@@ -20,7 +20,7 @@ Route naming convention
 ----------------------
 A route usually maps to one predictable image name:
 
-    /                      -> public/og/home.png
+    /                      -> public/og-default.png
     /agentic-tools         -> public/og/agentic-tools.png
     /docs/dev-workflow     -> public/og/docs-dev-workflow.png
     /skills/dev-workflow   -> public/og/skill-dev-workflow.png
@@ -46,7 +46,6 @@ import json
 import os
 import re
 from pathlib import Path
-from typing import Iterable
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -83,48 +82,29 @@ PI_PACKAGES_DIR = SOURCE_REPO_ROOT / "pi-packages"
 
 WIDTH = 1200
 HEIGHT = 630
+INK = "#231052"
 PURPLE = "#5B34E9"
-PURPLE_LIGHT = "#EFE9FF"
-GRID = "#E9E3FB"
-TEXT = "#1F2230"
-MUTED = "#54586B"
-PANEL_BG = "#FFFFFF"
-PANEL_SUBTLE = "#FCFBFF"
-BORDER = "#D8D1EF"
+WASH = "#E3E3FF"
+TANGERINE = "#FFD861"
+PAPER = "#FFFFFF"
+SOFT = "#E3E3FF"
+
+FONT_DIR = ROOT / "public" / "fonts"
+# Rendered from src/logos/*.svg by scripts/logos/render.py, so CI only needs Pillow.
+LOGO_DIR = ROOT / "scripts" / "logos" / "png"
 
 
-def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    candidates = []
-    if bold:
-        candidates.extend(
-            [
-                "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            ]
-        )
-    else:
-        candidates.extend(
-            [
-                "/System/Library/Fonts/Supplemental/Arial.ttf",
-                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-            ]
-        )
-
-    for candidate in candidates:
-        path = Path(candidate)
-        if path.exists():
-            return ImageFont.truetype(str(path), size=size)
-    return ImageFont.load_default()
+def load_font(name: str, size: int, weight: int) -> ImageFont.FreeTypeFont:
+    font = ImageFont.truetype(str(FONT_DIR / name), size=size)
+    font.set_variation_by_axes([weight] if len(font.get_variation_axes()) == 1 else [weight, 100])
+    return font
 
 
-FONT_LABEL = load_font(26, bold=True)
-FONT_TITLE = load_font(68, bold=True)
-FONT_BODY = load_font(28, bold=False)
-FONT_META = load_font(24, bold=False)
-FONT_SMALL = load_font(20, bold=False)
-FONT_PANEL_TITLE = load_font(24, bold=True)
-FONT_PANEL_VALUE = load_font(30, bold=True)
-FONT_PANEL_TEXT = load_font(22, bold=False)
+FONT_BRAND = load_font("plus-jakarta-sans.woff2", 30, 700)
+FONT_TITLE = load_font("plus-jakarta-sans.woff2", 84, 700)
+FONT_TITLE_LONG = load_font("plus-jakarta-sans.woff2", 62, 700)
+FONT_BODY = load_font("noto-sans.woff2", 32, 400)
+FONT_META = load_font("noto-sans.woff2", 26, 500)
 
 
 def normalize_display_text(value: str) -> str:
@@ -134,14 +114,6 @@ def normalize_display_text(value: str) -> str:
         .replace("  ", " ")
         .strip()
     )
-
-
-def draw_grid(draw: ImageDraw.ImageDraw) -> None:
-    step = 48
-    for x in range(0, WIDTH, step):
-        draw.line((x, 0, x, HEIGHT), fill=GRID, width=1)
-    for y in range(0, HEIGHT, step):
-        draw.line((0, y, WIDTH, y), fill=GRID, width=1)
 
 
 def draw_wrapped_text(
@@ -241,82 +213,23 @@ def asset_slug(value: str) -> str:
     return value.replace("/", "-")
 
 
-def create_card(
-    *,
-    title: str,
-    description: str,
-    badge: str,
-    right_title: str,
-    right_lines: Iterable[str],
-    footer_path: str,
-    output: Path,
-) -> None:
-    """Render one OG card.
-
-    First principles:
-    - left side explains what the page is about
-    - right side gives a compact summary panel
-    - footer reminds the viewer which exact route is being shared
-    """
-    image = Image.new("RGB", (WIDTH, HEIGHT), "#FBFAFF")
+def create_card(*, title: str, description: str, footer_path: str, output: Path, logo: str = "agent-skills") -> None:
+    """Render one card: what the page is, in the site's own type, next to a logo."""
+    image = Image.new("RGB", (WIDTH, HEIGHT), WASH)
     draw = ImageDraw.Draw(image)
+    art = Image.open(LOGO_DIR / f"{logo}.png").convert("RGBA").resize((430, 430), Image.LANCZOS)
+    image.paste(art, (WIDTH - 470, 100), art)
 
-    draw_grid(draw)
-    draw.rectangle((0, 0, WIDTH, 8), fill=PURPLE)
-
-    card = (70, 70, WIDTH - 70, HEIGHT - 70)
-    draw.rounded_rectangle(card, radius=28, fill=PANEL_BG, outline=BORDER, width=2)
-
-    left_x = 120
-    y = 120
-    draw.text((left_x, y), "DIVERSIO", font=FONT_LABEL, fill=PURPLE)
-    y += 56
-
-    badge_bbox = draw.textbbox((0, 0), badge, font=FONT_SMALL)
-    badge_w = badge_bbox[2] - badge_bbox[0] + 30
-    badge_h = badge_bbox[3] - badge_bbox[1] + 18
-    draw.rounded_rectangle((left_x, y, left_x + badge_w, y + badge_h), radius=12, fill=PURPLE_LIGHT, outline=BORDER, width=1)
-    draw.text((left_x + 15, y + 8), badge, font=FONT_SMALL, fill=PURPLE)
-    y += badge_h + 34
-
-    y = draw_wrapped_text(draw, normalize_display_text(title), (left_x, y), FONT_TITLE, TEXT, width_px=580, line_spacing=8, max_lines=2)
-    y += 18
-    y = draw_wrapped_text(
-        draw,
-        normalize_display_text(description),
-        (left_x, y),
-        FONT_BODY,
-        MUTED,
-        width_px=600,
-        line_spacing=10,
-        max_lines=4,
-    )
-
-    draw.text((left_x, HEIGHT - 135), normalize_display_text(footer_path), font=FONT_META, fill=MUTED)
-
-    panel = (830, 120, 1080, 510)
-    draw.rounded_rectangle(panel, radius=24, fill=PANEL_SUBTLE, outline=BORDER, width=2)
-    draw.rectangle((panel[0], panel[1], panel[2], panel[1] + 64), fill=PURPLE_LIGHT)
-    draw_wrapped_text(draw, normalize_display_text(right_title), (panel[0] + 22, panel[1] + 18), FONT_PANEL_TITLE, PURPLE, width_px=panel[2] - panel[0] - 44, line_spacing=4, max_lines=2)
-
-    line_y = panel[1] + 110
-    for idx, line in enumerate(right_lines):
-        text_font = FONT_PANEL_VALUE if idx == 0 else FONT_PANEL_TEXT
-        text_fill = PURPLE if idx == 0 else TEXT
-        line_y = draw_wrapped_text(
-            draw,
-            normalize_display_text(line),
-            (panel[0] + 22, line_y),
-            text_font,
-            text_fill,
-            width_px=panel[2] - panel[0] - 44,
-            line_spacing=8,
-            max_lines=2,
-        )
-        line_y += 18
+    left = 72
+    draw.text((left, 62), "Diversio Engineering", font=FONT_BRAND, fill=PURPLE)
+    title = normalize_display_text(title)
+    font = FONT_TITLE if len(title) <= 24 else FONT_TITLE_LONG
+    y = draw_wrapped_text(draw, title, (left, 160), font, INK, width_px=640, line_spacing=10, max_lines=3)
+    draw_wrapped_text(draw, normalize_display_text(description), (left, y + 26), FONT_BODY, INK, width_px=620, line_spacing=12, max_lines=2 if y > 370 else 3)
+    draw.text((left, HEIGHT - 84), footer_path, font=FONT_META, fill=INK)
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    image.save(output, format="PNG")
+    image.save(output, format="PNG", optimize=True)
 
 
 def load_marketplace() -> dict:
@@ -340,11 +253,6 @@ def collect_skill_docs() -> list[dict[str, str]]:
                 "name": skill_name,
                 "title": markdown_title(raw, identifier_to_title(skill_name)).replace(" Skill", ""),
                 "description": frontmatter.get("description", plugin.get("description", "Reusable skill from Diversio Engineering.")),
-                "badge": "PLUGIN SKILL",
-                "panel_title": "PLUGIN SKILL",
-                "line1": "Claude Code · Codex",
-                "line2": plugin.get("title", identifier_to_title(plugin_name)),
-                "line3": plugin_name,
                 "footer": f"engineering.diversio.com/skills/{skill_name}",
                 "output": str(OUTPUT_DIR / f"skill-{skill_name}.png"),
             }
@@ -361,11 +269,6 @@ def collect_skill_docs() -> list[dict[str, str]]:
                 "name": skill_name,
                 "title": markdown_title(raw, identifier_to_title(skill_name)).replace(" Skill", ""),
                 "description": frontmatter.get("description", pkg.get("description", "Pi-local skill from Diversio Engineering.")),
-                "badge": "PI SKILL",
-                "panel_title": "PI SKILL",
-                "line1": "Pi Local",
-                "line2": pkg.get("title", identifier_to_title(package_name)),
-                "line3": package_name,
                 "footer": f"engineering.diversio.com/skills/{skill_name}",
                 "output": str(OUTPUT_DIR / f"skill-{skill_name}.png"),
             }
@@ -388,11 +291,6 @@ def collect_blog_posts() -> list[dict[str, str]]:
                 "title": str(frontmatter.get("title", identifier_to_title(slug))),
                 "description": str(frontmatter.get("summary", "Engineering writing from Diversio Engineering.")),
                 "sourceType": str(frontmatter.get("sourceType", "original")),
-                "badge": "ENGINEERING BLOG",
-                "panel_title": "BLOG",
-                "line1": str(frontmatter.get("publishDate", "")),
-                "line2": str((frontmatter.get("author") or {}).get("name", "Diversio Engineering")) if isinstance(frontmatter.get("author"), dict) else str(frontmatter.get("author", "Diversio Engineering")),
-                "line3": "Diversio Engineering",
                 "footer": f"engineering.diversio.com/blog/{slug}",
                 "output": str(OUTPUT_DIR / f"blog-{asset_slug(slug)}.png"),
             }
@@ -405,229 +303,162 @@ def main() -> None:
     plugins = marketplace.get("plugins", [])
     pi_packages = marketplace.get("piPackages", [])
     skill_docs = collect_skill_docs()
-    skill_count = len(skill_docs)
     blog_posts = collect_blog_posts()
-    original_blog_posts = [post for post in blog_posts if post.get("sourceType") == "original"]
-    repost_blog_posts = [post for post in blog_posts if post.get("sourceType") == "repost"]
-
-    blog_index_line2 = (
-        "Original + reposts"
-        if original_blog_posts and repost_blog_posts
-        else "Original posts"
-        if original_blog_posts
-        else "Curated reposts"
-        if repost_blog_posts
-        else "Writing in progress"
-    )
 
     # Section-level pages.
     section_cards = [
         {
-            "title": "Diversio Engineering",
-            "description": "Engineering systems, open tools, deep docs, and writing from Diversio.",
-            "badge": "ENGINEERING HUB",
-            "panel_title": "OVERVIEW",
-            "line1": f"{skill_count} AI workflows",
-            "line2": f"{len(pi_packages)} terminal add-ons",
-            "line3": "Systems · Tools · Writing",
+            "title": "Engineering at Diversio",
+            "logo": "courage",
+            "description": "The tools we build and use, and how we work.",
             "footer": "engineering.diversio.com/",
-            "output": OUTPUT_DIR / "home.png",
+            "output": ROOT / "public" / "og-default.png",
         },
         {
-            "title": "How We Work",
-            "description": "The standards, habits, and tooling choices behind Diversio Engineering.",
-            "badge": "HOW WE WORK",
-            "panel_title": "MODEL",
-            "line1": "Real systems",
-            "line2": "Guardrailed AI",
-            "line3": "Docs as harness",
+            "logo": "dev-center",
+            "title": "How we work",
+            "description": "What we care about, and how a change gets to production.",
             "footer": "engineering.diversio.com/how-we-work",
             "output": OUTPUT_DIR / "how-we-work.png",
         },
         {
-            "title": "Systems",
-            "description": "Workflows, guardrails, and design choices behind Diversio Engineering.",
-            "badge": "SYSTEMS",
-            "panel_title": "PATTERNS",
-            "line1": "Workflow",
-            "line2": "Security",
-            "line3": "Documentation",
-            "footer": "engineering.diversio.com/systems",
-            "output": OUTPUT_DIR / "systems.png",
+            "title": "Tools",
+            "description": "The open source, internal and retired tools from our team.",
+            "footer": "engineering.diversio.com/tools",
+            "output": OUTPUT_DIR / "tools.png",
+            "logo": "rextop",
         },
         {
             "title": "Dev Center",
-            "description": "One development environment tool for people and agents.",
-            "badge": "INTERNAL SYSTEM",
-            "panel_title": "TWO INTERFACES",
-            "line1": "Native app + CLI",
-            "line2": "Isolated worktrees",
-            "line3": "Local + headless",
-            "footer": "engineering.diversio.com/systems/dev-center",
-            "output": OUTPUT_DIR / "systems-dev-center.png",
+            "description": "Runs our whole stack for every git worktree.",
+            "footer": "engineering.diversio.com/tools/dev-center",
+            "output": OUTPUT_DIR / "tools-dev-center.png",
+            "logo": "dev-center",
         },
         {
             "title": "Courage",
-            "description": "Our private company assistant brings agent-assisted work into Slack.",
-            "badge": "INTERNAL SYSTEM",
-            "panel_title": "PUBLIC OVERVIEW",
-            "line1": "Start in Slack",
-            "line2": "Reuse Dev Center",
-            "line3": "Inspect a preview",
-            "footer": "engineering.diversio.com/systems/courage",
-            "output": OUTPUT_DIR / "systems-courage.png",
+            "description": "The agent we ask in Slack to look into things and fix them.",
+            "footer": "engineering.diversio.com/tools/courage",
+            "output": OUTPUT_DIR / "tools-courage.png",
+            "logo": "courage",
         },
         {
-            "title": "Agentic Tools",
-            "description": "Open source tools, reusable skills, and Pi extensions from Diversio Engineering.",
-            "badge": "AGENTIC TOOLS",
-            "panel_title": "TOOLS",
-            "line1": f"{len(plugins)} plugins",
-            "line2": f"{skill_count} skills",
-            "line3": f"{len(pi_packages)} Pi packages",
+            "title": "little-person",
+            "description": "Our code reviewer. We request a review from it on GitHub.",
+            "footer": "engineering.diversio.com/tools/little-person",
+            "output": OUTPUT_DIR / "tools-little-person.png",
+            "logo": "little-person",
+        },
+        {
+            "title": "local-ci",
+            "description": "Runs your repo's checks on your own machine.",
+            "footer": "engineering.diversio.com/tools/local-ci",
+            "output": OUTPUT_DIR / "tools-local-ci.png",
+            "logo": "local-ci",
+        },
+        {
+            "title": "rex-agents",
+            "description": "Lets coding agents ask each other questions.",
+            "footer": "engineering.diversio.com/tools/rex-agents",
+            "output": OUTPUT_DIR / "tools-rex-agents.png",
+            "logo": "rex-agents",
+        },
+        {
+            "title": "rextop",
+            "description": "Shows what your coding agents left in memory.",
+            "footer": "engineering.diversio.com/tools/rextop",
+            "output": OUTPUT_DIR / "tools-rextop.png",
+            "logo": "rextop",
+        },
+        {
+            "title": "Site Lens",
+            "description": "SEO, accessibility and AI readiness checks in one binary.",
+            "footer": "engineering.diversio.com/tools/site-lens",
+            "output": OUTPUT_DIR / "tools-site-lens.png",
+            "logo": "site-lens",
+        },
+        {
+            "title": "Agent Skills",
+            "description": "Our review, commit and release workflows as skills.",
             "footer": "engineering.diversio.com/agentic-tools",
             "output": OUTPUT_DIR / "agentic-tools.png",
         },
         {
-            "title": "Agentic Tools Docs",
+            "title": "Agent Skills Docs",
             "description": "Maintainer docs for authoring, packaging, distribution, and validation.",
-            "badge": "DOCUMENTATION",
-            "panel_title": "DOCS",
-            "line1": f"{skill_count} skills",
-            "line2": f"{len(pi_packages)} Pi packages",
-            "line3": "Authoring · Validation",
             "footer": "engineering.diversio.com/docs",
             "output": OUTPUT_DIR / "docs-index.png",
         },
         {
-            "title": "Registry",
-            "description": "Browse plugins, skill docs, and Pi package docs from Diversio Engineering.",
-            "badge": "REGISTRY",
-            "panel_title": "INVENTORY",
-            "line1": f"{len(plugins)} plugins",
-            "line2": f"{skill_count} skills",
-            "line3": f"{len(pi_packages)} Pi packages",
-            "footer": "engineering.diversio.com/registry",
-            "output": OUTPUT_DIR / "registry.png",
-        },
-        {
             "title": "Skill Docs",
             "description": "Deep documentation for individual plugin skills and Pi-local skills.",
-            "badge": "SKILLS",
-            "panel_title": "SKILL DOCS",
-            "line1": f"{len(skill_docs)} pages",
-            "line2": "Plugin skills",
-            "line3": "Pi-local skills",
             "footer": "engineering.diversio.com/skills",
             "output": OUTPUT_DIR / "skills-index.png",
         },
         {
             "title": "Pi Extensions",
             "description": "Pi package and extension docs for commands, tools, packaged skills, and install flows.",
-            "badge": "PI PACKAGE",
-            "panel_title": "PI DOCS",
-            "line1": f"{len(pi_packages)} packages",
-            "line2": "Extension docs",
-            "line3": "Install flows",
             "footer": "engineering.diversio.com/pi",
             "output": OUTPUT_DIR / "pi-index.png",
         },
         {
             "title": "Contribute",
-            "description": "How to contribute to the open Agentic Tools repository across issues, pull requests, docs, and validation workflows.",
-            "badge": "CONTRIBUTE",
-            "panel_title": "OPEN SOURCE",
-            "line1": f"{len(plugins)} plugins",
-            "line2": "Contribution docs",
-            "line3": "Review workflows",
+            "description": "How to contribute to the open Agent Skills repository across issues, pull requests, docs, and validation workflows.",
             "footer": "engineering.diversio.com/community",
             "output": OUTPUT_DIR / "community.png",
         },
         {
             "title": "Security",
             "description": "Security guidance for markdown skills, Pi package extensions, and published docs.",
-            "badge": "SECURITY",
-            "panel_title": "POLICY",
-            "line1": "Review source",
-            "line2": "Check extensions",
-            "line3": "Report privately",
             "footer": "engineering.diversio.com/security",
             "output": OUTPUT_DIR / "security.png",
         },
         {
+            "title": "Interns",
+            "description": "What interns at Diversio work on.",
+            "footer": "engineering.diversio.com/internships",
+            "output": OUTPUT_DIR / "internships.png",
+            "logo": "naboo",
+        },
+        {
             "title": "Terms of Use",
             "description": "Terms for Diversio Engineering and its open-source tools and docs.",
-            "badge": "LEGAL",
-            "panel_title": "TERMS",
-            "line1": "Open source",
-            "line2": "Docs and skills",
-            "line3": "Use at your own risk",
             "footer": "engineering.diversio.com/terms",
             "output": OUTPUT_DIR / "terms.png",
         },
         {
             "title": "Page Not Found",
             "description": "The page you asked for is missing or has moved inside Diversio Engineering.",
-            "badge": "404",
-            "panel_title": "NOT FOUND",
-            "line1": "Browse tools",
-            "line2": "Read docs",
-            "line3": "Return home",
             "footer": "engineering.diversio.com/404",
             "output": OUTPUT_DIR / "404.png",
         },
         {
-            "title": "Engineering Writing",
-            "description": "Curated reposts, original posts over time, and technical writing from Diversio Engineering.",
-            "badge": "BLOG",
-            "panel_title": "WRITING",
-            "line1": f"{len(blog_posts)} posts" if blog_posts else "Writing in progress",
-            "line2": blog_index_line2,
-            "line3": "Diversio Engineering",
+            "title": "Writing",
+            "description": "Mostly what we got wrong first.",
             "footer": "engineering.diversio.com/blog",
             "output": OUTPUT_DIR / "blog-index.png",
         },
         {
             "title": "Skill Docs",
-            "description": "Deep documentation for individual skills across Agentic Tools and Pi packages.",
-            "badge": "SKILL",
-            "panel_title": "SKILL",
-            "line1": "Deep docs",
-            "line2": "Install paths",
-            "line3": "Runtime guidance",
+            "description": "Deep documentation for individual skills across Agent Skills and Pi packages.",
             "footer": "engineering.diversio.com/skills",
             "output": OUTPUT_DIR / "skill-default.png",
         },
         {
             "title": "Package Docs",
             "description": "Bundle-level docs for plugins and Pi packages in Diversio Engineering.",
-            "badge": "DOCS",
-            "panel_title": "SUMMARY",
-            "line1": "Bundle docs",
-            "line2": "Install guidance",
-            "line3": "Parent surfaces",
             "footer": "engineering.diversio.com/docs",
             "output": OUTPUT_DIR / "docs-default.png",
         },
         {
-            "title": "Engineering Writing",
+            "title": "Writing",
             "description": "Original posts and article pages from Diversio Engineering.",
-            "badge": "BLOG",
-            "panel_title": "BLOG",
-            "line1": "Article page",
-            "line2": "Shareable",
-            "line3": "Readable everywhere",
             "footer": "engineering.diversio.com/blog",
             "output": OUTPUT_DIR / "blog-default.png",
         },
         {
             "title": "Pi Packages",
             "description": "Pi-native extensions, commands, tools, and packaged skills from Diversio Engineering.",
-            "badge": "PI PACKAGE",
-            "panel_title": "OVERVIEW",
-            "line1": f"{len(pi_packages)} packages",
-            "line2": "Pi-native docs",
-            "line3": "Extensions and skills",
             "footer": "engineering.diversio.com/pi",
             "output": OUTPUT_DIR / "pi-package-default.png",
         },
@@ -637,11 +468,9 @@ def main() -> None:
         create_card(
             title=card["title"],
             description=card["description"],
-            badge=card["badge"],
-            right_title=card["panel_title"],
-            right_lines=[card["line1"], card["line2"], card["line3"]],
             footer_path=card["footer"],
             output=card["output"],
+            logo=card.get("logo", "agent-skills"),
         )
 
     # Bundle docs pages.
@@ -649,9 +478,6 @@ def main() -> None:
         create_card(
             title=plugin["title"],
             description=plugin["description"],
-            badge="PLUGIN DOCS",
-            right_title=plugin["name"].upper().replace("-", " "),
-            right_lines=[plugin.get("version", ""), plugin.get("category", "Plugin"), "Bundle docs"],
             footer_path=f"engineering.diversio.com/docs/{plugin['name']}",
             output=OUTPUT_DIR / f"docs-{plugin['name']}.png",
         )
@@ -660,9 +486,6 @@ def main() -> None:
         create_card(
             title=pkg["title"],
             description=pkg["description"],
-            badge="PACKAGE DOCS",
-            right_title=pkg["name"].upper().replace("-", " "),
-            right_lines=[pkg.get("version", ""), "Pi package", "Bundle docs"],
             footer_path=f"engineering.diversio.com/docs/{pkg['name']}",
             output=OUTPUT_DIR / f"docs-{pkg['name']}.png",
         )
@@ -670,9 +493,6 @@ def main() -> None:
         create_card(
             title=pkg["title"],
             description=pkg["description"],
-            badge="PI PACKAGE",
-            right_title="PI PACKAGE",
-            right_lines=[pkg.get("version", ""), "Diversio Engineering", "Pi extension docs"],
             footer_path=f"engineering.diversio.com/pi/{pkg['name']}",
             output=OUTPUT_DIR / f"pi-{pkg['name']}.png",
         )
@@ -682,9 +502,6 @@ def main() -> None:
         create_card(
             title=skill["title"],
             description=skill["description"],
-            badge=skill["badge"],
-            right_title=skill["panel_title"],
-            right_lines=[skill["line1"], skill["line2"], skill["line3"]],
             footer_path=skill["footer"],
             output=Path(skill["output"]),
         )
@@ -694,9 +511,6 @@ def main() -> None:
         create_card(
             title=post["title"],
             description=post["description"],
-            badge=post["badge"],
-            right_title=post["panel_title"],
-            right_lines=[post["line1"], post["line2"], post["line3"]],
             footer_path=post["footer"],
             output=Path(post["output"]),
         )

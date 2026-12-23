@@ -9,21 +9,18 @@ If you need to make a routine change to the engineering site, start here. This g
 | Task | File to edit | Notes |
 |---|---|---|
 | Page copy on `/how-we-work` | `src/pages/how-we-work.astro` | Hero text is at top; data-driven content below uses imports |
-| Page copy on `/systems` | `src/pages/systems.astro` | Hero text at top; stack data from `engineering-stack.ts` |
 | Page copy on `/community` | `src/pages/community.astro` | Hero text at top; contribution links use `agentSkillsRepoUrl` |
 | Page copy on `/internships` | `src/pages/internships.astro` + `src/data/internship-stories.ts` | Editorial page backed by PR-history summaries and linked representative work |
-| Page copy on `/` (homepage) | `src/pages/index.astro` | Hero text + sections; featured tools from `agentic-tools.ts` |
+| Page copy on `/` (homepage) | `src/pages/index.astro` | Tool names and one-liners come from `src/data/tools.ts` |
 | The site name or a nav label | `site.config.mjs` | One place — updates Header, Footer, and all meta tags |
 | A section label in the footer | `site.config.mjs` → `navItems` | |
 | `/how-we-work` principles | `src/data/engineering-principles.ts` | Array of `{ label, description }` |
 | `/how-we-work` practice rows | `src/data/engineering-practices.ts` | Array of `{ title, summary, detail, relatedHref? }` |
-| Stack showcase on `/systems` | `src/data/engineering-stack.ts` | Layers with technologies, supporting tools, logos |
-| Systems highlights | `src/data/engineering-highlights.ts` | Used by both `/systems` and `/how-we-work` |
-| Dev Center or Courage public overview | `src/pages/systems/{dev-center,courage}.astro` | Shared `SystemOverviewLayout.astro`; see the private-system editorial boundaries in `content-governance.md` |
-| Homepage resource counts and explanations | `src/pages/index.astro` + `src/utils/site-metrics.ts` | Count skills from `skillDocs`, including Pi-local skills; explain each number in plain language |
-| Open-source project order and descriptions | `src/data/open-source-projects.ts` | Shared by homepage and community; local-ci and pi-cmux lead |
-| Featured tools on homepage | `src/data/agentic-tools.ts` → `homepageFeaturedPluginSlugs` | Array of plugin slugs |
-| Featured tools on `/agentic-tools` | `src/data/agentic-tools.ts` → `toolsPageFeaturedPluginSlugs` | |
+| Stack on `/how-we-work` | `src/data/engineering-stack.ts` | Names only, each one once |
+| A tool: name, one-liner, status, link | `src/data/tools.ts` | Feeds the homepage, `/tools`, the tool page, `/community` and `llms.txt` |
+| A tool's own page | `src/pages/tools/<tool>.astro` | Shared `ToolLayout.astro`; privacy rules are in `content-governance.md` |
+| The homepage stage | `src/data/stage.ts` + `src/components/tools/` | Timeline stops, positions, connections |
+| A terminal recording | `public/casts/<name>.cast` + optional `<name>.phone.cast` | See "Add a terminal recording" in `editing-recipes.md` |
 | A new blog post | `src/content/blog/<slug>.md` | See `docs/runbooks/blog-authoring.md` for frontmatter schema, repost rules, and the ashwch.com cross-post workflow |
 | A blog post that is canonical on ashwch.com | `src/content/blog/<slug>.md` | Use the repost-stub workflow in `docs/runbooks/blog-authoring.md`; keep the engineering copy short on purpose |
 | A review-only draft blog URL | `src/content/blog/<slug>.md` → `draft: true` + `previewToken: ...` | Builds at `/blog/review/<previewToken>/<slug>/` without appearing on `/blog`; token should be lowercase words/ids with hyphen separators |
@@ -31,9 +28,7 @@ If you need to make a routine change to the engineering site, start here. This g
 | The AI writing disclaimer block | Blog markdown HTML block | Use the reusable `.ai-disclaimer` snippet documented in `docs/runbooks/blog-authoring.md` |
 | Blog ordering / featured post | `src/content/blog/<slug>.md` → `featured: true` | Only one post at a time; avoid featuring repost stubs unless there is a deliberate editorial reason; logic in `utils/pick-featured-blog-post.ts` |
 | Author page content | Derived from blog frontmatter `author.name` | Pages auto-generated from `src/pages/authors/` |
-| A shared CTA or route summary | `src/data/site-entry-points.ts` | Reused across homepage, `/how-we-work`, `/community` |
-| Adding a stack logo | `public/logos/stack/` + add entry in `engineering-stack.ts` | See asset provenance table in `content-governance.md` |
-| Social preview images | Run `python3 scripts/generate-og-images.py` | Regenerates OG PNGs for all routes |
+| Social preview images | Run `uv run --with pillow python scripts/generate-og-images.py` | Regenerates OG PNGs for all routes |
 
 ### I need to change Agentic Tools content...
 
@@ -53,10 +48,10 @@ If you need to make a routine change to the engineering site, start here. This g
 cp ../agent-skills-marketplace/website/src/data/marketplace.json src/data/marketplace.json
 
 # 2. Build and check
-npm run build  # includes homepage counts, descriptions, and project-order checks
+npm run build  # includes the homepage and tool page checks
 
 # 3. Regenerate OG images if metadata changed
-python3 scripts/generate-og-images.py && npm run build
+uv run --with pillow python scripts/generate-og-images.py && npm run build
 ```
 
 ## Don't edit these files
@@ -90,7 +85,7 @@ engineering-website/                  ← you are here
 ├── src/components/                   ← shared UI components
 ├── src/layouts/                      ← page shells (BaseLayout, PageLayout, DocsLayout)
 ├── src/utils/                        ← helper functions
-├── public/                           ← static assets (logos, OG images, redirects)
+├── public/                           ← static assets (recordings, clips, fonts, OG images)
 ├── docs/                             ← maintainer documentation
 ├── scripts/                          ← build helpers
 ├── .github/workflows/                ← CI (validate + deploy)

@@ -1,0 +1,21 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import Cast from "../../components/Cast.astro";
+---
+<ToolLayout slug="rextop" hook="Shows what your coding agents left running or in memory, and what you can probably remove." description="rextop shows what coding agents left behind in memory and which of it you can let go. Open source, for machines where agents run in Rex.">
+  <h2>Why we built it</h2>
+  <p>We run a lot of agents on machines that we never restart, and they keep opening browsers and starting test servers. We'd find a lot of those still running with nobody using them, plus old screenshots in a temp folder that lives in memory. <code>top</code> shows you how big a process is, but you still have to figure out if someone needs it.</p>
+  <div class="wide"><Cast name="rextop" label="rextop sorting memory use into likely finished, can't tell and in use" poster={6} caption="The data here is made up, you can get the same view with rextop --sample." /></div>
+
+  <h2>How it sorts things</h2>
+  <ul>
+    <li><strong>Likely finished</strong>, along with why we think so.</li>
+    <li><strong>Can't tell</strong>, with what we don't know about it.</li>
+    <li><strong>In use</strong>, so you should leave it alone.</li>
+  </ul>
+  <p>We could've guessed for the ones in the middle, but if we get that wrong then it could close the browser you're signed in with. So those are shown as can't tell, and you can have a look yourself.</p>
+
+  <h2>Removing things</h2>
+  <p>rextop doesn't delete anything itself. You mark what you don't need and press <code>c</code>, and it opens Claude, Codex or Antigravity in a new Rex tab with a list of what you marked, what we know about it and what has to stay. That agent then checks everything again and asks you before removing anything.</p>
+  <p>It uses less than 1% of one core so you can leave it open all day, and everything it records stays on your machine. It's only a few days old, and so far we've been using it on Linux and macOS. It compiles on Windows and FreeBSD as well, but we haven't really used it there.</p>
+</ToolLayout>

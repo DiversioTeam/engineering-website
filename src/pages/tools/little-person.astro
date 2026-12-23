@@ -1,0 +1,27 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import "../../styles/thread.css";
+---
+<ToolLayout slug="little-person" hook="Our code reviewer. We request a review from it on GitHub, the same way we'd ask anyone else on the team." description="little-person is Diversio's private code reviewer. We request a review on GitHub, and it leaves comments and approves the pull request or asks for changes.">
+  <h2>How it works</h2>
+  <p>little-person has its own GitHub account, so requesting a review from it is the same as requesting one from a teammate. It goes through the diff, leaves inline comments where something looks wrong, and then approves the pull request or asks for changes. You can reply to its comments as well and it'll take that into account.</p>
+
+  <figure class="wide thread">
+    <div class="message message--tool"><strong>little-person</strong><p>This creates the index without <code>CONCURRENTLY</code>, so nothing can write to this table until it's done. Can we create it concurrently instead?</p></div>
+    <div class="message"><strong>You</strong><p>Good catch, fixed in the last commit.</p></div>
+    <div class="message message--tool"><strong>little-person</strong><p>Thanks, I checked the new migration and it looks fine now.</p></div>
+    <figcaption>This one is made up, but it's how a review usually goes.</figcaption>
+  </figure>
+
+  <p>Every review starts with a new agent session, so it's never the same session that wrote the code. It does get the earlier comments and replies on that pull request though, otherwise it'd keep bringing up things we've already talked about.</p>
+  <p>It uses the <a href="/docs/monolith-review-orchestrator">monolith-review-orchestrator</a> skill from our <a href="/agentic-tools">Agent Skills</a>, so you can read how it goes about a review.</p>
+
+  <h2>When it doesn't start a review</h2>
+  <p>Reviewing a pull request properly takes a while and uses a lot of tokens, so it does the cheap checks first. If there are merge conflicts, failing checks or comments from its last review that nobody has replied to, it adds a label saying so and waits for that to be sorted out.</p>
+
+  <h2>Reviewing the same commit 557 times</h2>
+  <p>We found out in December that it had done 557 full reviews of the same commit on one pull request. GitHub was rejecting the review every time it tried to post it, and it'd start over from scratch. Now it saves the review and only tries to post it again, and gives up after a few attempts.</p>
+
+  <h2>How much we use it</h2>
+  <p>It started in April and has reviewed almost 2,200 of our pull requests since then. You can't install it because it's tied to how our own repos are set up, but the skill above is open source and works in your own agent too.</p>
+</ToolLayout>

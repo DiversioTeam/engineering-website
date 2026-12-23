@@ -8,7 +8,6 @@ Use it when you need to answer:
 - where should this content live?
 - which file should I edit?
 - what belongs on a top-level page versus a blog post?
-- where did the stack logos come from?
 
 If you already know what you want to change and just need the target file, jump to `docs/editing-recipes.md`.
 If you are still deciding whether something belongs on a page, in shared data, or in a blog post, read `docs/editorial-workflow.md`.
@@ -17,16 +16,17 @@ If you are still deciding whether something belongs on a page, in shared data, o
 
 Keep each top-level page on one job:
 
-- `/` = umbrella hub and routing surface
-- `/how-we-work` = habits, standards, and decision rules
-- `/systems` = stack, workflow architecture, and systems evidence
+- `/` = what we built, and the way in to everything else
+- `/tools` = every tool we made, including the retired ones
+- `/how-we-work` = habits, standards, decision rules, and the stack
+- `/internships` = what interns worked on
 - `/community` = how to follow, engage, contribute, and contact
 - `/agentic-tools` = tools, packages, and docs surface
 - `/blog/*` = depth, examples, and longer-form thinking
 
 When in doubt:
 - if it is a durable engineering habit, start with `/how-we-work`
-- if it is architecture, stack, or workflow structure, start with `/systems`
+- if it is something we built, start with `/tools`; the stack is on `/how-we-work`
 - if it explains a reusable tool/package, it probably belongs under `/agentic-tools` or `/docs`
 - if it needs nuance or examples, write a blog post instead of expanding a top-level page
 
@@ -58,20 +58,12 @@ That keeps normal local builds fast and offline while still allowing future spli
   - `/how-we-work` principles
 - `src/data/engineering-practices.ts`
   - `/how-we-work` concrete practice rows and related links
-- `src/data/how-we-work.ts`
-  - `/how-we-work` page-specific featured example selection
-- `src/data/engineering-highlights.ts`
-  - `/systems` highlight rows and canonical lane order
+- `src/data/tools.ts`
+  - every tool we show: name, one-liner, status, dates, link
+- `src/data/stage.ts`
+  - homepage timeline stops, positions and connections
 - `src/data/engineering-stack.ts`
-  - stack layers, stack logos, and supporting tools
-- `src/data/site-entry-points.ts`
-  - reused route/entry-point summaries for top-level pages
-- `src/data/agentic-tools.ts`
-  - featured plugin selections for homepage and the tools landing page
-- `src/data/community.ts`
-  - community-specific lead repo and contribution-summary content
-- `src/utils/site-metrics.ts`
-  - shared broad-site counts for homepage and community-style surfaces
+  - stack layers and names
 - `src/content/blog/*`
   - blog posts and editorial metadata
 - `plugins/*/skills/*/SKILL.md`
@@ -102,15 +94,6 @@ Important:
 - keep **at most one** `featured: true` post at a time
 - if same-day ordering matters, use full datetime precision in `publishDate`
 
-## Systems lane ordering
-
-`/systems` uses a canonical lane order from `src/data/engineering-highlights.ts`.
-
-If a new lane is added:
-- add it to `engineeringHighlightLaneOrder`
-- `/systems` now validates that every highlight lane appears in that canonical order list
-- if you forget, the build should fail with a clear error instead of silently changing page behavior
-
 ## Hero/support copy
 
 Keep hero framing and short support blocks page-local unless they are clearly owned by one page family and likely to change independently from layout.
@@ -120,50 +103,7 @@ Use a scoped data file when:
 - staff should be able to update it without touching markup
 - the content is more durable than the surrounding layout
 
-Examples:
-- `src/data/how-we-work.ts` owns the `/how-we-work` notice copy and featured example selection
-- `src/data/community.ts` owns specific reusable summary content for `/community`
-
 If the same support copy is not intentionally reused across multiple pages, do not create a generic shared intro file for it.
-
-## Shared tool curation
-
-If homepage or tools-landing featured plugin choices should be updated, prefer `src/data/agentic-tools.ts` instead of editing hardcoded slug arrays inside page templates.
-
-Use this for:
-- homepage featured plugin selection
-- `/agentic-tools` featured plugin selection
-
-Keep plugin selection page-local only when it is truly one-off and not part of a maintained curation surface.
-
-## Shared metrics
-
-If a broad page needs counts that describe the site as a whole, prefer `src/utils/site-metrics.ts` instead of recomputing them in multiple pages.
-
-Use shared metrics when:
-- the same count appears on more than one broad page
-- the count describes the site as a whole
-- consistency matters more than page-local nuance
-
-Keep counts page-local when:
-- the number only belongs to one page
-- the metric is tightly tied to local page logic
-- the dynamic count would distort the page’s purpose more than help it
-
-Rule of thumb:
-- homepage and community should prefer shared metrics
-- highly specific docs pages should compute only the local counts they actually need
-
-## Shared entry-point copy
-
-Repeated directional copy should come from `src/data/site-entry-points.ts` when it is reused across multiple pages.
-
-Use that file for:
-- route titles
-- short section summaries
-- CTA text
-
-Keep copy inside the page only when it is genuinely specific to that page's local context.
 
 ## Stack editing rules
 
@@ -174,65 +114,28 @@ Only add something to `src/data/engineering-stack.ts` if it is:
 - or a truly important daily engineering tool
 
 Prefer:
-- a few primary technologies per layer
-- supporting tools in `supportingTools`
+- a few names per layer, each one once
 
 Avoid:
 - turning the stack into an exhaustive inventory
 - adding one-off tools that do not materially shape the work
 - adding another layer unless the current layers clearly cannot hold the concept
 
-## Stack asset provenance
+## Showing internal tools
 
-Stack logos live in `public/logos/stack/`.
+Dev Center, Courage and Naboo are private. Their pages under `/tools` are public overviews, not install guides or exports of private docs. They use `ToolLayout.astro` and are marked internal in `src/data/tools.ts`. Don't put them in the open marketplace catalog, and don't write as if a visitor can install them.
 
-| Local file | Source URL | Notes |
-|---|---|---|
-| `django.svg` | `https://static.djangoproject.com/img/logos/django-logo-positive.svg` | official Django logo |
-| `python.svg` | `https://www.python.org/static/community_logos/python-logo-generic.svg` | official Python logo |
-| `react.png` | `https://react.dev/apple-touch-icon.png` | icon-grade fallback |
-| `typescript.png` | `https://www.typescriptlang.org/icons/icon-48x48.png` | official icon |
-| `postgresql.png` | `https://www.postgresql.org/media/img/about/press/elephant.png` | official PostgreSQL elephant |
-| `aws.png` | `https://a0.awsstatic.com/libra-css/images/site/touch-icon-ipad-144-smile.png` | icon-grade fallback |
-| `terraform.svg` | `https://developer.hashicorp.com/favicon.svg` | favicon-grade fallback |
-| `github.svg` | `https://github.githubassets.com/favicons/favicon.svg` | favicon-grade fallback |
-| `bruno.png` | `https://www.usebruno.com/bruno-logo.png` | official Bruno logo |
-| `figma.svg` | `https://static.figma.com/app/icon/2/favicon.svg` | favicon-grade fallback |
-| `mixpanel.svg` | `https://framerusercontent.com/images/LQGlUOsWA5MZ1jvvodsRAoGkNw.svg` | current Mixpanel-mark asset |
-| `circleci.svg` | `https://d2qm0z2kzhiwa.cloudfront.net/assets/safari-pinned-tab-4b4ee212af4cd7e2665d09761df7f3c8.svg` | favicon-grade fallback |
-| `astro.svg` | `https://astro.build/favicon.svg` | favicon-grade fallback |
-| `terragrunt.png` | `https://cdn.prod.website-files.com/69264bc8388d5b45ee9bd175/69a5ebe7746f8b6e10212b45_favicon.png` | favicon-grade fallback |
-| `uv.svg` | `https://raw.githubusercontent.com/astral-sh/uv/main/assets/svg/Astral.svg` | Astral brand mark used for uv |
-| `ruff.svg` | `https://raw.githubusercontent.com/astral-sh/ruff/main/assets/svg/Astral.svg` | Astral brand mark used for Ruff |
-| `jupyter.svg` | `https://raw.githubusercontent.com/jupyter/design/main/logos/Logo%20Mark/logomark-orangebody-greyplanets/logomark-orangebody-greyplanets.svg` | official Jupyter mark |
-| `ipython.png` | `https://raw.githubusercontent.com/ipython/ipython/main/docs/source/_static/logo.png` | official IPython logo |
-| `colab.png` | `https://colab.research.google.com/img/colab_favicon_256px.png` | icon-grade fallback |
-| `zed.png` | `https://zed.dev/favicon_black_64.png` | favicon-grade fallback |
-| `ghostty.png` | `https://ghostty.org/favicon-32.png` | favicon-grade fallback |
-| `pi.svg` | `https://pi.dev/logo.svg` | official Pi logo |
-| `docker.png` | `https://www.docker.com/app/uploads/2024/02/cropped-docker-logo-favicon-192x192.png` | icon-grade fallback |
-| `ngrok.png` | `https://ngrok.com/assets/apple-touch-icon.png` | icon-grade fallback |
-| `cmux.png` | `https://cmux.com/logo.png` | official cmux logo |
-| `codex.png` | `https://developers.openai.com/favicon.png` | favicon-grade fallback for Codex docs |
-| `anthropic.png` | `https://platform.claude.com/favicon-32x32.png` | favicon-grade fallback for Anthropic docs |
+Never show: private repo links, hostnames, endpoints, account ids, permission mappings, client names, credentials or real conversations. Something being public elsewhere is not a reason to repeat every operational detail. Courage's example conversation is labelled as an illustration.
 
-If a better official asset becomes available later:
-- replace the local file in place when possible
-- keep the local file name stable if the meaning has not changed
-- update this table so provenance stays obvious
+Where the copy comes from:
+- https://ashwch.com/all-tools-should-now-have-two-users.html (October 26, 2026): Dev Center's app and CLI, isolated worktrees, Courage previews, and the usage numbers. Link to the article for measurements, and don't present them as current totals.
+- The owner's October 27, 2026 update: Dev Center runs on developer computers and for Courage, Courage is used across the company. That's an adoption statement, not a count.
+- November 2026: Crafting was retired, so it isn't listed as a place Dev Center runs.
+- Commit counts and first dates in `src/data/stage.ts` come from each repo's git history.
 
-## Public overviews of private systems
+Dev Center's screenshots and clips in `public/media/tools/` are from the same article and show a demo worktree. Keep the full article canonical on ashwch.com; the blog has a short repost.
 
-`/systems/dev-center` and `/systems/courage` are editorial overviews, not install guides or exports of private repository docs. They use `SystemOverviewLayout.astro` and are linked from the shared engineering highlights. Neither tool belongs in the open Marketplace catalog unless it is actually released there.
-
-Sources for the October 2026 copy:
-- Ashwini's published article, https://ashwch.com/all-tools-should-now-have-two-users.html (October 26): Dev Center's app/CLI design, isolated worktrees, headless Courage previews and Crafting use.
-- The owner's October 27 update: Dev Center is used on developer computers, by Courage and inside Crafting; Courage is used across the company. This is an adoption statement, not a measured usage count.
-- November 2026: Crafting was retired (monolith#475), so the pages no longer list it as a place Dev Center runs.
-
-Keep the full article canonical on ashwch.com; the engineering blog has a short repost. It is deliberately featured for this update, and was confirmed as the newest article in the live RSS feed on October 27. The Dev Center overview reuses two published demo assets from `images/articles/your-tools-now-have-two-users/`: `img/gallery-01-services-overview.webp` (resized to a real WebP) and `video/app-03-agent-drives-app-terminals.mp4` with its poster (audio track removed). These live under `public/images/systems/`; they depict a demo worktree, not production. Keep video playback opt-in. Courage's diagram is labelled as an illustration, not an actual conversation. Link readers to the published measurements instead of presenting them as current fleet-wide results. Do not infer that private previews are public or that either tool is available to install from the public catalog.
-
-For Courage, describe company use and the already-public preview workflow. Do not import private architecture, hostnames, endpoints, account identifiers, permission mappings, conversations, customer information or credentials. A public source is not a reason to repeat every operational detail it contains. The rendered-output check catches some known private-link patterns; editorial review is still required.
+Site conventions: purple means clickable, lime is open source, lilac is internal, an outline is retired. Motion stops offscreen, on "Hold still", and for people who ask for reduced motion. Recordings and clips play once and never with reduced motion or data saver on.
 
 ## Maintenance rule of thumb
 

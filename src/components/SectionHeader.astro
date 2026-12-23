@@ -1,6 +1,7 @@
 ---
 // SectionHeader.astro - Section label + title + optional description
 export interface Props {
+  /** Kept so existing calls stay valid. The heading says it already. */
   label?: string;
   title: string;
   description?: string;
@@ -10,7 +11,6 @@ export interface Props {
 }
 
 const {
-  label,
   title,
   description,
   class: extraClass = "",
@@ -20,89 +20,14 @@ const {
 const TitleTag = titleLevel;
 ---
 <div class={`section-header section-header--${variant} ${extraClass}`}>
-  {label && <span class="label-caps section-header-label">{label}</span>}
   <TitleTag class="headline-md section-header-title">{title}</TitleTag>
   {description && <p class="body-md section-header-desc">{description}</p>}
 </div>
 
 <style>
-  .section-header {
-    margin-bottom: var(--space-xl);
-  }
-
-  .section-header-label {
-    color: var(--color-primary);
-    margin-bottom: var(--space-xs);
-    display: block;
-  }
-
-  .section-header-title {
-    margin-bottom: var(--space-sm);
-  }
-
-  .section-header-desc {
-    color: var(--color-text-secondary);
-    max-width: 40rem;
-  }
-
-  .section-header--hub .section-header-title {
-    font-size: clamp(1.75rem, 1.6rem + 0.35vw, 2.2rem);
-  }
-
-  .section-header--hub .section-header-desc {
-    max-width: 42rem;
-  }
-
-  .section-header--editorial {
-    padding-left: var(--space-md);
-    border-left: 3px solid var(--color-primary-container);
-  }
-
-  .section-header--editorial .section-header-title {
-    font-size: clamp(1.75rem, 1.6rem + 0.35vw, 2.15rem);
-  }
-
-  .section-header--editorial .section-header-desc {
-    max-width: 36rem;
-  }
-
-  .section-header--systems .section-header-title {
-    font-size: clamp(1.7rem, 1.55rem + 0.3vw, 2rem);
-  }
-
-  .section-header--systems .section-header-label {
-    color: var(--color-text-muted);
-  }
-
-  .section-header--systems .section-header-desc {
-    max-width: 34rem;
-  }
-
-  .section-header--community .section-header-title {
-    font-size: clamp(1.75rem, 1.6rem + 0.32vw, 2.1rem);
-  }
-
-  .section-header--community .section-header-desc {
-    max-width: 38rem;
-  }
-
-  .section-header--tools .section-header-title {
-    font-size: clamp(1.75rem, 1.62rem + 0.32vw, 2.1rem);
-  }
-
-  .section-header--tools .section-header-label {
-    color: var(--color-text-secondary);
-  }
-
-  .section-header--tools .section-header-desc {
-    max-width: 38rem;
-  }
-
-  .section-header--blog .section-header-title {
-    font-size: clamp(1.9rem, 1.72rem + 0.45vw, 2.4rem);
-  }
-
-  .section-header--blog .section-header-desc {
-    max-width: 44rem;
-  }
+  .section-header { margin-bottom: var(--space-xl); }
+  .section-header-title { margin-bottom: var(--space-sm); font-size: var(--text-headline-md); font-weight: 700; letter-spacing: -0.025em; }
+  h1.section-header-title { font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem); line-height: 1.02; letter-spacing: -0.035em; margin-bottom: 1.25rem; }
+  .section-header-desc { max-width: 44rem; font-size: 1.0625rem; color: var(--color-text-secondary); }
+  h1 + .section-header-desc { font-size: 1.2rem; line-height: 1.55; }
 </style>

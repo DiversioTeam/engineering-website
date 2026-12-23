@@ -7,31 +7,31 @@ export const engineeringPrinciples: EngineeringPrinciple[] = [
   {
     label: "Put Diversio and clients first",
     description:
-      "We look for the best outcome for the company and the people we serve, even when that asks more of us or cuts against local convenience.",
+      "We pick what's best for the company and the people using the product, even when it's more work for us.",
   },
   {
     label: "High ownership beats waiting",
     description:
-      "We stay close to the day-to-day work, roll up our sleeves, and bring solutions instead of only pointing at problems.",
+      "If you see something broken then have a go at fixing it, and ask for help if you're stuck.",
   },
   {
     label: "Curiosity should reach the whole system",
     description:
-      "We learn how things work end to end, question assumptions, notice patterns, and look past symptoms to the underlying issue.",
+      "When something breaks we try to find out why it happened, even if that means going through parts of the system we don't usually work on.",
   },
   {
     label: "Respect and humility make the team stronger",
     description:
-      "We stay open to better ideas, treat everyone with respect, and make time to help colleagues across the company succeed.",
+      "Anyone can have the better idea so we listen to each other, and we make time to help people outside engineering too.",
   },
   {
     label: "Details matter, especially under pressure",
     description:
-      "We pay attention, stay calm when things get stressful, and keep a high bar for quality because small misses grow into larger problems.",
+      "Small misses usually turn into bigger ones at a bad time, so we try to stay calm and still check things properly.",
   },
   {
     label: "Keep learning and think long term",
     description:
-      "We apply what we learn, keep improving, and make decisions with long-term impact in mind instead of chasing the nearest short-term win.",
+      "We'd rather spend a bit longer on something now than redo it in six months, and what we learn goes into a doc or a tool.",
   },
 ];

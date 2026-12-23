@@ -37,7 +37,7 @@ engineering-website
 agent-skills-marketplace
   ├─ owns SKILL.md files
   ├─ owns Pi package README.md files
-  └─ owns marketplace metadata used by /agentic-tools and /registry
+  └─ owns marketplace metadata used by /agentic-tools
 ```
 
 ## Source of Truth Boundaries
@@ -45,9 +45,9 @@ agent-skills-marketplace
 | Surface | Canonical source |
 |---|---|
 | Site identity, routes, nav labels | `site.config.mjs` |
-| `/`, `/how-we-work`, `/systems`, `/community` content | `src/pages/*` plus scoped files in `src/data/` |
-| Shared route summaries / CTA copy | `src/data/site-entry-points.ts` |
-| Systems highlights and lane order | `src/data/engineering-highlights.ts` |
+| `/`, `/tools`, `/how-we-work`, `/internships`, `/community` content | `src/pages/*` plus scoped files in `src/data/` |
+| Every tool we show | `src/data/tools.ts` |
+| Homepage stage: timeline stops, positions, connections | `src/data/stage.ts` |
 | Stack showcase | `src/data/engineering-stack.ts` |
 | Blog content | `src/content/blog/*` |
 | Skill docs | ASM `plugins/*/skills/*/SKILL.md` |
@@ -119,7 +119,6 @@ In normal local development, the expected path is still
 
 - `src/data/site-docs.ts` — ASM extraction and source-repo resolution
 - `src/utils/blog-posts.ts` — featured-post validation and blog collection loading
-- `src/utils/site-metrics.ts` — shared counts reused across broad pages
 - `src/utils/og-image.ts` — route-to-OG-image lookup and fallbacks
 - `src/content.config.ts` — blog schema and repost validation
 - `scripts/generate-og-images.py` — static social-card generation

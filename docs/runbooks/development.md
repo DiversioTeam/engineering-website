@@ -52,7 +52,7 @@ update `agent-skills-source.ref` deliberately in this repo.
 Run this after content or metadata changes that affect social cards:
 
 ```bash
-python3 scripts/generate-og-images.py
+uv run --with pillow python scripts/generate-og-images.py
 npm run build
 ```
 

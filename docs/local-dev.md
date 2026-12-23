@@ -76,7 +76,7 @@ The canonical source is ASM's `website/src/data/marketplace.json`. Never hand-ed
 
 ```bash
 # Regenerate social preview cards after content/metadata changes
-python3 scripts/generate-og-images.py
+uv run --with pillow python scripts/generate-og-images.py
 
 # Then rebuild to pick up the new images
 npm run build

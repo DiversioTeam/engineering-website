@@ -22,4 +22,4 @@ The full post walks through the false starts, app and CLI demos, cold-start disc
 
 [Read the full article on ashwch.com →](https://ashwch.com/all-tools-should-now-have-two-users.html)
 
-For the current system overviews, see [Dev Center](/systems/dev-center) and [Courage](/systems/courage).
+You can see both tools in action on [Dev Center](/tools/dev-center) and [Courage](/tools/courage).

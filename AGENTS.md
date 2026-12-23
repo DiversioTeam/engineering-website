@@ -13,7 +13,7 @@ npm install --package-lock=false
 cp ../agent-skills-marketplace/website/src/data/marketplace.json src/data/marketplace.json
 npm run build                    # Production static build
 npm run dev                      # Local preview server
-python3 scripts/generate-og-images.py && npm run build
+uv run --with pillow python scripts/generate-og-images.py && npm run build
 ./scripts/checkout-asm.sh $(cat agent-skills-source.ref)
 ```
 
@@ -28,10 +28,14 @@ If ASM is not a sibling checkout, set
   `pi-packages/*/skills/*/SKILL.md`).
 - **Site config & content invariants:** Keep `agentSkillsRepoUrl` in
   `site.config.mjs` pointing at ASM (`/community` depends on it). Keep at most
-  one blog post with `featured: true`. Register every new systems lane in
-  `engineeringHighlightLaneOrder`. Put reused strings in
-  `src/data/site-entry-points.ts` or another scoped data file rather than
-  duplicating across templates.
+  one blog post with `featured: true`. Every tool we show lives once in
+  `src/data/tools.ts`; the homepage, `/tools`, the tool pages and `llms.txt`
+  all read it.
+- **Private tools:** Dev Center, Courage and other internal tools may be shown,
+  but never link a private repo or show hostnames, client names, accounts,
+  permissions or real conversations. Record demos in a throwaway repo. The build
+  scans recordings, a person still has to look. See
+  [docs/content-governance.md](docs/content-governance.md).
 - **Visual inspection:** For layout, page, or OG image changes, preview locally
   (`npm run dev`) or inspect generated OG assets before finishing.
 
@@ -56,7 +60,7 @@ Load deeper docs only when working on that area:
 
 ## Completion & Permissions
 
-- Local `npm run build`, `npm run dev`, and `python3 scripts/generate-og-images.py`
+- Local `npm run build`, `npm run dev`, and `uv run --with pillow python scripts/generate-og-images.py`
   are safe locally without external writes.
 - Require explicit authorization before pushing branches, opening PRs, or
   triggering deployments.

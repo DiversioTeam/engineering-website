@@ -1,367 +1,84 @@
 ---
 import PageLayout from "../layouts/PageLayout.astro";
-import SectionHeader from "../components/SectionHeader.astro";
-import FeatureList from "../components/FeatureList.astro";
 import { getGeneratedOgImage } from "../utils/og-image";
-import { getEngineeringHighlightsBySlug } from "../utils/engineering-content";
-import { engineeringHighlights } from "../data/engineering-highlights";
-import { featuredHowWeWorkHighlightSlugs, howWeWorkNotice } from "../data/how-we-work";
 import { engineeringPractices } from "../data/engineering-practices";
 import { engineeringPrinciples } from "../data/engineering-principles";
-import { siteEntryPoints } from "../data/site-entry-points";
-
-const ogImage = getGeneratedOgImage("/og/how-we-work.png", "/og-default.png");
-const howWeWorkPage = {
-  title: "How We Work",
-  metaDescription: "Engineering habits, review standards, and working practices that shape how Diversio builds software.",
-  heroTitle: "How Diversio Engineering works",
-  heroDescription: "The habits, standards, and decision rules that keep our work fast, reviewable, and trustworthy. They also say a lot about who tends to do well on the team.",
-} as const;
-const featuredHighlights = getEngineeringHighlightsBySlug(engineeringHighlights, [...featuredHowWeWorkHighlightSlugs]);
+import { engineeringStack } from "../data/engineering-stack";
 ---
+<PageLayout title="How we work" description="What Diversio Engineering cares about, how a change gets from an agent to production, the habits we keep and the stack we build on." ogImage={getGeneratedOgImage("/og/how-we-work.png", "/og-default.png")} socialImageAlt="How Diversio Engineering works" currentNav="howWeWork">
+  <header class="wrap head">
+    <h1>How we work</h1>
+    <p>We're a small team and most of our code is now typed by agents. So some of our habits matter a lot more than they used to, mainly the ones around reviewing and testing.</p>
+  </header>
 
-<PageLayout
-  title={howWeWorkPage.title}
-  description={howWeWorkPage.metaDescription}
-  ogImage={ogImage}
-  socialImageAlt="How Diversio Engineering works"
-  currentNav="howWeWork"
->
-  <section class="page-section page-hero">
-    <SectionHeader
-      label="How We Work"
-      title={howWeWorkPage.heroTitle}
-      titleLevel="h1"
-      description={howWeWorkPage.heroDescription}
-      variant="editorial"
-    />
-    <div class="notice-card">
-      <h2 class="headline-sm">{howWeWorkNotice.title}</h2>
-      <p class="body-md">
-        {howWeWorkNotice.body}
-      </p>
+  <section class="on-ink block" aria-labelledby="change">
+    <div class="wrap">
+      <h2 id="change">How a change gets to production</h2>
+      <ol class="path">
+        <li><h3>Start with an issue or a Slack message</h3><p>If it's in Slack then <a href="/tools/courage">Courage</a> can pick it up from there.</p></li>
+        <li><h3>Create a worktree for it</h3><p><a href="/tools/dev-center">Dev Center</a> starts a full copy of the product for each one, so we can work on a few changes at the same time.</p></li>
+        <li><h3>Run the checks locally</h3><p><a href="/tools/local-ci">local-ci</a> runs the repo's tests on that exact commit and posts the result to GitHub.</p></li>
+        <li><h3>Get an agent to review it</h3><p>We request a review from <a href="/tools/little-person">little-person</a>, which starts a new session instead of using the one that wrote the code. It finds the smaller issues, so that we can spend our time on the design.</p></li>
+        <li><h3>Review and merge</h3><p>One of us reviews it and does the merging. The agent's session is linked from the pull request, in case you want to see how it ended up there.</p></li>
+      </ol>
     </div>
   </section>
 
-  <section class="page-section">
-    <SectionHeader
-      label="Principles"
-      title="What we optimize for"
-      description="The standards that shape our decisions and the qualities that help someone settle into the engineering team."
-      variant="editorial"
-    />
-    <FeatureList features={engineeringPrinciples} class="how-we-work-principles" />
-  </section>
-
-  <section class="page-section">
-    <SectionHeader
-      label="Practices"
-      title="What good engineering looks like here"
-      description="The habits that show up under real feature work, bug fixes, review pressure, and operational risk."
-      variant="editorial"
-    />
-    <div class="practice-list">
-      {engineeringPractices.map((practice, index) => (
-        <article class="practice-row">
-          <div class="practice-row-meta">
-            <span class="code-text-sm practice-row-index">0{index + 1}</span>
-            <span class="label-caps practice-row-kicker">Working habit</span>
-          </div>
-          <div class="practice-row-main">
-            <h3 class="headline-sm">{practice.title}</h3>
-            <p class="body-md practice-summary">{practice.summary}</p>
-          </div>
-          <div class="practice-row-detail">
-            <span class="label-caps practice-detail-label">In practice</span>
-            <p class="body-md practice-detail-copy">{practice.detail}</p>
-            {practice.relatedHref && (
-              <a href={practice.relatedHref} class="practice-link label-caps">{practice.relatedLabel ?? "Related reading"} →</a>
-            )}
-          </div>
-        </article>
+  <section class="wrap block" aria-labelledby="habits">
+    <h2 id="habits">Habits</h2>
+    <div class="habits">
+      {engineeringPractices.map((practice) => (
+        <article><h3>{practice.title}</h3><div><p>{practice.body}</p><a class="text-link" href={practice.relatedHref}>{practice.relatedLabel}</a></div></article>
       ))}
     </div>
   </section>
 
-  <section class="page-section">
-    <SectionHeader
-      label="Examples"
-      title="Where those habits show up"
-      description="Examples of the same habits turning into tooling, review flow, and faster context recovery."
-      variant="editorial"
-    />
-    <div class="highlight-list">
-      {featuredHighlights.map((highlight, index) => (
-        <article class="highlight-row">
-          <div class="highlight-row-meta">
-            <span class="code-text-sm highlight-row-index">0{index + 1}</span>
-            <span class="label-caps highlight-row-lane">{highlight.lane}</span>
-          </div>
-          <div class="highlight-row-body">
-            <h3 class="headline-sm">{highlight.title}</h3>
-            <p class="body-md highlight-copy">{highlight.summary}</p>
-            <p class="body-md highlight-proof"><strong>Why it matters:</strong> {highlight.proof}</p>
-            {highlight.href && (
-              <a href={highlight.href} class="highlight-link label-caps">
-                {highlight.hrefLabel ?? "Read more"} →
-              </a>
-            )}
-          </div>
-        </article>
-      ))}
-    </div>
+  <section class="wrap block" aria-labelledby="care">
+    <h2 id="care">What we care about</h2>
+    <p class="intro">These also matter more for settling in here than already knowing our stack.</p>
+    <dl class="principles">
+      {engineeringPrinciples.map((principle) => <div><dt>{principle.label}</dt><dd>{principle.description}</dd></div>)}
+    </dl>
   </section>
 
-  <section class="page-section">
-    <SectionHeader
-      label="Go Deeper"
-      title="Follow the thread that matches your interest"
-      description="Once you have the working model, go deeper into systems, tools, or longer-form writing."
-      variant="editorial"
-    />
-    <div class="route-panels">
-      <a href={siteEntryPoints.systems.href} class="route-panel route-panel--systems">
-        <span class="label-caps route-panel-label">{siteEntryPoints.systems.label}</span>
-        <h3 class="headline-sm route-panel-title">{siteEntryPoints.systems.title}</h3>
-        <p class="body-md route-panel-copy">{siteEntryPoints.systems.description}</p>
-        <span class="label-caps route-panel-link">{siteEntryPoints.systems.cta} →</span>
-      </a>
-      <a href={siteEntryPoints.tools.href} class="route-panel route-panel--tools">
-        <span class="label-caps route-panel-label">{siteEntryPoints.tools.label}</span>
-        <h3 class="headline-sm route-panel-title">{siteEntryPoints.tools.title}</h3>
-        <p class="body-md route-panel-copy">{siteEntryPoints.tools.description}</p>
-        <span class="label-caps route-panel-link">{siteEntryPoints.tools.cta} →</span>
-      </a>
-      <a href={siteEntryPoints.blog.href} class="route-panel route-panel--writing">
-        <span class="label-caps route-panel-label">{siteEntryPoints.blog.label}</span>
-        <h3 class="headline-sm route-panel-title">{siteEntryPoints.blog.title}</h3>
-        <p class="body-md route-panel-copy">{siteEntryPoints.blog.description}</p>
-        <span class="label-caps route-panel-link">{siteEntryPoints.blog.cta} →</span>
-      </a>
+  <section class="mist block" aria-labelledby="stack">
+    <div class="wrap">
+      <h2 id="stack">What we build on</h2>
+      <p class="intro">We like to keep this part boring and try out new things in our tools instead.</p>
+      <dl class="stack">
+        {engineeringStack.map((layer) => (
+          <div><dt>{layer.label}</dt><dd>{layer.technologies.map((item) => <span>{item}</span>)}</dd></div>
+        ))}
+      </dl>
     </div>
   </section>
 </PageLayout>
-
 <style>
-  .page-section {
-    max-width: var(--max-width);
-    margin: 0 auto;
-    padding: 0 var(--space-margin) var(--space-3xl);
-  }
-
-  .page-hero {
-    padding-top: var(--space-3xl);
-  }
-
-  .page-section + .page-section {
-    border-top: var(--border-hairline);
-    padding-top: var(--space-3xl);
-  }
-
-  .notice-card,
-  .practice-row,
-  .route-panel,
-  .highlight-row {
-    background: var(--color-surface);
-    border: var(--border-hairline);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-block-sm);
-  }
-
-  .notice-card {
-    padding: var(--space-lg);
-  }
-
-  .notice-card p,
-  .practice-summary,
-  .practice-detail-copy,
-  .route-panel-copy,
-  .highlight-copy,
-  .highlight-proof {
-    color: var(--color-text-secondary);
-    margin: 0;
-  }
-
-  :global(.how-we-work-principles) {
-    box-shadow: var(--shadow-block-sm);
-  }
-
-  .practice-list,
-  .route-panels,
-  .highlight-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-lg);
-  }
-
-  .practice-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-lg);
-    padding: var(--space-lg);
-  }
-
-  .practice-row h3,
-  .highlight-row h3 {
-    text-wrap: balance;
-  }
-
-  .practice-row-meta,
-  .highlight-row-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-sm);
-    color: var(--color-text-muted);
-  }
-
-  .practice-row-index,
-  .highlight-row-index {
-    color: var(--color-primary);
-  }
-
-  .practice-row-main,
-  .practice-row-detail,
-  .highlight-row-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-    min-width: 0;
-  }
-
-  .practice-detail {
-    padding-top: var(--space-sm);
-    border-top: var(--border-hairline);
-  }
-
-  .practice-detail-label,
-  .route-panel-label,
-  .route-panel-link {
-    color: var(--color-primary);
-  }
-
-  .practice-link,
-  .highlight-link {
-    color: var(--color-primary);
-    text-decoration: none;
-  }
-
-  .practice-link {
-    margin-top: var(--space-sm);
-  }
-
-  .practice-link:hover,
-  .highlight-link:hover {
-    text-decoration: underline;
-  }
-
-  .highlight-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-lg);
-    padding: var(--space-lg);
-  }
-
-  .route-panels {
-    grid-template-columns: 1fr;
-  }
-
-  @media (min-width: 700px) {
-    .route-panels {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 960px) {
-    .practice-row {
-      grid-template-columns: 8rem minmax(0, 1.15fr) minmax(0, 0.85fr);
-      align-items: start;
-    }
-
-    .practice-row-meta,
-    .highlight-row-meta {
-      flex-direction: column;
-      align-items: flex-start;
-      padding-top: 0.2rem;
-    }
-
-    .practice-detail {
-      padding-top: 0;
-      padding-left: var(--space-lg);
-      border-top: 0;
-      border-left: var(--border-hairline);
-    }
-
-    .highlight-row {
-      grid-template-columns: 12rem minmax(0, 1fr);
-      align-items: start;
-    }
-  }
-
-  @media (min-width: 1200px) {
-    .route-panels {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .route-panel {
-    padding: var(--space-lg);
-    text-decoration: none;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
-  }
-
-  .route-panel:hover {
-    border-color: var(--color-primary);
-    box-shadow: var(--shadow-block);
-    transform: translateY(-1px);
-  }
-
-  .route-panel-title {
-    margin: 0;
-    text-wrap: balance;
-  }
-
-  .route-panel-link {
-    margin-top: auto;
-  }
-
-  .route-panel--systems {
-    background: linear-gradient(180deg, var(--color-surface), var(--color-surface-low));
-  }
-
-  .route-panel--tools {
-    background: linear-gradient(180deg, var(--color-surface), color-mix(in srgb, var(--color-primary-container) 35%, var(--color-surface)));
-  }
-
-  .route-panel--writing {
-    background: linear-gradient(180deg, var(--color-surface), color-mix(in srgb, var(--color-accent-container) 35%, var(--color-surface)));
-  }
-
-  @media (max-width: 860px) {
-    .page-section {
-      padding: 0 var(--space-md) var(--space-2xl);
-    }
-
-    .page-hero,
-    .page-section + .page-section {
-      padding-top: var(--space-2xl);
-    }
-
-    .notice-card,
-    .practice-row,
-    .route-panel,
-    .highlight-row {
-      padding-left: var(--space-md);
-      padding-right: var(--space-md);
-    }
-
-    .practice-row-meta,
-    .highlight-row-meta {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-  }
+  .head { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  h1 { font-size: clamp(3rem, 2rem + 5vw, 5.5rem); line-height: 1; letter-spacing: -0.035em; font-weight: 700; margin-bottom: 1.25rem; }
+  .head p { max-width: 44rem; font-size: 1.25rem; line-height: 1.55; color: var(--color-text-secondary); }
+  h2 { font-size: var(--text-headline-lg); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+  h3 { font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; font-size: 1.35rem; }
+  .block { padding-block: var(--space-3xl); }
+  .intro { margin-top: 0.75rem; font-size: 1.125rem; max-width: 42rem; }
+  .principles { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(2rem, 6vw, 6rem); margin-top: 2rem; }
+  .principles div { padding: 1.5rem 0; border-top: var(--border-hairline); }
+  dt { font: 700 1.25rem/1.3 var(--font-headline); letter-spacing: -0.02em; color: var(--ink); }
+  .principles dd { margin: 0.4rem 0 0; color: var(--color-text-secondary); line-height: 1.65; }
+  .path { list-style: none; padding: 0; margin: 2.5rem 0 0 0.6rem; max-width: 48rem; }
+  .path li { position: relative; padding: 0 0 2.25rem 2.5rem; border-left: 2px solid var(--lilac); }
+  .path li:last-child { border-color: transparent; padding-bottom: 0; }
+  .path li::before { content: ""; position: absolute; left: -0.7rem; top: 0.2rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--lilac); }
+  .path li:last-child::before { background: var(--tangerine); }
+  .path p { margin-top: 0.3rem; font-size: 1.0625rem; line-height: 1.6; }
+  .path a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .habits { margin-top: 1.5rem; }
+  .habits article { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 0.75rem clamp(2rem, 5vw, 5rem); padding: 2rem 0; border-top: var(--border-hairline); }
+  .habits p { margin-bottom: 0.75rem; max-width: 42rem; font-size: 1.0625rem; line-height: 1.65; color: var(--color-text-secondary); }
+  .mist { background: var(--mist); }
+  .stack { margin-top: 2rem; }
+  .stack div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr); gap: 0.75rem 2rem; padding: 1.25rem 0; border-top: var(--border-hairline); }
+  .stack dt { font-size: 1.0625rem; }
+  .stack dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; }
+  @media (max-width: 760px) { .principles, .habits article, .stack div { grid-template-columns: 1fr; } }
 </style>

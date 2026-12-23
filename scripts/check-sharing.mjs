@@ -12,6 +12,8 @@ for (const entry of readdirSync(dist, { recursive: true, withFileTypes: true }))
   const file = `${entry.parentPath}/${entry.name}`, page = file.replace(dist, "/").replace(/\/+/g, "/").replace(/index\.html$/, ""), html = readFileSync(file, "utf8");
   if (/http-equiv="refresh"/.test(html)) continue;
   count++;
+  // Not about sharing, but this is the check that opens every page.
+  if (html.includes('href="#main"')) assert.match(html, /<main\b[^>]*\bid="main"/, `${page}: "Skip to content" has nowhere to go`);
   for (const key of ["og:title", "og:description", "og:image", "og:url", "og:image:alt", "twitter:card"]) assert.ok(meta(html, key), `${page}: has no ${key}`);
   assert.equal(meta(html, "twitter:card"), "summary_large_image", `${page}: shows a large picture`);
   const image = new URL(meta(html, "og:image"));

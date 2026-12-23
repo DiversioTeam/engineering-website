@@ -49,9 +49,15 @@ export const story = { order: 1, title: "Picking ports for every worktree", line
       const name = `${verbs[names % 8]}-${things[Math.floor(names / 8 + names) % 12]}${names > 95 ? `-${names}` : ""}`;
       const block = (await hash(name + Math.floor(Math.random() * 1e6))) % 1000, there = taken.get(block) ?? [], first = 10000 + block * 20;
       const own = (count: number) => Array.from({ length: count }, (_, index) => colours[(block + index) % 6]);
-      if (there.length) { draw(block, ["#db1510"]); await wait(quick ? 260 : 700); }
-      taken.set(block, [...there, name]); names++; count();
-      for (const grow of [0.4, 1.2, 1]) { draw(block, own(there.length + 1), grow); await wait(quick ? 24 : 60); }
+      try {
+        if (there.length) { draw(block, ["#db1510"]); await wait(quick ? 260 : 700); }
+        taken.set(block, [...there, name]); names++; count();
+        for (const grow of [0.4, 1.2, 1]) { draw(block, own(there.length + 1), grow); await wait(quick ? 24 : 60); }
+      } finally {
+        // Another click can stop this halfway, so paint what's really in the block.
+        const here = taken.get(block);
+        draw(block, here ? own(here.length) : ["#ecebf9"]);
+      }
       // Six ports each, so three of them fit into a block of 20.
       if (there.length && there.length < 3) say(`${name} wanted block ${block}, but ${there[there.length - 1]} already uses some of its ports. So it goes up to the next free ones, ${first + there.length * 6} to ${first + there.length * 6 + 5}.`, canvas);
       else if (there.length) say(`${name} wanted block ${block}, but there isn't enough room left in it. So it keeps going up until it finds ports that are free.`, canvas);

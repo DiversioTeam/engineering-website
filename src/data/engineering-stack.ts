@@ -61,7 +61,7 @@ export const engineeringStack: StackLayer[] = [
   {
     slug: "languages", label: "What our tools are built with", why: "Rust or Go when we want a single file that starts right away, and TypeScript when most of the work is talking to other services.",
     items: [
-      { slug: "rust", name: "Rust", use: "Dev Center and rextop are written in it. Dev Center is one 26 MB file with the app and the CLI in it." },
+      { slug: "rust", name: "Rust", use: "Dev Center, rextop and our finance engine are written in it. The finance engine helps us close the books every month, and no AI model touches the numbers." },
       { slug: "go", name: "Go", use: "local-ci and Site Lens are written in it. Each of them is a single file that runs on Mac and Linux." },
       { slug: "nodejs", name: "Node.js", use: "Runs Courage and rex-agents, which are both written in TypeScript." },
       { slug: "sqlite", name: "SQLite", use: "Courage and Site Lens both keep their state in a SQLite file." },

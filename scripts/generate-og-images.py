@@ -20,7 +20,7 @@ Route naming convention
 ----------------------
 A route usually maps to one predictable image name:
 
-    /                      -> public/og/home.png
+    /                      -> public/og-default.png
     /agentic-tools         -> public/og/agentic-tools.png
     /docs/dev-workflow     -> public/og/docs-dev-workflow.png
     /skills/dev-workflow   -> public/og/skill-dev-workflow.png

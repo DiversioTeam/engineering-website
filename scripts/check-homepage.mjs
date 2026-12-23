@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
 // Check rendered output, so the homepage can't drift from the pages it links to.
 const dist = (path) => new URL(`../dist/${path}`, import.meta.url);
@@ -17,5 +17,9 @@ for (const [, slug, href, inner] of cells) {
 const ids = [...homepage.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
 assert.equal(new Set(ids).size, ids.length, "ids are unique, so no logo borrows another one's colours");
 assert.equal([...homepage.matchAll(/<h1\b/g)].length, 1);
-assert.ok(existsSync(dist("llms.txt")));
+const { siteConfig } = await import("../site.config.mjs");
+for (const [page, text] of [["llms.txt", readFileSync(dist("llms.txt"), "utf8")], ["homepage", homepage.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/)?.[0] ?? ""]]) {
+  assert.ok(text.includes(siteConfig.defaultDescription), `${page}: describes the site`);
+  assert.doesNotMatch(text, /undefined/, page);
+}
 console.log(`Homepage: ${cells.length} logos, all named and linked to a real place.`);

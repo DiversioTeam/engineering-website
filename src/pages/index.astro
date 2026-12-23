@@ -13,11 +13,11 @@ import { siteConfig } from "../../site.config.mjs";
 const posts = (await getPublishedBlogPosts()).slice(0, 4);
 const slugOf = (post: (typeof posts)[number]) => (post.data.slug ?? post.id).replace(/\.md$/, "");
 const structuredData = {
-  "@context": "https://schema.org", "@type": "WebSite", name: siteConfig.siteName, url: siteConfig.siteUrl, description: siteConfig.siteDescription,
+  "@context": "https://schema.org", "@type": "WebSite", name: siteConfig.siteName, url: siteConfig.siteUrl, description: siteConfig.defaultDescription,
   publisher: { "@type": "Organization", name: "Diversio", url: "https://diversio.com", sameAs: [siteConfig.githubUrl] },
 };
 ---
-<PageLayout title={siteConfig.siteName} description={siteConfig.siteDescription} ogImage="/og-default.png" socialImageAlt="Diversio Engineering" currentNav="home" {structuredData}>
+<PageLayout title={siteConfig.siteName} description={siteConfig.defaultDescription} ogImage="/og-default.png" socialImageAlt="Diversio Engineering" currentNav="home" {structuredData}>
   <section class="hero on-wash" aria-labelledby="hero-title">
     <div class="wrap hero-inner">
       <div class="hero-copy">

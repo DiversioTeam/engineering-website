@@ -17,11 +17,10 @@ If you need to make a routine change to the engineering site, start here. This g
 | `/how-we-work` principles | `src/data/engineering-principles.ts` | Array of `{ label, description }` |
 | `/how-we-work` practice rows | `src/data/engineering-practices.ts` | Array of `{ title, summary, detail, relatedHref? }` |
 | Stack on `/how-we-work` | `src/data/engineering-stack.ts` | Names only, each one once |
-| A tool: name, one-liner, status, link | `src/data/tools.ts` | Feeds the homepage, `/tools`, the tool page and `llms.txt` |
+| A tool: name, one-liner, status, link | `src/data/tools.ts` | Feeds the homepage, `/tools`, the tool page, `/community` and `llms.txt` |
 | A tool's own page | `src/pages/tools/<tool>.astro` | Shared `ToolLayout.astro`; privacy rules are in `content-governance.md` |
 | The homepage stage | `src/data/stage.ts` + `src/components/tools/` | Timeline stops, positions, connections |
 | A terminal recording | `public/casts/<name>.cast` + optional `<name>.phone.cast` | See "Add a terminal recording" in `editing-recipes.md` |
-| Tools, their order and descriptions | `src/data/tools.ts` | Shared by the homepage, `/tools`, the tool pages, `/community` and `llms.txt` |
 | A new blog post | `src/content/blog/<slug>.md` | See `docs/runbooks/blog-authoring.md` for frontmatter schema, repost rules, and the ashwch.com cross-post workflow |
 | A blog post that is canonical on ashwch.com | `src/content/blog/<slug>.md` | Use the repost-stub workflow in `docs/runbooks/blog-authoring.md`; keep the engineering copy short on purpose |
 | A review-only draft blog URL | `src/content/blog/<slug>.md` → `draft: true` + `previewToken: ...` | Builds at `/blog/review/<previewToken>/<slug>/` without appearing on `/blog`; token should be lowercase words/ids with hyphen separators |

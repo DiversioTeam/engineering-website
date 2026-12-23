@@ -35,6 +35,13 @@ for (const file of readdirSync(dist("casts/"))) {
   assert.ok(!match, `${file}: contains "${match?.[0]}"`);
 }
 
+// Everything in these folders is published, so a file no page uses is a file nobody looked at.
+const everyPage = readdirSync(dist(""), { recursive: true, withFileTypes: true }).filter((entry) => entry.name.endsWith(".html")).map((entry) => readFileSync(`${entry.parentPath}/${entry.name}`, "utf8")).join("\n");
+const unused = ["casts", "media/tools"].flatMap((folder) => readdirSync(dist(`${folder}/`)).map((file) => `/${folder}/${file}`))
+  // Phone clips are named by their stem, see src/scripts/media.ts.
+  .filter((path) => !everyPage.includes(path) && !(/\.phone\.(mp4|jpg)$/.test(path) && everyPage.includes(`"${path.replace(/\.(mp4|jpg)$/, "")}"`)));
+assert.deepEqual(unused, [], "published media that no page uses");
+
 // The player is loaded by a script, so nothing else notices when it is missing (it was once, because of .gitignore).
 const media = readFileSync(new URL("../src/scripts/media.ts", import.meta.url), "utf8");
 const vendored = [...media.matchAll(/"(\/vendor\/[^"]+)"/g)].map(([, path]) => path);

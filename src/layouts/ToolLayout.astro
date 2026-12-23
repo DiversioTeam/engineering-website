@@ -6,6 +6,8 @@ import Logo from "../components/tools/Logo.astro";
 import Stories from "../components/Stories.astro";
 import "../styles/story.css";
 import Install from "../components/Install.astro";
+import StackLogo from "../components/StackLogo.astro";
+import { technology } from "../data/engineering-stack";
 import { kindLabel, toolBySlug, tools } from "../data/tools";
 import { siteConfig } from "../../site.config.mjs";
 export interface Props { slug: string; description: string; hook: string; /** A sentence above the engineering stories. */ insideIntro?: string }
@@ -32,6 +34,7 @@ const structuredData = {
           {kindLabel[tool.kind]}, {tool.language}, since {tool.since}.
           {tool.repo ? <a href={tool.repo}>Source on GitHub</a> : "It's private, so there's nothing to install."}
         </p>
+        {tool.stack && <ul class="made" role="list" aria-label="Built with and made for">{tool.stack.map((slug) => { const { name, layer } = technology(slug); return <li><a href={`/systems#${layer}`}><StackLogo {slug} size="2.5rem" />{name}</a></li>; })}</ul>}
       </div>
       <div class="portrait" data-poke><Logo name={slug} /></div>
     </div>
@@ -51,6 +54,10 @@ const structuredData = {
   .hook { max-width: 36rem; font-size: clamp(1.15rem, 1rem + 0.7vw, 1.45rem); line-height: 1.5; margin-bottom: 1.75rem; }
   .facts { margin-top: 1.25rem; }
   .facts a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .made { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin-top: 1.5rem; padding: 0; list-style: none; }
+  .made a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 600; } .made a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .made :global(.stack-logo) { transition: transform 350ms cubic-bezier(.2, 1.9, .4, 1); } .made a:hover :global(.stack-logo) { transform: translateY(-4px) rotate(-6deg); }
+  @media (prefers-reduced-motion: reduce) { .made :global(.stack-logo) { transition: none; } }
   .portrait { max-width: 25rem; width: 100%; justify-self: center; }
   .next { display: block; padding: 2.5rem 0; background: var(--mist); color: var(--ink); }
   .next-inner { display: flex; align-items: center; gap: 1.5rem; }

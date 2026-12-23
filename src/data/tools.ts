@@ -23,43 +23,45 @@ export interface Tool {
   until?: string;
   repo?: string;
   install?: string;
+  /** What it is built with or made for, as slugs from engineering-stack.ts. Shown on its page. */
+  stack?: string[];
 }
 
 const github = (repo: string) => `https://github.com/DiversioTeam/${repo}`;
 
 export const tools: Tool[] = [
   {
-    slug: "dev-center", name: "Dev Center", kind: "internal", language: "Rust", since: "Oct 2026", href: "/tools/dev-center",
+    slug: "dev-center", stack: ["rust"], name: "Dev Center", kind: "internal", language: "Rust", since: "Oct 2026", href: "/tools/dev-center",
     job: "Runs our stack per worktree",
     line: "An app and a CLI for running our whole stack. Every git worktree gets its own database, ports and URLs, and we share the same live terminals with our agents.",
   },
   {
-    slug: "courage", name: "Courage", kind: "internal", language: "TypeScript", since: "Oct 2026", href: "/tools/courage",
+    slug: "courage", stack: ["typescript", "nodejs", "sqlite", "slack"], name: "Courage", kind: "internal", language: "TypeScript", since: "Oct 2026", href: "/tools/courage",
     job: "Our agent in Slack",
     line: "The agent we ask in Slack to look into something, fix it or put up a preview. It opens and reviews pull requests as well, and we do the merging.",
   },
   {
-    slug: "little-person", name: "little-person", kind: "internal", language: "Python", since: "Apr 2026", href: "/tools/little-person",
+    slug: "little-person", stack: ["python", "github"], name: "little-person", kind: "internal", language: "Python", since: "Apr 2026", href: "/tools/little-person",
     job: "Reviews pull requests",
     line: "Our code reviewer. We request a review from it on GitHub, and it leaves comments and approves the pull request or asks for changes.",
   },
   {
-    slug: "local-ci", name: "local-ci", kind: "open", language: "Go", since: "Jun 2026", href: "/tools/local-ci", repo: github("local-ci-runner"),
+    slug: "local-ci", stack: ["go", "github"], name: "local-ci", kind: "open", language: "Go", since: "Jun 2026", href: "/tools/local-ci", repo: github("local-ci-runner"),
     job: "CI on your own machine", install: "brew install diversioteam/tap/local-ci",
     line: "Runs a repo's checks on your own machine and posts the result to GitHub for the exact commit it tested.",
   },
   {
-    slug: "rex-agents", name: "rex-agents", kind: "open", language: "TypeScript", since: "Dec 2026", href: "/tools/rex-agents", repo: github("rex-agents"),
+    slug: "rex-agents", stack: ["typescript", "nodejs", "rex"], name: "rex-agents", kind: "open", language: "TypeScript", since: "Dec 2026", href: "/tools/rex-agents", repo: github("rex-agents"),
     job: "Lets agents talk to each other", install: "brew install diversioteam/tap/rex-agents",
     line: "Lets Claude Code, Codex, Antigravity and Pi find each other in Rex, read each other's sessions and ask for a second opinion.",
   },
   {
-    slug: "rextop", name: "rextop", kind: "open", language: "Rust", since: "Dec 2026", href: "/tools/rextop", repo: github("rextop"),
+    slug: "rextop", stack: ["rust", "rex"], name: "rextop", kind: "open", language: "Rust", since: "Dec 2026", href: "/tools/rextop", repo: github("rextop"),
     job: "Finds agent leftovers", install: "brew install diversioteam/tap/rextop",
     line: "Shows what your coding agents left in memory and what you can probably remove.",
   },
   {
-    slug: "site-lens", name: "Site Lens", kind: "open", language: "Go", since: "May 2026", href: "/tools/site-lens", repo: github("site-lens"),
+    slug: "site-lens", stack: ["go", "sqlite"], name: "Site Lens", kind: "open", language: "Go", since: "May 2026", href: "/tools/site-lens", repo: github("site-lens"),
     job: "Checks websites", install: "brew install diversioteam/tap/site-lens",
     line: "Crawls a site and checks its SEO, accessibility and how ready it is for AI search, all on your own machine.",
   },

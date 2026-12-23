@@ -27,12 +27,14 @@ export const engineeringStack: StackLayer[] = [
     ],
   },
   {
-    slug: "data", label: "Data", why: "PostgreSQL first. We only add something else when it has a job that PostgreSQL shouldn't be doing.",
+    slug: "data", label: "Data", why: "PostgreSQL first. We only add something else when it has a job that PostgreSQL shouldn't be doing. New ideas start in a notebook, and most of them never have to become product code.",
     items: [
       { slug: "postgresql", name: "PostgreSQL", use: "Holds all of the product's data." },
       { slug: "redis", name: "Redis", use: "The cache, and the queues for background jobs. Slow analysis has its own queue so that it can't hold up notifications." },
       { slug: "mixpanel", name: "Mixpanel", use: "Tells us which parts of the product people actually use." },
       { slug: "sentry", name: "Sentry", use: "Where errors show up, usually before anyone tells us about them." },
+      { slug: "jupyter", name: "Jupyter", use: "For looking at data before we decide what to build with it." },
+      { slug: "colab", name: "Colab", use: "The same thing when we need a GPU, like for training a small model." },
     ],
   },
   {
@@ -57,16 +59,24 @@ export const engineeringStack: StackLayer[] = [
     ],
   },
   {
+    slug: "languages", label: "What our tools are built with", why: "Rust or Go when we want a single file that starts right away, and TypeScript when most of the work is talking to other services.",
+    items: [
+      { slug: "rust", name: "Rust", use: "Dev Center and rextop are written in it. Dev Center is one 26 MB file with the app and the CLI in it." },
+      { slug: "go", name: "Go", use: "local-ci and Site Lens are written in it. Each of them is a single file that runs on Mac and Linux." },
+      { slug: "nodejs", name: "Node.js", use: "Runs Courage and rex-agents, which are both written in TypeScript." },
+      { slug: "sqlite", name: "SQLite", use: "Courage and Site Lens both keep their state in a SQLite file." },
+      { slug: "homebrew", name: "Homebrew", use: "How you install most of our open source tools, all from one tap." },
+    ],
+  },
+  {
     slug: "machines", label: "On our own machines", why: "Everyone picks their own editor and terminal. The things that start the product and check the code are the same for all of us.",
     items: [
+      { slug: "rex", name: "Rex", use: "The terminal a lot of our agents run in, on our laptops and on servers. rex-agents and rextop are both made for it." },
       { slug: "zed", name: "Zed", use: "The editor some of us use." },
       { slug: "cmux", name: "cmux", use: "A terminal made for having a lot of agents open. pi-cmux is our library for it." },
       { slug: "ghostty", name: "Ghostty", use: "The other terminal you'll see on our screens." },
       { slug: "uv", name: "uv", use: "Installs Python and all the packages. We stopped thinking about virtualenvs after this one." },
       { slug: "ruff", name: "Ruff", use: "Formats and lints the Python code, on every commit." },
-      { slug: "rust", name: "Rust", use: "Dev Center and rextop are written in it." },
-      { slug: "go", name: "Go", use: "local-ci and Site Lens are written in it." },
-      { slug: "sqlite", name: "SQLite", use: "Courage and Site Lens both keep their state in a SQLite file." },
     ],
   },
   {
@@ -78,22 +88,14 @@ export const engineeringStack: StackLayer[] = [
       { slug: "pi", name: "Pi", use: "A small open source agent that you can extend. Several of our packages are for it." },
     ],
   },
-  {
-    slug: "trying", label: "Trying things out", why: "Some questions are easier to answer in a notebook first, and most of those never have to become product code.",
-    items: [
-      { slug: "jupyter", name: "Jupyter", use: "For looking at data before we decide what to build with it." },
-      { slug: "colab", name: "Colab", use: "The same thing when we need a GPU, like for training a small model." },
-    ],
-  },
 ];
 
-/** Every technology by its slug. */
+/** Every technology by its slug, with the layer it belongs to. */
 export const technology = (slug: string) => {
-  const found = engineeringStack.flatMap((layer) => layer.items).find((item) => item.slug === slug);
+  const found = engineeringStack.flatMap((layer) => layer.items.map((item) => ({ ...item, layer: layer.slug }))).find((item) => item.slug === slug);
   if (!found) throw new Error(`"${slug}" is not in the stack.`);
   return found;
 };
 
 /** What the tools stand on in the footer. */
-export const ground = ["react", "typescript", "vite", "storybook", "django", "python", "postgresql", "redis", "aws", "cloudflare", "terraform", "github", "circleci", "slack", "rust", "go", "claude-code", "codex", "pi"]
-  .map((slug) => ({ ...technology(slug), layer: engineeringStack.find((layer) => layer.items.some((item) => item.slug === slug))!.slug }));
+export const ground = ["react", "typescript", "vite", "storybook", "django", "python", "postgresql", "redis", "aws", "cloudflare", "terraform", "github", "circleci", "slack", "rust", "go", "rex", "claude-code", "codex", "pi"].map(technology);

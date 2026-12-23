@@ -37,6 +37,14 @@ export const journeys: Journey[] = [
     ["aws", "It's live."],
     ["sentry", "And we keep an eye on Sentry for a while, just in case."],
   ] },
+  { id: "tool", name: "We build a tool", steps: [
+    ["rex", "This is how rextop started. We have a lot of agents open in Rex, on machines that we never restart, and they kept leaving browsers and servers running."],
+    ["claude-code", "We work out what it should do, and an agent writes most of the code."],
+    ["rust", "This one is in Rust. local-ci and Site Lens are in Go. Either way you get one file, with nothing else to install."],
+    ["local-ci", "It gets checked by a tool that we built before it."],
+    ["github", "It goes through pull requests like everything else, and the code is public."],
+    ["homebrew", "Then it's one brew install away, for us and for you."],
+  ] },
   { id: "infrastructure", name: "We change a server", steps: [
     ["terraform", "Nobody clicks around in the AWS console for this. The change is written down in Terraform."],
     ["github", "It's a pull request like any other."],

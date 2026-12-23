@@ -25,15 +25,16 @@ const inputs = [["answer", "Someone answers the survey"], ["question", "A questi
 <script>
   import { toy } from "../../scripts/toy";
   toy("answers", ({ $, press, say, run }) => {
-    const key = $("[data-key]"), saved = $("[data-saved]"), jobs = $("[data-jobs]"), state = $("[data-state]"), done = new Set<string>(); let count = 0;
+    const key = $("[data-key]"), saved = $("[data-saved]"), jobs = $("[data-jobs]"), state = $("[data-state]"), done = new Set<string>(); let count = 0, busy = "";
     const next = () => { let sum = 0; for (const letter of key.textContent! + count + Math.random()) sum = (Math.imul(sum, 31) + letter.charCodeAt(0)) >>> 0; return `survey-${sum.toString(16).padStart(4, "0").slice(-4)}`; };
     const list = () => saved.replaceChildren(...[...done].slice(-3).map((name) => { const item = document.createElement("li"); item.textContent = name; if (name === key.textContent) item.dataset.is = "ok"; else item.dataset.is = "off"; return item; }));
-    const change = (text: string) => { key.textContent = next(); key.classList.remove("x-pop"); key.getBoundingClientRect(); key.classList.add("x-pop"); state.textContent = "waiting"; delete state.dataset.is; list(); say(text, key); };
+    const change = (text: string) => { busy = ""; key.textContent = next(); key.classList.remove("x-pop"); key.getBoundingClientRect(); key.classList.add("x-pop"); state.textContent = "waiting"; delete state.dataset.is; list(); say(text, key); };
     press("answer", () => run(async () => change("There's one more response now, so the key is different. Nobody had to tell the cache."))); press("question", () => run(async () => change("The question was changed just now, and that time is a part of the key."))); press("group", () => run(async () => change("The groups are different, so the key is too.")));
-    const open = (people: number) => run(async (wait) => {
+    // Whoever opens it while a job is working on the same key waits for that job, and doesn't start another one.
+    const open = (people: number) => busy === key.textContent ? say("Somebody's already working that one out, so this waits for the same job.", state) : run(async (wait) => {
       if (done.has(key.textContent!)) { state.textContent = "found it"; state.dataset.is = "ok"; return say(people > 1 ? "All five got the saved one. No work at all." : "Same key, so here's the saved one right away.", saved); }
-      state.textContent = "working it out"; state.dataset.is = "busy"; jobs.textContent = String(++count); say(people > 1 ? "Five people, but only the first one starts the work. The other four can see that it's on the way." : "There's nothing under this key yet, so a job is working it out in the background.", state); await wait(2200);
-      done.add(key.textContent!); list(); state.textContent = "saved"; state.dataset.is = "ok"; say(people > 1 ? "Done, and all five of them got it from the same job." : "Saved it under this key. Try opening it again.", saved);
+      state.textContent = "working it out"; state.dataset.is = "busy"; busy = key.textContent!; jobs.textContent = String(++count); say(people > 1 ? "Five people, but only the first one starts the work. The other four can see that it's on the way." : "There's nothing under this key yet, so a job is working it out in the background.", state); await wait(2200);
+      busy = ""; done.add(key.textContent!); list(); state.textContent = "saved"; state.dataset.is = "ok"; say(people > 1 ? "Done, and all five of them got it from the same job." : "Saved it under this key. Try opening it again.", saved);
     });
     press("open1", () => open(1)); press("five", () => open(5));
   });

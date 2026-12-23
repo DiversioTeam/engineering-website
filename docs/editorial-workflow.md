@@ -20,23 +20,21 @@ Good fits:
 
 If it needs examples or nuance, add a supporting blog post instead of overloading the page.
 
-### 2. Is it architecture, stack, or workflow structure?
+### 2. Is it a tool we built, or our stack?
 Put it in:
-- `/systems`
+- `/tools` for a tool, `/how-we-work` for the stack
 
 Good fits:
+- what the tool does and why we made it
+- a recording of it running
+- what it replaced, or what replaced it
 - stack choices
-- CI/CD shape
-- infrastructure approach
-- workflow architecture
-- tooling ecosystems
 
-If it becomes very detailed, support it with a blog post rather than turning `/systems` into a reference manual.
+If it becomes very detailed, support it with a blog post rather than turning the page into a reference manual.
 
 ### 3. Is it about a specific open tool, package, skill, or install flow?
 Put it in:
 - `/agentic-tools`
-- `/registry`
 - `/docs/*`
 - `/skills/*`
 - `/pi/*`
@@ -56,7 +54,7 @@ Good fits:
 - examples
 - tradeoffs
 - retrospective-style writing
-- supporting material for `/how-we-work` or `/systems`
+- supporting material for `/how-we-work` or `/tools`
 
 ### 5. Is it about following, engaging, contributing, or contacting?
 Put it in:
@@ -120,7 +118,7 @@ Ask:
 If a change makes you edit the same idea in:
 - homepage
 - `/how-we-work`
-- `/systems`
+- `/tools`
 - `/community`
 
 pause and ask whether that idea should live in shared data instead.

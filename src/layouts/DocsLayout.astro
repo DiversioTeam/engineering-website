@@ -60,7 +60,7 @@ const {
     <aside class="docs-sidebar">
       {packageName && (
         <div class="sidebar-package">
-          <div class="label-caps" style="color: var(--color-text-secondary); margin-bottom: var(--space-xs);">PACKAGE</div>
+          <div class="label-caps" style="color: var(--color-text-secondary); margin-bottom: var(--space-xs);">Package</div>
           <div class="code-text" style="color: var(--color-primary); font-weight: 500;">{packageName}</div>
           {packageVersion && (
             <div class="body-md" style="color: var(--color-text-muted); margin-top: var(--space-2xs);">{packageVersion}</div>
@@ -70,7 +70,7 @@ const {
       <nav class="sidebar-nav">
         {sidebarItems.length > 0 && (
           <>
-            <div class="label-caps sidebar-nav-heading">CONTENTS</div>
+            <div class="label-caps sidebar-nav-heading">Contents</div>
             <ul class="sidebar-nav-list">
               {sidebarItems.map((item) => (
                 <li>
@@ -100,14 +100,14 @@ const {
     </aside>
 
     <!-- Main Content -->
-    <article class="docs-content">
+    <main id="main" class="docs-content">
       {(sidebarItems.length > 0 || metadata.length > 0) && (
         <details class="docs-mobile-panel">
           <summary class="docs-mobile-panel-summary">On this page</summary>
           <div class="docs-mobile-panel-body">
             {packageName && (
               <div class="docs-mobile-package">
-                <div class="label-caps" style="color: var(--color-text-secondary); margin-bottom: var(--space-xs);">PACKAGE</div>
+                <div class="label-caps" style="color: var(--color-text-secondary); margin-bottom: var(--space-xs);">Package</div>
                 <div class="code-text" style="color: var(--color-primary); font-weight: 500;">{packageName}</div>
                 {packageVersion && (
                   <div class="body-md" style="color: var(--color-text-muted); margin-top: var(--space-2xs);">{packageVersion}</div>
@@ -137,14 +137,14 @@ const {
         </details>
       )}
       <slot />
-    </article>
+    </main>
 
     <!-- Right Metadata Pane -->
     {(metadata.length > 0 || maintainers.length > 0) && (
       <aside class="docs-meta">
         {metadata.length > 0 && (
           <div class="meta-section">
-            <h4 class="label-caps meta-heading">METADATA</h4>
+            <h2 class="label-caps meta-heading">Details</h2>
             <dl class="meta-list">
               {metadata.map((m) => (
                 <div class="meta-item">
@@ -159,7 +159,7 @@ const {
         )}
         {maintainers.length > 0 && (
           <div class="meta-section">
-            <h4 class="label-caps meta-heading">MAINTAINERS</h4>
+            <h2 class="label-caps meta-heading">Maintainers</h2>
             <div class="maintainer-list">
               {maintainers.map((m) => (
                 <div class="maintainer-item">

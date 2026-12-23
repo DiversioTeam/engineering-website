@@ -1,5 +1,4 @@
 ---
-import { siteConfig } from "../../site.config.mjs";
 
 export interface Props {
   href: string;
@@ -25,16 +24,14 @@ const { href, ariaLabel, target, rel, compact = false } = Astro.props;
     width="116"
     height="20"
   />
-  <span class="brand-lockup-product">{siteConfig.siteName}</span>
+  <span class="brand-lockup-product">Engineering</span>
 </a>
 
 <style>
   .brand-lockup {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 0.25rem;
+    align-items: center;
+    gap: 0.6rem;
     width: fit-content;
     text-decoration: none;
     color: var(--color-primary);
@@ -52,7 +49,9 @@ const { href, ariaLabel, target, rel, compact = false } = Astro.props;
     font-size: var(--text-body-md);
     font-weight: var(--weight-semibold);
     line-height: 1.1;
-    color: var(--color-text-secondary);
+    color: var(--ink);
+    padding-left: 0.6rem;
+    border-left: 1.5px solid var(--color-hairline-solid);
   }
 
   .brand-lockup--compact .brand-lockup-logo {

@@ -1,0 +1,30 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import Clip from "../../components/Clip.astro";
+import Cast from "../../components/Cast.astro";
+const article = "https://ashwch.com/all-tools-should-now-have-two-users.html";
+---
+<ToolLayout slug="dev-center" hook="Runs our whole stack for every git worktree, from an app or a CLI, so we and our agents are looking at the same thing." description="Dev Center is our private app and CLI for running the whole product for each git worktree, shared live between engineers and coding agents.">
+  <h2>What it does</h2>
+  <p>To see anything in our product you need PostgreSQL, Redis, a Django backend, background workers and a couple of frontends running. That's okay if you only have to do it once, but we usually have a few branches open at the same time with an agent working in each of them.</p>
+  <p>So Dev Center gives every git worktree its own database, ports and URLs. Creating a new one takes 44 to 52 seconds with 22 submodules checked out, and the first full start is a bit under two minutes. Doing the same thing by hand used to take 30 to 70 minutes, and we'd usually still get something wrong.</p>
+  <div class="wide"><Clip name="dev-center-start" width={1620} height={1080} label="Starting a demo stack from the CLI while the app shows the same services coming up" caption="Starting a new worktree from the CLI while the app shows the same thing. This is a small demo stack, so it's quicker than our real one." /></div>
+
+  <h2>Sharing it with agents</h2>
+  <p>The app and the CLI both talk to the same engine. So when an agent runs something in the Django shell, you'll see it in the terminal you already have open in the app, and you can take over from there if you want to.</p>
+  <div class="wide"><Clip name="dev-center-agent" width={1620} height={1080} label="An agent sends commands through the CLI and they appear in the app's live terminals" caption="The agent is on top and the app is below, both recorded at the same time. It's running a query in the app's Django shell and reading the answer back through the CLI." /></div>
+  <p>Dev Center is private, so models haven't seen it in their training data, and we wanted to know how they do with it. We went back through 29 sessions where nobody had told the agent which commands to use, and 23 of them started by asking the CLI what it can do. 25 went on to change something, and 24 of those ended up with a working setup.</p>
+  <div class="wide"><Cast name="replay-pi-cold-discovery" label="A coding agent that has never seen Dev Center works out how to use it" caption="A replay of one of those sessions with Pi, which wasn't told about any of the commands." /></div>
+
+  <h2>How we got here</h2>
+  <p>It started as <a href="/tools#just-dev">just dev</a> in February, a 6,737-line commit that ran everything in tmux. We then added a Docker mode to it, which ended up being 13 of its 49 commits. We also had a plan for replacing it, but dropped that plan after about five days.</p>
+  <p>The current one is a single 26 MB Rust binary. The app uses around 104 MB of memory and a status check takes about a tenth of a second. Over 24 days on one laptop agents ran 2,686 commands through it, and the two they used most were <code>logs</code> and <code>status</code>.</p>
+
+  <h2>Deleting worktrees</h2>
+  <p>With 35 worktrees on a laptop, you need to be able to delete some of them without worrying about losing your work. Dev Center first lists everything you'd lose, including any uncommitted changes, and you can decide after that.</p>
+  <div class="wide"><Clip name="dev-center-delete" width={1300} height={1000} label="Deleting a worktree in Dev Center after it lists what would be lost" caption="Deleting a demo worktree." /></div>
+
+  <h2>Can you use it?</h2>
+  <p>Not right now, it's private and has a lot of our own product's setup in it. If you're thinking of building something similar though, <a href={article}>the full article</a> has all the numbers, what we got wrong and how we'd do it again.</p>
+  <p>Thanks to Ashish for the worktree tabs, the service alerts and the git mirror cache. The cache goes back to the just dev days and it's still what makes creating a worktree fast.</p>
+</ToolLayout>

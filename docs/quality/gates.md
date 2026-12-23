@@ -3,12 +3,13 @@
 This repo does not currently have separate lint, unit-test, or dedicated type-check
 wrapper commands. The primary gate is a clean Astro production build with the
 correct ASM inputs present, followed by `scripts/check-homepage.mjs` and
-`scripts/check-system-overviews.mjs` (all run through `npm run build`). The homepage
-check verifies skill counts against the rendered skill directory, explained resource
-cards, and the featured repo order. The systems check verifies the two public
-private-tool overviews, their discovery links and social images, a small private-link
-denylist, and the Dev Center repost's external canonical. It does not replace an
-editorial privacy review.
+`scripts/check-tool-pages.mjs` (all run through `npm run build`). The homepage
+check verifies that every tool shows its own logo, is named and links to a real page, and that
+`llms.txt` lists the tools. The tools check verifies each tool page, a small
+private-link denylist, that recordings hold no home paths or credentials, that
+videos never autoplay, that every internal link works, ends in a slash (added by `astro.config.mjs`) and skips redirects,
+and the Dev Center repost's external canonical. It does not replace an editorial
+privacy review: watch every new recording to the end before publishing it.
 
 ## Required Commands
 
@@ -23,7 +24,7 @@ npm install --package-lock=false
 npm run build
 
 # When metadata or page titles/descriptions affect social cards
-python3 scripts/generate-og-images.py && npm run build
+uv run --with pillow python scripts/generate-og-images.py && npm run build
 
 # Optional: simulate CI's pinned ASM checkout locally
 ./scripts/checkout-asm.sh $(cat agent-skills-source.ref)
@@ -42,7 +43,7 @@ python3 scripts/generate-og-images.py && npm run build
 - Never hand-edit `src/data/marketplace.json`.
 - Edit Agentic Tools docs in ASM, not in this repo.
 - Keep only one `featured: true` blog post at a time.
-- Add every new systems lane to `engineeringHighlightLaneOrder`.
+- Add or retire a tool in `src/data/tools.ts`, never in a page.
 - Keep `agentSkillsRepoUrl` pointed at ASM so `/community` contribution links stay correct.
 
 ## Common Failures
@@ -53,10 +54,10 @@ python3 scripts/generate-og-images.py && npm run build
   - Set `AGENT_SKILLS_REPO_DIR` or keep ASM as `../agent-skills-marketplace`.
 - Multiple featured blog posts
   - Fix the frontmatter so only one post has `featured: true`.
-- Added a new systems lane but forgot the canonical order list
-  - Update `engineeringHighlightLaneOrder` in `src/data/engineering-highlights.ts`.
+- A logo on the homepage links nowhere
+  - Its `href` in `src/data/tools.ts` has no built page.
 - Updated metadata but social cards look stale
-  - Re-run `python3 scripts/generate-og-images.py` and rebuild.
+  - Re-run `uv run --with pillow python scripts/generate-og-images.py` and rebuild.
 - Changed docs that are actually source-owned by ASM
   - Move the edit to ASM and then rebuild this repo against the new SHA/content.
 

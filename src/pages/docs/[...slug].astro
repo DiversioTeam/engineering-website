@@ -70,7 +70,7 @@ const metadata = [
 
 <DocsLayout
   title={title}
-  description={description}
+  description={isPlugin ? description : `Install ${title} in Pi. ${description}`}
   ogImage={ogImage}
   socialImageAlt={`${title} social preview`}
   packageName={name}
@@ -187,6 +187,7 @@ const metadata = [
   .doc-section p { color: var(--color-text-secondary); margin-bottom: var(--space-md); line-height: var(--leading-body); }
   .overview-card,
   .install-card {
+    min-width: 0;
     border: var(--border-hairline);
     border-radius: 1rem;
     background: var(--color-surface);

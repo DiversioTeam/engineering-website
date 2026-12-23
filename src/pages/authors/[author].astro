@@ -57,7 +57,7 @@ const authorPosts = posts.filter((post) => slugifyAuthorName(post.data.author.na
           <article class="post-card">
             <div class="post-meta-row">
               <span class={`label-caps post-kind${isRepost ? " post-kind--repost" : ""}`}>
-                {isRepost ? "Curated repost" : "Original post"}
+                {isRepost ? "Repost" : "Original"}
               </span>
               <time class="code-text-sm post-date" datetime={post.data.publishDate.toISOString()}>
                 {formatEditorialDate(post.data.publishDate, "short")}

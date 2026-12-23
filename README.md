@@ -27,7 +27,7 @@ export AGENT_SKILLS_REPO_DIR=/absolute/path/to/agent-skills-marketplace
 ## What This Repo Owns
 
 - Astro pages, layouts, components, styles, and static assets
-- Top-level engineering pages like `/`, `/how-we-work`, `/systems`, and `/community`
+- Top-level engineering pages like `/`, `/tools`, `/how-we-work`, `/internships`, and `/community`
 - Blog content under `src/content/blog/`
 - The Cloudflare Pages validation and deploy workflows
 - The build-time extraction layer that turns ASM docs into `/docs/*`, `/skills/*`, and `/pi/*`
@@ -78,7 +78,7 @@ See `docs/architecture/overview.md` for the full architecture map and
 
 - Local and CI builds both require an ASM checkout plus a copied `marketplace.json`.
 - The main verification command is `npm run build`.
-- Social cards are regenerated with `python3 scripts/generate-og-images.py`.
+- Social cards are regenerated with `uv run --with pillow python scripts/generate-og-images.py`.
 - CI validates builds in `.github/workflows/validate-website.yml`.
 - Cloudflare preview and production deploys run from `.github/workflows/deploy-website-cloudflare-pages.yml`.
 

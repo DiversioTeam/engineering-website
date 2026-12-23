@@ -1,0 +1,30 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import "../../styles/thread.css";
+---
+<ToolLayout slug="courage" hook="The agent we ask in Slack to look into things, fix them, review pull requests or put up a preview." description="Courage is Diversio's private engineering agent. We ask it in Slack to look into something, open or review a pull request, or put up a preview.">
+  <h2>What we use it for</h2>
+  <p>Someone usually notices something odd and asks about it in a Slack channel. Before Courage they had to wait for an engineer to get to it, now they can ask Courage in the same thread and it starts looking into it.</p>
+  <p>Depending on what you asked for, you get an answer, a pull request or a link to a running copy of the change. Quite a few of the people using it aren't engineers, and they don't have to open a terminal for any of this.</p>
+
+  <figure class="wide thread">
+    <div class="message"><strong>You</strong><p>Can I try the new export button before it ships?</p></div>
+    <div class="message message--tool"><strong>Courage</strong><p>Yes, I'm starting that branch now and will post the link here once it's up.</p></div>
+    <div class="message message--tool"><strong>Courage</strong><p>It's running now. You can sign in with your work account, the button is under Reports. Let me know here if something looks off.</p></div>
+    <figcaption>This one is made up, but it's how asking for a preview usually goes.</figcaption>
+  </figure>
+
+  <h2>Previews</h2>
+  <p>It's a lot easier to review something when you can click around in it, so Courage can send you a running copy of the change. It uses <a href="/tools/dev-center">Dev Center</a> for that, the same one we have on our laptops but without the window. So we only have one way of starting the product to maintain, instead of a separate one for the agent.</p>
+  <figure class="wide">
+    <img src="/media/tools/courage-preview.webp" width="2800" height="1575" loading="lazy" alt="A Diversio dashboard running as a preview, showing a demo company's culture score and people breakdown" />
+    <figcaption>What you see when you open a preview link, using our Diversio Demo company here.</figcaption>
+  </figure>
+
+  <h2>Pull requests</h2>
+  <p>Courage opens pull requests and can review them as well, but we still do the merging ourselves. Every pull request has a link to the agent's session with the secrets taken out, so while reviewing you can also see how it ended up with that change.</p>
+
+  <h2>What it replaced</h2>
+  <p>It's named after Courage the Cowardly Dog. We started it in October and it already has more commits than any other tool on this site. The release posts and previews moved over to it from <a href="/tools#naboo">Naboo</a>, its checks run through <a href="/tools/local-ci">local-ci</a>, and it uses the same <a href="/agentic-tools">skills</a> that we publish for everyone else.</p>
+  <p>It's private and not something you can sign up for. If you're building something similar though, what worked for us was putting it in Slack, where people were already asking these questions, and making sure it gives you something back that you can check yourself.</p>
+</ToolLayout>

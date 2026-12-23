@@ -1,0 +1,21 @@
+---
+// One tool's logo, inlined so its parts can move. The drawings are src/logos/*.svg,
+// written by scripts/logos/generate.py. Movement is in src/scripts/alive.ts.
+export interface Props { name: string; class?: string }
+const { name, class: className } = Astro.props;
+const files = import.meta.glob<string>("../../logos/*.svg", { query: "?raw", import: "default", eager: true });
+const file = files[`../../logos/${name}.svg`];
+if (!file) throw new Error(`No logo for "${name}". Add it to scripts/logos/generate.py.`);
+// Gradient ids must be unique on the page, and the stylesheet replaces the still file's own <style>.
+const locals = Astro.locals as { logoCount?: number };
+const id = `logo${(locals.logoCount = (locals.logoCount ?? 0) + 1)}`;
+const inner = file
+  .replace(/^<svg[^>]*>|<\/svg>\s*$/g, "")
+  .replace(/<style>.*?<\/style>/g, "")
+  .replace(/<linearGradient id="(tile|edge)".*?<\/linearGradient>\s*/g, "")
+  .replace(/id="([^"]+)"/g, `id="${id}-$1"`)
+  .replace(/url\(#([^)]+)\)/g, `url(#${id}-$1)`);
+const viewBox = file.match(/viewBox="([^"]+)"/)![1];
+---
+<svg class:list={["logo", `logo--${name}`, className]} data-logo={name} viewBox={viewBox} fill="none" aria-hidden="true" focusable="false" set:html={inner} />
+<script>import "../../scripts/alive";</script>

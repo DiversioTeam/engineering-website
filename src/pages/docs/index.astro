@@ -88,27 +88,25 @@ open http://localhost:4321/pi`;
 
 <PageLayout
   title="Documentation"
-  description="Maintainer docs for Agentic Tools: authoring, packaging, distribution, and validation."
+  description="Maintainer docs for Agent Skills: authoring, packaging, distribution, and validation."
   ogImage="/og/docs-index.png"
-  socialImageAlt="Agentic Tools docs social preview"
+  socialImageAlt="Agent Skills docs social preview"
   currentNav="tools"
 >
   <section class="docs-hero">
     <SectionHeader
       label="Documentation"
-      title="Build and maintain Agentic Tools"
+      title="Work on Agent Skills"
       titleLevel="h1"
-      description={`${plugins.length} plugins, ${marketplaceSkillCount} plugin skills, ${piLocalSkillCount} Pi-local skills, and ${piPackages.length} pi packages. This page focuses on repo structure, authoring rules, command wrappers, and release checks.`}
+      description={`${plugins.length} plugins, ${marketplaceSkillCount} plugin skills, ${piLocalSkillCount} Pi-local skills, and ${piPackages.length} pi packages. This page covers how the repo is laid out, how to write a skill, the command wrappers and the checks to run before a release.`}
     />
     <div class="intro-card">
       <p class="body-md intro-copy">
         Need the public overview first? Start on the
-        <a href={siteConfig.routes.tools}>{siteConfig.toolsSectionName} page</a>. Need a specific plugin or package? Jump to the
-        <a href="/registry">registry</a>. This page is the maintainer guide for working in the open-source repo.
+        <a href={siteConfig.routes.skillsCatalog}>{siteConfig.toolsSectionName} page</a>. This page is the maintainer guide for working in the open-source repo.
       </p>
       <div class="intro-actions">
-        <a href={siteConfig.routes.tools} class="btn btn-secondary btn-md">{siteConfig.toolsSectionName} Overview</a>
-        <a href="/registry" class="btn btn-secondary btn-md">Browse Registry</a>
+        <a href={siteConfig.routes.skillsCatalog} class="btn btn-secondary btn-md">{siteConfig.toolsSectionName} Overview</a>
         <a
           href="https://github.com/DiversioTeam/agent-skills-marketplace/blob/main/CONTRIBUTING.md"
           class="btn btn-primary btn-md"
@@ -127,7 +125,7 @@ open http://localhost:4321/pi`;
         <SectionHeader
           label="Repository Shape"
           title="Where each layer lives"
-          description="Skills are the instruction files, plugins are the Claude Code distribution units, and pi packages are Pi-native extensions. Each layer has a distinct directory shape."
+          description="Skills are the instruction files, plugins are how Claude Code installs them, and Pi packages are extensions for Pi. Each of these has its own directory layout."
         />
         <div class="split-grid">
           <div class="prose-card">
@@ -161,17 +159,17 @@ open http://localhost:4321/pi`;
         <SectionHeader
           label="SKILL.md"
           title="Write the skill first"
-          description="The skill body is the source of truth. Command wrappers stay thin and distribution metadata stays in manifests."
+          description="Everything about how a skill behaves goes in SKILL.md. The command wrappers should only point to it, and the manifests only have the metadata."
         />
         <div class="split-grid split-grid--reverse">
           <CodeBlock lang="md" filename="plugins/repo-docs/skills/repo-docs-generator/SKILL.md" code={skillCode} />
           <FeatureList
             features={[
               { label: "Required frontmatter", description: "At minimum, keep name and description accurate and machine-readable." },
-              { label: "Portable instructions", description: "Put durable behavior in SKILL.md, not in a command wrapper or repo-only tribal knowledge." },
-              { label: "500-line budget", description: "Move deep procedures into references/ and reusable helpers into scripts/." },
+              { label: "Portable instructions", description: "Anything the agent always needs to know should be in SKILL.md and not in a command wrapper." },
+              { label: "500-line budget", description: "Longer instructions can go into references/ and helper scripts into scripts/." },
               { label: "Quote special YAML strings", description: "Frontmatter with colons, commas, brackets, or quotes should be quoted." },
-              { label: "Keep docs nearby", description: "If the workflow changes, update the focused docs in docs/ instead of bloating CLAUDE.md." },
+              { label: "Keep docs nearby", description: "If the workflow changes then update the relevant doc in docs/ instead of adding more to CLAUDE.md." },
             ]}
           />
         </div>
@@ -180,8 +178,8 @@ open http://localhost:4321/pi`;
       <section class="doc-block" id="commands">
         <SectionHeader
           label="Slash Commands"
-          title="Wrappers are thin and namespaced"
-          description="Every Claude Code skill needs at least one wrapper in plugins/<plugin>/commands/. The wrapper provides task-specific entrypoints; the real behavior stays in the skill."
+          title="Adding command wrappers"
+          description="Every Claude Code skill needs at least one wrapper in plugins/<plugin>/commands/. The wrapper is what people call for a specific task, and the actual instructions stay in the skill."
         />
         <div class="split-grid">
           <CodeBlock lang="md" filename="plugins/monty-code-review/commands/code-review.md" code={wrapperCode} />
@@ -189,7 +187,7 @@ open http://localhost:4321/pi`;
             <ul class="section-list">
               <li><strong>Location:</strong> <code>plugins/&lt;plugin&gt;/commands/*.md</code></li>
               <li><strong>Convention:</strong> wrapper file names become Claude Code commands like <code>/monty-code-review:code-review</code></li>
-              <li><strong>One skill, many wrappers:</strong> a single skill can back multiple task-focused entrypoints</li>
+              <li><strong>One skill, many wrappers:</strong> a single skill can have more than one wrapper</li>
               <li><strong>No duplication:</strong> do not paste the whole skill into the wrapper</li>
               <li><strong>Codex is different:</strong> Codex installs the skill directory directly and invokes with <code>name: &lt;skill-name&gt;</code></li>
             </ul>
@@ -201,7 +199,7 @@ open http://localhost:4321/pi`;
         <SectionHeader
           label="Deep Docs"
           title="Browse by skill or Pi extension"
-          description={`Go deeper than bundle summaries: ${marketplaceSkillCount} plugin skills, ${piLocalSkillCount} Pi-local skills, and ${piPackageDocs.length} Pi extension pages now have dedicated docs.`}
+          description={`${marketplaceSkillCount} plugin skills, ${piLocalSkillCount} Pi-local skills, and ${piPackageDocs.length} Pi extensions have their own pages.`}
         />
         <div class="runtime-grid">
           <div class="runtime-card">
@@ -237,16 +235,16 @@ open http://localhost:4321/pi`;
         <SectionHeader
           label="Docs Pipeline"
           title="How docs become pages"
-          description="The high-level pages explain bundles, while the deeper routes explain individual skills and Pi extension surfaces. Those pages are generated from the repo’s real docs instead of a second website-only schema."
+          description="The pages for skills and Pi extensions are generated from the docs in the repo, so there's no separate copy for the website."
         />
         <div class="split-grid">
           <CodeBlock lang="text" filename="docs-pipeline.txt" code={docsPipelineCode} />
           <div class="prose-card">
             <ul class="section-list">
-              <li><strong>One source of truth:</strong> skill behavior still lives in <code>SKILL.md</code>; Pi extension behavior still lives in each package README.</li>
-              <li><strong>Website pages are extracted views:</strong> <code>src/data/site-docs.ts</code> turns those repo files into structured data for <code>/skills/*</code> and <code>/pi/*</code>.</li>
-              <li><strong>Why this matters:</strong> maintainers update the same repo docs they already own, then rebuild the site.</li>
-              <li><strong>Keep it explainable:</strong> the extraction logic is deliberately conservative. If a page looks wrong, fix the source docs first, then teach the extractor the new pattern.</li>
+              <li><strong>Where to edit:</strong> <code>SKILL.md</code> for skills and the package README for Pi extensions.</li>
+              <li><strong>How it's built:</strong> <code>src/data/site-docs.ts</code> turns those repo files into structured data for <code>/skills/*</code> and <code>/pi/*</code>.</li>
+              <li><strong>Updating a page:</strong> change the doc in the repo and rebuild the site.</li>
+              <li><strong>If a page looks wrong:</strong> fix the doc in the repo first, and change the code that reads it only if that doesn't help.</li>
             </ul>
             <div class="link-box">
               <p class="body-md">
@@ -262,8 +260,8 @@ open http://localhost:4321/pi`;
       <section class="doc-block" id="distribution">
         <SectionHeader
           label="Distribution"
-          title="How the same repo reaches three runtimes"
-          description="The same underlying content reaches Claude Code, Codex, and Pi through different installation surfaces."
+          title="Installing in Claude Code, Codex and Pi"
+          description="All three use the same files, only the way you install them is different."
         />
         <div class="runtime-grid">
           <div class="runtime-card">
@@ -305,8 +303,8 @@ open http://localhost:4321/pi`;
       <section class="doc-block" id="validation">
         <SectionHeader
           label="Validation"
-          title="Run the guardrails before opening a PR"
-          description="Some docs-only changes do not trigger every workflow, so run the matching local checks when you touch shared instructions or metadata."
+          title="Checks to run before opening a PR"
+          description="Some docs-only changes don't run every check in CI, so run these locally if you've changed any shared instructions or metadata."
         />
         <div class="split-grid split-grid--reverse">
           <CodeBlock lang="bash" code={validationCode} />
@@ -316,7 +314,7 @@ open http://localhost:4321/pi`;
               <li><strong>Structure sync:</strong> every changed skill should still have at least one wrapper</li>
               <li><strong>Package sync:</strong> keep <code>package.json</code>, package README files, and install docs aligned for pi packages</li>
               <li><strong>Skill size:</strong> changed <code>SKILL.md</code> files must stay at or below 500 lines</li>
-              <li><strong>Fresh-eyes pass:</strong> after substantive edits, review adjacent docs and metadata for drift</li>
+              <li><strong>Related docs:</strong> after a bigger change, check that the other docs and metadata are still correct</li>
             </ul>
           </div>
         </div>
@@ -325,16 +323,16 @@ open http://localhost:4321/pi`;
       <section class="doc-block" id="contribute">
         <SectionHeader
           label="Contribute"
-          title="Contribute safely"
-          description="Recommended flow: skill, wrapper, manifest sync, validation, PR."
+          title="Sending a change"
+          description="This is the order we usually do it in."
         />
         <FeatureList
           features={[
-            { label: "Write SKILL.md", description: "YAML frontmatter + Markdown. The skill is the canonical instruction file." },
-            { label: "Add a thin wrapper", description: "Create at least one command file in plugins/<plugin>/commands/." },
+            { label: "Write SKILL.md", description: "YAML frontmatter + Markdown. This has all the instructions." },
+            { label: "Add a wrapper", description: "Create at least one command file in plugins/<plugin>/commands/." },
             { label: "Bump synced versions", description: "Update the plugin manifest and the top-level marketplace manifest together." },
             { label: "Validate locally", description: "Run validate-skills, jq checks, and Pi smoke tests when packages change." },
-            { label: "Open a GitHub PR", description: "Contribution review happens in the main repository on GitHub." },
+            { label: "Open a GitHub PR", description: "We review it on GitHub." },
           ]}
         />
         <div class="link-box">
@@ -350,7 +348,7 @@ open http://localhost:4321/pi`;
 
     <aside class="docs-side-rail">
       <div class="rail-card">
-        <h4 class="label-caps rail-heading">ON THIS PAGE</h4>
+        <h2 class="label-caps rail-heading">On this page</h2>
         <nav class="rail-nav">
           <a href="#structure" class="rail-link">Repository Shape</a>
           <a href="#skill-file" class="rail-link">Writing SKILL.md</a>
@@ -363,7 +361,7 @@ open http://localhost:4321/pi`;
         </nav>
       </div>
       <div class="rail-card rail-card--muted">
-        <h4 class="label-caps rail-heading">REFERENCE DOCS</h4>
+        <h2 class="label-caps rail-heading">Reference docs</h2>
         <div class="rail-links-secondary">
           <a href="https://github.com/DiversioTeam/agent-skills-marketplace/blob/main/docs/architecture/overview.md" target="_blank" rel="noopener">Architecture Overview</a>
           <a href="https://github.com/DiversioTeam/agent-skills-marketplace/blob/main/docs/quality/gates.md" target="_blank" rel="noopener">Quality Gates</a>
@@ -381,13 +379,7 @@ open http://localhost:4321/pi`;
     margin: 0 auto;
   }
 
-  .intro-card {
-    background: var(--color-surface);
-    border: var(--border-hairline);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-block);
-    padding: var(--space-lg);
-  }
+  .intro-card { max-width: 48rem; }
 
   .intro-copy {
     color: var(--color-text-secondary);
@@ -423,9 +415,10 @@ open http://localhost:4321/pi`;
     }
   }
 
-  .docs-main {
-    min-width: 0;
-  }
+  .docs-main { min-width: 0; }
+  .split-grid > :global(*), .runtime-grid > :global(*) { min-width: 0; }
+  code { overflow-wrap: anywhere; }
+  :global(.code-block code) { overflow-wrap: normal; }
 
   .doc-block + .doc-block {
     border-top: var(--border-hairline);
@@ -454,12 +447,7 @@ open http://localhost:4321/pi`;
     }
   }
 
-  .prose-card {
-    background: var(--color-surface);
-    border: var(--border-hairline);
-    border-radius: var(--radius-md);
-    padding: var(--space-lg);
-  }
+  .prose-card { min-width: 0; }
 
   .prose-copy {
     color: var(--color-text-secondary);

@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+
+const dist = (path) => new URL(`../dist/${path}`, import.meta.url);
+const read = (path) => readFileSync(dist(path), "utf8");
+const exists = (href) => existsSync(dist(href.replace(/^\//, "")));
+
+// These public pages must not turn into links to private places.
+const privatePlaces = /team\.diversio\.com|internal-share\.diversio\.com|slack\.com\/archives|github\.com\/DiversioTeam\/(?:courage|dev-center|naboo|launchpad|monolith)(?:[\/"?#]|$)/i;
+
+const index = read("tools/index.html");
+const pages = readdirSync(dist("tools/"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+assert.ok(pages.length >= 6);
+for (const slug of pages) {
+  const page = read(`tools/${slug}/index.html`);
+  assert.equal([...page.matchAll(/<h1\b/g)].length, 1, `${slug}: one page heading`);
+  assert.ok(index.includes(`href="/tools/${slug}/"`), `${slug}: listed on /tools`);
+  assert.ok(page.includes(`/og/tools-${slug}.png`) && exists(`/og/tools-${slug}.png`), `${slug}: has its own social image`);
+  assert.doesNotMatch(page, privatePlaces, slug);
+  for (const [, tag] of page.matchAll(/<video\b([^>]*)>/g)) {
+    assert.match(tag, /controls/); assert.match(tag, /preload="none"/); assert.doesNotMatch(tag, /autoplay/);
+  }
+  for (const [, href] of page.matchAll(/(?:src|poster|data-cast|data-cast-phone)="(\/(?:media|casts)\/[^"]+)"/g)) assert.ok(exists(href), `${slug}: ${href} is missing`);
+}
+assert.doesNotMatch(index, privatePlaces);
+for (const slug of ["dev-center", "courage", "little-person"]) assert.match(read(`tools/${slug}/index.html`), /private/i, `${slug}: says it is not public`);
+for (const slug of ["courage", "little-person"]) assert.match(read(`tools/${slug}/index.html`), /This one is made up/, `${slug}: says its example is invented`);
+
+// Terminal recordings are text, so check them for things that should never be public.
+const secrets = /\/Users\/(?!Shared\/)|\/home\/(?!demo\b)|\/tmp\/claude|op:\/\/|gh[pousr]_[A-Za-z0-9]{20}|sk-[A-Za-z0-9-]{20}|AKIA[0-9A-Z]{16}|@diversio\.com/;
+for (const file of readdirSync(dist("casts/"))) {
+  const output = read(`casts/${file}`).trim().split("\n").slice(1).map((line) => JSON.parse(line)).filter((event) => event[1] === "o").map((event) => event[2]).join("");
+  const match = output.replace(/\u001b\[[0-9;?]*[a-zA-Z]/g, "").match(secrets);
+  assert.ok(!match, `${file}: contains "${match?.[0]}"`);
+}
+
+// Every link inside the site has to go somewhere.
+const redirects = new Set(readFileSync(dist("_redirects"), "utf8").split("\n").filter((line) => line.startsWith("/")).map((line) => line.split(/\s+/)[0]));
+const broken = new Set();
+for (const entry of readdirSync(dist(""), { recursive: true, withFileTypes: true })) {
+  if (!entry.name.endsWith(".html")) continue;
+  const html = readFileSync(`${entry.parentPath}/${entry.name}`, "utf8");
+  for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)/g)) {
+    if (href.startsWith("//")) continue;
+    if (!/\.\w+$/.test(href) && !href.endsWith("/")) broken.add(`${href} (needs a trailing slash)`);
+    else if (redirects.has(href)) broken.add(`${href} (goes through a redirect)`);
+    else if (!exists(href) || (!/\.\w+$/.test(href) && href !== "/" && !exists(`${href.replace(/\/$/, "")}/index.html`))) broken.add(href);
+  }
+}
+assert.deepEqual([...broken], [], "broken internal links");
+
+const blogIndex = read("blog/index.html");
+assert.match(blogIndex, /<h2 class="featured-post-title"[^>]*><a href="\/blog\/all-tools-should-now-have-two-users\/"/);
+const repost = read("blog/all-tools-should-now-have-two-users/index.html");
+assert.match(repost, /<link\b[^>]*rel="canonical"[^>]*href="https:\/\/ashwch\.com\/all-tools-should-now-have-two-users\.html"/);
+assert.match(repost, /Originally published/);
+console.log(`Tools: ${pages.length} pages, private boundaries kept, recordings clean, no broken links.`);

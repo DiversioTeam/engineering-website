@@ -18,14 +18,14 @@ import { siteConfig } from "../../site.config.mjs";
       label="Security"
       title="Security Policy"
       titleLevel="h1"
-      description="This site links to two main artifact types: markdown skills and Pi packages that may include installable TypeScript extensions. Review both the docs and the source before installing anything into an agent harness."
+      description="The things you can install from here are either Markdown skills or Pi packages, and Pi packages can include TypeScript extensions. Please read the docs and the source before installing any of them into your agent."
     />
     <FeatureList
       features={[
-        { label: "Markdown-first skills", description: "Claude Code skills are primarily markdown instruction files. The markdown provides instructions while the harness executes tools." },
-        { label: "Pi packages can ship code", description: "Pi packages may include TypeScript extensions under pi-packages/**/extensions/. Treat those like installable source code and review them accordingly." },
-        { label: "Build and manifest validation", description: "CI validates manifests, package structure, and website builds so broken metadata and obvious shape problems are caught before merge." },
-        { label: "Inspectable source", description: "Published skills, package READMEs, and extension files live in this repository so engineers can inspect what they are installing." },
+        { label: "Skills are Markdown", description: "A skill is mostly a Markdown file with instructions, and the agent you're using is what runs the tools." },
+        { label: "Pi packages can include code", description: "Pi packages may include TypeScript extensions under pi-packages/**/extensions/. Review those the same way you'd review any other code before installing it." },
+        { label: "What our CI checks", description: "It validates the manifests, the package structure and the website build before we merge anything." },
+        { label: "Reading the source", description: "All the skills, READMEs and extension files are in the public repository, so you can check what you're installing." },
       ]}
     />
     <p class="body-md" style="color: var(--color-text-secondary); margin-top: var(--space-xl)">

@@ -15,8 +15,8 @@
 export const siteConfig = {
   siteName: "Diversio Engineering",
   siteUrl: "https://engineering.diversio.com",
-  toolsSectionName: "Agentic Tools",
-  blogSectionName: "Blog",
+  toolsSectionName: "Agent Skills",
+  blogSectionName: "Writing",
 
   // Two distinct GitHub URLs — they serve different purposes:
   //
@@ -38,14 +38,13 @@ export const siteConfig = {
   githubUrl: "https://github.com/DiversioTeam",
   agentSkillsRepoUrl: "https://github.com/DiversioTeam/agent-skills-marketplace",
   defaultDescription:
-    "Diversio Engineering shares engineering systems, open tools, deep docs, and writing.",
+    "The tools we build and use at Diversio, how our engineering team works, internships and writing.",
   routes: {
     home: "/",
     howWeWork: "/how-we-work",
-    systems: "/systems",
-    tools: "/agentic-tools",
+    tools: "/tools",
+    skillsCatalog: "/agentic-tools",
     docs: "/docs",
-    registry: "/registry",
     skills: "/skills",
     pi: "/pi",
     blog: "/blog",
@@ -55,13 +54,10 @@ export const siteConfig = {
     terms: "/terms",
   },
   navItems: [
-    { label: "Home", href: "/", key: "home" },
-    { label: "How We Work", href: "/how-we-work", key: "howWeWork" },
-    { label: "Systems", href: "/systems", key: "systems" },
-    { label: "Agentic Tools", href: "/agentic-tools", key: "tools" },
-    { label: "Internships", href: "/internships", key: "internships" },
-    { label: "Blog", href: "/blog", key: "blog" },
-    { label: "Community", href: "/community", key: "community" },
+    { label: "Tools", href: "/tools", key: "tools" },
+    { label: "How we work", href: "/how-we-work", key: "howWeWork" },
+    { label: "Interns", href: "/internships", key: "internships" },
+    { label: "Writing", href: "/blog", key: "blog" },
   ],
 };
 

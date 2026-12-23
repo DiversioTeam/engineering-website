@@ -37,7 +37,7 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const isRepost = post.data.sourceType === "repost";
 const isScheduledAtBuild = isScheduledBlogPost(post);
-const publishedKindLabel = isRepost ? "Curated repost" : "Original post";
+const publishedKindLabel = isRepost ? "Repost" : "Original";
 const scheduledDateLabel = formatEditorialDate(post.data.publishDate, "long");
 const scheduledDateParts = {
   year: post.data.publishDate.getUTCFullYear(),
@@ -95,7 +95,7 @@ const visibleHeroImage = post.data.heroImage;
     publishedKindClassName={isRepost ? "post-kind--repost" : ""}
     showKindPill={true}
     bannerLabel={isScheduledAtBuild ? "Scheduled preview" : undefined}
-    relatedTitle="More from the engineering blog"
+    relatedTitle="Read next"
     isScheduledAtBuild={isScheduledAtBuild}
     scheduledDateLabel={scheduledDateLabel}
     scheduledDateParts={scheduledDateParts}

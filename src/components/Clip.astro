@@ -1,0 +1,21 @@
+---
+// A short, silent app recording with controls. Plays once when it is in view.
+// `<name>.phone.mp4` is a closer crop of the same recording: the full window is unreadable on a phone.
+import { existsSync } from "node:fs";
+export interface Props { name: string; label: string; width: number; height: number; caption?: string }
+const { name, label, width, height, caption } = Astro.props;
+const hasPhone = existsSync(`public/media/tools/${name}.phone.mp4`);
+---
+<figure class="clip">
+  <video data-clip data-phone={hasPhone ? `/media/tools/${name}.phone` : undefined} controls muted playsinline preload="none" width={width} height={height} poster={`/media/tools/${name}.jpg`} aria-label={label}>
+    <source src={`/media/tools/${name}.mp4`} type="video/mp4" />
+    <a href={`/media/tools/${name}.mp4`}>Download the video: {label}</a>
+  </video>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style is:global>
+  .clip { margin: 0; min-width: 0; }
+  .clip video { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); background: var(--ink); }
+  .clip figcaption { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.55; opacity: 0.86; }
+</style>
+<script src="../scripts/media.ts"></script>

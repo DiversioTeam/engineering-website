@@ -9,9 +9,19 @@
 # - use exact aliases here for renamed top-level entrypoints
 # - use page routes for real content
 # - use host-level redirect config for agents.diversio.com -> engineering.diversio.com
-/marketplace /agentic-tools 301
-/marketplace/ /agentic-tools 301
-/tools /agentic-tools 301
-/tools/ /agentic-tools 301
-/agent-skills-marketplace /agentic-tools 301
-/agent-skills-marketplace/ /agentic-tools 301
+/marketplace /agentic-tools/ 301
+/marketplace/ /agentic-tools/ 301
+/agent-skills-marketplace /agentic-tools/ 301
+/agent-skills-marketplace/ /agentic-tools/ 301
+
+# The systems section became tool pages plus the stack on /how-we-work.
+/systems /tools/ 301
+/systems/ /tools/ 301
+/systems/dev-center /tools/dev-center/ 301
+/systems/dev-center/ /tools/dev-center/ 301
+/systems/courage /tools/courage/ 301
+/systems/courage/ /tools/courage/ 301
+
+# The registry and the Agent Skills page listed the same packages.
+/registry /agentic-tools/ 301
+/registry/ /agentic-tools/ 301

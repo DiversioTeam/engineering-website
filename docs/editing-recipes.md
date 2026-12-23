@@ -6,16 +6,23 @@ For broader page-scope and ownership rules, read `docs/content-governance.md` fi
 For which repo owns each route, see `docs/route-ownership.md`.
 If you are not sure whether the change should be a page edit, shared-data edit, or blog post, read `docs/editorial-workflow.md` too.
 
-## Change `/how-we-work` notice copy or featured examples
+## Add, change or retire a tool
 
 Edit:
-- `src/data/how-we-work.ts`
+- `src/data/tools.ts` for its name, one-liner, status and link
+- `src/data/stage.ts` for its place and timeline stop on the homepage
+- `scripts/logos/generate.py` for its logo, then run `python3 scripts/logos/generate.py` and `uv run --with playwright python scripts/logos/render.py`
+- `src/scripts/alive.ts` for what the logo does when something sets it off
+- `src/pages/tools/<tool>.astro` for its own page
 
-Use this for:
-- the notice block near the `/how-we-work` hero
-- which highlights appear in the `/how-we-work` examples section
+To retire a tool set `kind: "retired"` and `until`, and say what replaced it. Keep it on the page, the history is the point.
 
-Only edit `src/pages/how-we-work.astro` if the page structure itself needs to change.
+## Add a terminal recording
+
+1. Record in a throwaway repo with invented data: `uvx --from 'asciinema<3' asciinema rec -i 1.5 --cols 96 --rows 28 demo.cast`.
+2. Record it again around 50 columns wide as `<name>.phone.cast`. The wide one is unreadable on a phone.
+3. Replace temporary paths with `/home/demo/app`, put both in `public/casts/`, and show them with `Cast.astro`.
+4. Watch both to the end. The build looks for credentials and home paths, it can't spot a client name.
 
 ## Fix a local build that cannot find the tool source repo
 
@@ -29,28 +36,6 @@ Use this when:
 - `src/data/site-docs.ts` cannot find `plugins/` or `pi-packages/`
 - `scripts/generate-og-images.py` cannot find the source repo
 - you are working from a split-repo or vendored-checkout setup
-
-## Change homepage or community stats/counts
-
-Edit:
-- `src/utils/site-metrics.ts`
-
-Use this for:
-- shared site-wide counts
-- homepage summary metrics
-- community broad-surface metrics
-
-Do **not** add page-local metric logic in multiple places if the count is supposed to mean the same thing everywhere.
-
-## Change homepage route cards or CTA wording
-
-Edit:
-- `src/data/site-entry-points.ts`
-
-This affects shared route summaries reused across:
-- homepage site map
-- `/how-we-work` go-deeper cards
-- `/community` engagement cards
 
 ## Change `/how-we-work` principles
 
@@ -75,54 +60,13 @@ Use this for:
 
 Only edit `src/pages/how-we-work.astro` if the page structure itself needs to change.
 
-## Change `/how-we-work` featured examples
+## Change the stack
 
-Edit:
-- `src/data/how-we-work.ts`
+Edit `src/data/engineering-stack.ts`. Names only, each one once.
 
-Use this for:
-- which systems highlights appear in the `/how-we-work` examples section
+## Change how `/agentic-tools` groups the plugins
 
-Do **not** edit the page template just to swap featured example slugs.
-
-## Change `/systems` examples or lane ordering
-
-Edit:
-- `src/data/engineering-highlights.ts`
-
-Use this for:
-- systems highlights
-- per-highlight title/summary/proof/link
-- canonical lane order
-
-If you add a new lane:
-- add it to `engineeringHighlightLaneOrder`
-- otherwise the build should fail
-
-## Change homepage or tools-page featured plugin selection
-
-Edit:
-- `src/data/agentic-tools.ts`
-
-Use this for:
-- homepage featured tools
-- `/agentic-tools` featured plugin curation
-
-Do **not** hardcode plugin slug arrays in page templates if the selection is a maintained surface.
-
-## Change the stack showcase
-
-Edit:
-- `src/data/engineering-stack.ts`
-
-Use this for:
-- stack layers
-- titles/summaries/why-it-fits copy
-- primary technologies
-- supporting tools
-
-Related assets live in:
-- `public/logos/stack/`
+Edit the groups at the top of `src/pages/agentic-tools.astro`, and the plain one-liners in `src/data/skill-lines.ts`. Anything without a one-liner shows its ASM description.
 
 ## Change blog ordering or featured post behavior
 
@@ -158,7 +102,7 @@ npm run build
 If needed, regenerate OG cards too:
 
 ```bash
-python3 scripts/generate-og-images.py
+uv run --with pillow python scripts/generate-og-images.py
 ```
 
 ## Create a review-only draft URL for a blog post
@@ -260,20 +204,11 @@ If the website rendering looks wrong:
 1. fix the source markdown first
 2. only then adjust extraction logic if needed
 
-## Change community-specific lead repo or contribution summary copy
-
-Edit:
-- `src/data/community.ts`
-
-Use this for:
-- the featured repo block on `/community`
-- the short contribution-summary card copy on `/community`
-
-## Change page-local hero framing for `/how-we-work`, `/systems`, or `/community`
+## Change page-local hero framing for `/how-we-work`, `/tools`, or `/community`
 
 Edit:
 - `src/pages/how-we-work.astro`
-- `src/pages/systems.astro`
+- `src/pages/tools/index.astro`
 - `src/pages/community.astro`
 
 Look for the page-local constants near the top of the file.

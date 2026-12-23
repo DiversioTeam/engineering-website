@@ -1,0 +1,36 @@
+---
+// A terminal recording made with asciinema: real text, a few KB, sharp at any size.
+// `name` is public/casts/<name>.cast. When <name>.phone.cast exists it was
+// recorded in a narrow terminal and is used on small screens.
+import { existsSync, readFileSync } from "node:fs";
+export interface Props { name: string; label: string; poster?: number; caption?: string }
+const { name, label, poster = 4, caption } = Astro.props;
+const file = `public/casts/${name}.cast`;
+const lines = readFileSync(file, "utf8").trim().split("\n");
+const header = JSON.parse(lines[0]);
+const cols = header.width ?? header.term.cols;
+const rows = header.height ?? header.term.rows;
+const phone = existsSync(`public/casts/${name}.phone.cast`) ? `/casts/${name}.phone.cast` : undefined;
+---
+<figure class="cast">
+  <div class="screen" data-cast={`/casts/${name}.cast`} data-cast-phone={phone} data-poster={poster} data-label={label} style={`--ratio:${(cols * 0.6) / (rows * 1.333)}`}>
+    <a href={`/casts/${name}.cast`} download>Download the recording: {label}</a>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style is:global>
+  .cast { margin: 0; min-width: 0; }
+  .cast .screen { min-height: 12rem; border-radius: var(--radius-lg); overflow: hidden; background: var(--ink); }
+  .cast .screen:not(.is-ready) { aspect-ratio: var(--ratio); display: grid; place-items: center; }
+  .cast .screen > a { color: var(--mist); padding: 2rem; }
+  .cast figcaption { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.55; opacity: 0.86; }
+  .cast .ap-player { border-radius: var(--radius-lg); }
+  .cast .asciinema-player-theme-diversio {
+    --term-color-foreground: #f5f4fb; --term-color-background: #160a36;
+    --term-color-0: #231052; --term-color-1: #ff8b61; --term-color-2: #dce973; --term-color-3: #ffd861;
+    --term-color-4: #937dff; --term-color-5: #e5aef6; --term-color-6: #e3e3ff; --term-color-7: #f5f4fb;
+    --term-color-8: #a99fce; --term-color-9: #ff8b61; --term-color-10: #dce973; --term-color-11: #ffd861;
+    --term-color-12: #937dff; --term-color-13: #e5aef6; --term-color-14: #e3e3ff; --term-color-15: #ffffff;
+  }
+</style>
+<script src="../scripts/media.ts"></script>

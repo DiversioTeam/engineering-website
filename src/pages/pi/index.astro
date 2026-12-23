@@ -19,7 +19,7 @@ import { siteConfig } from "../../../site.config.mjs";
       label="Pi Extensions"
       title="Pi package and extension docs"
       titleLevel="h1"
-      description={`${piPackageDocs.length} Pi packages, each documented as its own extension surface with commands, tools, environment variables, and packaged skills.`}
+      description={`${piPackageDocs.length} Pi packages, with their commands, tools, environment variables and skills.`}
     />
   </section>
 
@@ -27,6 +27,7 @@ import { siteConfig } from "../../../site.config.mjs";
     <CardGrid cols={3}>
       {piPackageDocs.map((pkg) => (
         <Card
+          level={2}
           category="Pi Package"
           packageId={pkg.name}
           title={pkg.title}

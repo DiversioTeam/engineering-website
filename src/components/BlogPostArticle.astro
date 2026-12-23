@@ -53,7 +53,7 @@ const {
   showKindPill = true,
   bannerLabel,
   bannerCopy,
-  relatedTitle = "More from the engineering blog",
+  relatedTitle = "Read next",
   isScheduledAtBuild = false,
   scheduledDateLabel,
   scheduledDateParts,
@@ -84,7 +84,7 @@ const isRepost = post.data.sourceType === "repost";
 
       <header class="post-header">
         <div class="post-kicker-row">
-          <a href="/blog" class="post-back-link">← Back to blog</a>
+          <a href="/blog" class="post-back-link">All writing</a>
           {showKindPill && (
             <span
               class:list={["label-caps", "post-kind", kindClassName]}
@@ -103,16 +103,16 @@ const isRepost = post.data.sourceType === "repost";
             By <a href={getAuthorHref(post.data.author.name)} class="post-author-link">{post.data.author.name}</a>
             {post.data.author.url && (
               <>
-                {" "}<a href={post.data.author.url} target="_blank" rel="noopener" class="post-author-external">site ↗</a>
+                {" "}<a href={post.data.author.url} target="_blank" rel="noopener" class="post-author-external">(site)</a>
               </>
             )}
           </span>
           <span class="post-meta-separator" aria-hidden="true">·</span>
-          <time class="code-text-sm post-date" datetime={post.data.publishDate.toISOString()}>
+          <time class="post-date" datetime={post.data.publishDate.toISOString()}>
             {formatEditorialDate(post.data.publishDate, "long")}
           </time>
           <span class="post-meta-separator" aria-hidden="true">·</span>
-          <span class="code-text-sm post-date">{readingMinutes} min read</span>
+          <span class="post-date">{readingMinutes} min read</span>
         </div>
         {post.data.tags.length > 0 && (
           <div class="post-tags">
@@ -156,7 +156,6 @@ const isRepost = post.data.sourceType === "repost";
       {relatedPosts.length > 0 && (
         <section class="post-related">
           <div class="post-related-header">
-            <span class="label-caps post-related-label">Continue reading</span>
             <h2 class="headline-sm post-related-title">{relatedTitle}</h2>
           </div>
           <div class="post-related-grid">
@@ -167,7 +166,7 @@ const isRepost = post.data.sourceType === "repost";
                 <article class="post-related-card">
                   <div class="post-related-meta">
                     <span class={`label-caps post-kind${relatedIsRepost ? " post-kind--repost" : ""}`}>
-                      {relatedIsRepost ? "Curated repost" : "Original post"}
+                      {relatedIsRepost ? "Repost" : "Original"}
                     </span>
                   </div>
                   <h3 class="headline-sm"><a href={relatedHref}>{relatedPost.data.title}</a></h3>
@@ -321,11 +320,6 @@ const isRepost = post.data.sourceType === "repost";
     grid-area: main;
     min-width: 0;
     width: min(100%, 52rem);
-    padding: clamp(var(--space-xl), 2vw + 1rem, var(--space-2xl));
-    border: var(--border-hairline);
-    border-radius: 1.25rem;
-    background: var(--color-surface);
-    box-shadow: 0 18px 40px rgba(35, 16, 82, 0.08);
   }
 
   .post-mode-banner {
@@ -397,8 +391,8 @@ const isRepost = post.data.sourceType === "repost";
 
   .post-title {
     margin: var(--space-md) 0 var(--space-sm);
-    max-width: 14ch;
-    font-size: clamp(2.7rem, 4vw, 4.25rem);
+    max-width: 18ch;
+    font-size: clamp(2.4rem, 1.6rem + 3vw, 4.25rem);
     line-height: 1.02;
     text-wrap: balance;
   }
@@ -459,8 +453,7 @@ const isRepost = post.data.sourceType === "repost";
     border-radius: 999px;
     background: var(--color-surface-low);
     color: var(--color-text-secondary);
-    font-family: var(--font-code);
-    font-size: var(--text-code-sm);
+    font-size: 0.875rem;
   }
 
   .source-note {
@@ -509,7 +502,6 @@ const isRepost = post.data.sourceType === "repost";
     font-size: var(--text-label);
     font-weight: var(--weight-bold);
     letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
   }
 
   .post-content :global(.ai-disclaimer ul) {
@@ -557,11 +549,8 @@ const isRepost = post.data.sourceType === "repost";
   }
 
   .post-toc-card {
-    border: var(--border-hairline);
-    border-radius: 1rem;
-    background: var(--color-surface);
-    box-shadow: var(--shadow-block-sm);
-    padding: var(--space-lg);
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
   }
 
   .post-toc-label {
@@ -599,8 +588,8 @@ const isRepost = post.data.sourceType === "repost";
     width: min(100%, 46rem);
     color: var(--color-text);
     font-family: var(--font-reading);
-    font-size: clamp(1.18rem, 1.08rem + 0.28vw, 1.38rem);
-    line-height: 1.92;
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+    line-height: 1.75;
     letter-spacing: -0.003em;
     text-wrap: pretty;
   }
@@ -753,15 +742,12 @@ const isRepost = post.data.sourceType === "repost";
   }
 
   .post-related-card {
-    border: var(--border-hairline);
-    border-radius: 1rem;
-    background: linear-gradient(180deg, var(--color-surface), var(--color-surface-low));
-    box-shadow: var(--shadow-block-sm);
-    padding: var(--space-lg);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.5rem;
+    padding-top: var(--space-md);
+    border-top: var(--border-hairline);
   }
 
   .post-related-card:hover {

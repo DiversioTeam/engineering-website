@@ -1,0 +1,27 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import Cast from "../../components/Cast.astro";
+---
+<ToolLayout slug="site-lens" hook="Crawls your website and tells you what to fix for SEO, accessibility and AI search." description="Site Lens crawls a website and checks SEO, accessibility and AI search readiness from one local binary, without an account or a browser. Open source.">
+  <h2>Running it on our old site</h2>
+  <p>We ran Site Lens on the old version of this site before redoing it, and it found 153 issues on 40 URLs. There was a broken link on the How we work page, 39 internal links were going through a redirect, 15 pages didn't have a main landmark and we had no <code>llms.txt</code>.</p>
+  <div class="wide"><Cast name="site-lens" label="Site Lens crawling our old engineering site and finding 153 issues" poster={14} caption="The actual run on the old version of this site." /></div>
+
+  <h2>What it checks</h2>
+  <p>There are 45 rules across SEO, accessibility and AI search readiness, for things like redirects, canonicals, headings, alt text, structured data and which AI crawlers you allow. It doesn't use a model for any of this, so you'll get the same result for the same input.</p>
+  <p>It's a single Go binary that keeps everything in a local SQLite file, so you don't need an account or a browser to use it. Building the link graph for 100k documents and 300k links takes 432 ms, and our own sites are a lot smaller than that.</p>
+
+  <h2>Reports</h2>
+  <p>You get two of them, a summary for whoever asked how the site is doing and a technical one for whoever is going to fix it. Both are plain HTML files that work offline. The ones below are from a made-up site, and you can create your own with <code>site-lens demo --out ./demo</code>.</p>
+  <div class="wide pair">
+    <figure><img src="/media/tools/site-lens-stakeholder.webp" width="1782" height="2207" loading="lazy" alt="Site Lens summary report with an overall health score, category scores and a trend chart" /><figcaption>The summary report.</figcaption></figure>
+    <figure><img src="/media/tools/site-lens-technical.webp" width="1800" height="1626" loading="lazy" alt="Site Lens technical report listing issues by rule with severity, evidence and how to fix them" /><figcaption>The technical report.</figcaption></figure>
+  </div>
+
+  <h2>Comparing two runs</h2>
+  <p>You can compare two runs to see what changed, or use it in CI and fail the build when something gets worse. If a page couldn't be crawled the second time then it's shown as not checked, so that you don't think it got fixed.</p>
+</ToolLayout>
+<style>
+  .pair { display: grid; grid-template-columns: 1fr 1.24fr; gap: 1.5rem; align-items: start; }
+  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+</style>

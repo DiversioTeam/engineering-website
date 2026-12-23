@@ -282,9 +282,10 @@ function extractBullets(content: string): string[] {
     const line = rawLine.replace(/\t/g, "    ");
     const trimmed = line.trim();
 
-    if (/^[-*]\s+/.test(trimmed)) {
+    // Numbered steps count as items too, otherwise they disappear from the page.
+    if (/^(?:[-*]|\d+\.)\s+/.test(trimmed)) {
       if (current) bullets.push(stripInlineMarkdown(current));
-      current = trimmed.replace(/^[-*]\s+/, "");
+      current = trimmed.replace(/^(?:[-*]|\d+\.)\s+/, "");
       continue;
     }
 
@@ -307,6 +308,7 @@ function extractParagraphs(content: string): string[] {
   const paragraphs: string[] = [];
   const lines = stripCodeFences(content).split("\n");
   let buffer: string[] = [];
+  let insideItem = false;
 
   const flush = () => {
     if (buffer.length === 0) return;
@@ -319,8 +321,12 @@ function extractParagraphs(content: string): string[] {
     const trimmed = rawLine.trim();
     if (!trimmed) {
       flush();
+      insideItem = false;
       continue;
     }
+    // The wrapped second line of a list item belongs to the item, not to a paragraph.
+    if (insideItem && /^\s{2,}\S/.test(rawLine.replace(/\t/g, "    "))) continue;
+    insideItem = /^(?:[-*]|\d+\.)\s+/.test(trimmed);
     if (
       trimmed.startsWith("#") ||
       trimmed.startsWith("|") ||

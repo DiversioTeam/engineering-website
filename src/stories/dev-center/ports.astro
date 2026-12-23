@@ -42,6 +42,7 @@ export const story = { order: 1, title: "Picking ports for every worktree", line
       $("[data-chance]").textContent = n < 2 ? "With 35 of them, there's a 45% chance that at least two want the same block." : `The chance that at least two of them wanted the same block is ${Math.round(chance * 100)}%.`;
     };
     const add = async (wait: (ms: number) => Promise<void>, quick: boolean) => {
+      if (taken.size >= 1000) { say("All 1,000 blocks are taken now. Start over to get them back.", canvas); return true; }
       const name = `${verbs[names % 8]}-${things[Math.floor(names / 8 + names) % 12]}${names > 95 ? `-${names}` : ""}`; names++;
       const wanted = (await hash(name + Math.floor(Math.random() * 1e6))) % 1000;
       let block = wanted;

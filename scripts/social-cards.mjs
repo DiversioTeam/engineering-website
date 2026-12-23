@@ -92,6 +92,9 @@ export const socialCards = {
           const note = html.match(/<script type="application\/json" data-card>([\s\S]*?)<\/script>/);
           if (!note) throw new Error(`${path.relative(dist, file)} has no social card. Does it use BaseLayout?`);
           const { address, ...card } = JSON.parse(note[1]);
+          // A draft's link is private, so its picture can't show the real title or the link itself.
+          if (address.includes("/blog/review/") && !(html.includes(`property="og:title" content="${card.title}"`) && html.includes(`property="og:description" content="${card.line}"`) && !card.url.includes("review")))
+            throw new Error("The picture of a draft shows something about the draft.");
           const svg = await satori(draw(card), { width: 1200, height: 630, fonts });
           const png = new Resvg(svg, { font: { loadSystemFonts: false } }).render().asPng();
           await mkdir(path.dirname(path.join(dist, address)), { recursive: true });

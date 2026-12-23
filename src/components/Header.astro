@@ -90,12 +90,13 @@ const inUse = tools.filter((tool) => tool.kind !== "retired");
   let filled = false, timer = 0;
   const open = (value: boolean) => {
     clearTimeout(timer);
-    if (value && !filled) {
-      filled = true;
-      panel.querySelectorAll<HTMLAnchorElement>("[data-tool]").forEach((link) => { const svg = copyOf(link.dataset.tool!); link.querySelector(".spot")!.append(svg); adopt(svg, link); });
-    }
+    // It has to be visible first. Some characters measure themselves, and Firefox can't do that while it's hidden.
     panel.hidden = !value;
     toggle.setAttribute("aria-expanded", String(value));
+    if (value && !filled) {
+      panel.querySelectorAll<HTMLAnchorElement>("[data-tool]").forEach((link) => { const svg = copyOf(link.dataset.tool!); link.querySelector(".spot")!.append(svg); adopt(svg, link); });
+      filled = true;
+    }
   };
   toggle.addEventListener("click", () => open(panel.hidden));
   // With a mouse it opens by itself, but only when you stay on it for a moment.

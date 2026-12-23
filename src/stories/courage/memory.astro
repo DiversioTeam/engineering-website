@@ -50,7 +50,7 @@ const messages = [["You", "The export is slow for the demo company."], ["Courage
       known = now;
       say(same === -1 ? `Everything I'd read is still the same, so I only read ${count === 1 ? "the new one" : "the new ones"}.` : `Read all ${now.length} again. It costs more, but now I'm going by what you actually said.`, chips.at(-1));
     });
-    press("reply", () => { if (rows().length > 6) thread.firstElementChild!.remove(); const row = document.createElement("p"); row.className = "x-card x-pop"; row.innerHTML = `<b>You</b> <span>${replies[next++ % replies.length]}</span>`; if (rows().length > 5) { known = known.slice(0); } thread.append(row); answer(); });
+    press("reply", () => { if (rows().length > 6) { thread.firstElementChild!.remove(); known = known.slice(1); } const row = document.createElement("p"); row.className = "x-card x-pop"; row.innerHTML = `<b>You</b> <span>${replies[next++ % replies.length]}</span>`; thread.append(row); answer(); });
     press("edit", () => { const row = rows().find((item) => /plan please|plans please/.test(item.textContent!)); if (!row) return; const text = row.querySelector("span")!; text.textContent = text.textContent!.includes("Team") ? "For all of the plans please." : "Only for the Team plan please."; row.classList.remove("x-no"); row.getBoundingClientRect(); row.classList.add("x-no"); answer(); });
     press("drop", (button) => { if (rows().length < 2) return; rows()[1].remove(); if (rows().length < 2) button.disabled = true; answer(); });
   });

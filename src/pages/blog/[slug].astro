@@ -72,7 +72,7 @@ const visibleHeroImage = post.data.heroImage;
 <PageLayout
   title={post.data.title}
   description={post.data.summary}
-  card={{ label: `By ${post.data.author.name}`, line: post.data.summary, ...artOf(post.data.slug ?? post.id) }}
+  card={{ label: `By ${post.data.author.name}`, ...artOf(post.data.slug ?? post.id) }}
   canonicalUrl={post.data.canonicalUrl}
   socialTitle={post.data.socialTitle ?? post.data.title}
   socialDescription={post.data.socialDescription ?? post.data.summary}

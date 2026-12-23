@@ -62,9 +62,6 @@ const {
   structuredData: givenData,
 } = Astro.props;
 
-/** Cards have room for about two sentences. */
-function resolvedLine(text: string) { return text.length <= 170 ? text : `${text.slice(0, 167).replace(/[\s,;:.]+\S*$/, "")}...`; }
-
 // Search results cut titles near 60 characters and descriptions near 160.
 const withSite = `${title} | ${siteName}`;
 const fullTitle = title === siteName ? siteName : withSite.length <= 60 ? withSite : title;
@@ -77,9 +74,10 @@ const cardAddress = `/og/${pagePath || "home"}.png`;
 const ogImageUrl = new URL(cardAddress, Astro.site).href;
 // A repost's canonical link is the original, but a shared link to our copy should describe our copy.
 const shareUrl = new URL(Astro.url.pathname.replace(/\.html$/, "/").replace(/\/*$/, "/"), Astro.site).href;
+// The picture says the same as the link preview's text. A page that hides its real title there, like a draft, has to hide it here too.
 const socialCard = {
-  title, line: resolvedLine(description), label: "", tone: "wash", characters: card.stack?.length ? [] : ["dev-center", "agent-skills", "local-ci", "courage", "little-person", "rex-agents", "site-lens"], stack: [], ...card,
-  address: cardAddress, url: `engineering.diversio.com${pagePath ? `/${pagePath}` : ""}`,
+  title: socialTitle ?? title, line: resolvedDescription, label: "", tone: "wash", characters: card.stack?.length ? [] : ["dev-center", "agent-skills", "local-ci", "courage", "little-person", "rex-agents", "site-lens"], stack: [], ...card,
+  address: cardAddress, url: `engineering.diversio.com${pagePath && !robots?.includes("noindex") ? `/${pagePath}` : ""}`,
 };
 const resolvedSocialImageAlt = socialImageAlt ?? `${resolvedSocialTitle} social preview`;
 const structuredData = givenData ?? {

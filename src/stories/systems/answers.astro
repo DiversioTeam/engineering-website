@@ -1,0 +1,40 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 1, area: "Product and data", title: "A cache that we never have to clear", line: "The insights on our dashboard take a while to work out, so we keep them. The key has everything in it that could change the answer, so an old one can't be shown by mistake.", stack: ["django", "redis", "postgresql", "react"] };
+const inputs = [["answer", "Someone answers the survey"], ["question", "A question gets edited"], ["group", "The team list changes"], ["open", "Somebody else opens the page"]] as const;
+---
+<p>When you open the dashboard, it tells you what stands out in your survey results. To find that we have to go through every question for every group of people, and it takes a bit too long to do that while you're looking at a spinner.</p>
+<p>So we save the result. The hard part with that is always knowing when to throw it away. There are quite a few places in the code that can change a survey, and if one of them forgets to clear the cache then somebody is looking at old numbers.</p>
+<Exhibit name="answers" who="diversio" label="Opening the dashboard after different things have changed" start="Nobody has opened this dashboard yet. Open it, then change something and open it again.">
+  <Fragment slot="controls"><button class="x-button" type="button" data-do="open1">Open the dashboard</button><button class="x-button x-button--quiet" type="button" data-do="five">Five people open it together</button></Fragment>
+  <div class="desk">
+    <div><strong>What could change</strong><div class="x-row">{inputs.slice(0, 3).map(([id, text]) => <button class="event" type="button" data-do={id}>{text}</button>)}</div></div>
+    <div class="x-card"><strong>The key right now</strong><p class="x-code key" data-key>survey-4c1a</p><strong>Saved answers</strong><ul role="list" data-saved></ul></div>
+    <div class="x-card"><strong>Work done</strong><p class="big"><b data-jobs>0</b> times</p><p class="x-chip" data-state>waiting</p></div>
+  </div>
+</Exhibit>
+<p>We don't clear it at all. The key is a hash of everything the answer depends on, like how many responses there are and when the last one changed, and the same for the questions and the groups. If any of those is different then it's a different key, and we just don't find anything under it. The old answer is still there for a while, but nothing asks for it anymore, and then it expires.</p>
+<p>Making the key only takes a few small queries, so we can do it every time someone opens the page.</p>
+<p>The other thing is what happens when a lot of people open it at the same time. They all miss, and without anything else they'd all start the same long calculation. The first one takes a lock and starts a job in the background, and everyone else gets told that it's being worked out.</p>
+<style>
+  .desk { display: grid; grid-template-columns: 1.1fr 1.2fr 0.8fr; gap: 1rem; } .desk > div > strong { display: block; margin-bottom: 0.5rem; } .key { margin: 0 0 0.8rem; font-size: 1.25rem; font-weight: 600; } .big { margin: 0 0 0.6rem; } .big b { font: 700 2.6rem/1 var(--font-headline); } .desk .x-card .x-chip { margin: 0; background: var(--mist); }
+  .event { min-height: 2.9rem; padding: 0.5rem 1rem; border: 0; border-radius: 12px; background: #fff; color: var(--ink); font: 600 1rem/1.3 var(--font-body); text-align: left; cursor: pointer; box-shadow: 0 3px 0 #c6c2ea; } .event:active { transform: translateY(3px); box-shadow: none; }
+  ul { display: grid; gap: 0.35rem; list-style: none; padding: 0 !important; margin: 0 !important; min-height: 5.5rem; align-content: start; } ul :global(li) { margin: 0; padding: 0.25rem 0.7rem; border-radius: 8px; background: var(--mist); font: 450 0.9375rem/1.5 var(--font-code); }
+  @media (max-width: 700px) { .desk { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("answers", ({ $, press, say, run }) => {
+    const key = $("[data-key]"), saved = $("[data-saved]"), jobs = $("[data-jobs]"), state = $("[data-state]"), done = new Set<string>(); let count = 0;
+    const next = () => { let sum = 0; for (const letter of key.textContent! + count + Math.random()) sum = (Math.imul(sum, 31) + letter.charCodeAt(0)) >>> 0; return `survey-${sum.toString(16).padStart(4, "0").slice(-4)}`; };
+    const list = () => saved.replaceChildren(...[...done].slice(-3).map((name) => { const item = document.createElement("li"); item.textContent = name; if (name === key.textContent) item.dataset.is = "ok"; else item.dataset.is = "off"; return item; }));
+    const change = (text: string) => { key.textContent = next(); key.classList.remove("x-pop"); key.getBoundingClientRect(); key.classList.add("x-pop"); state.textContent = "waiting"; delete state.dataset.is; list(); say(text, key); };
+    press("answer", () => run(async () => change("There's one more response now, so the key is different. Nobody had to tell the cache."))); press("question", () => run(async () => change("The question was changed just now, and that time is a part of the key."))); press("group", () => run(async () => change("The groups are different, so the key is too.")));
+    const open = (people: number) => run(async (wait) => {
+      if (done.has(key.textContent!)) { state.textContent = "found it"; state.dataset.is = "ok"; return say(people > 1 ? "All five got the saved one. No work at all." : "Same key, so here's the saved one right away.", saved); }
+      state.textContent = "working it out"; state.dataset.is = "busy"; jobs.textContent = String(++count); say(people > 1 ? "Five people, but only the first one starts the work. The other four can see that it's on the way." : "There's nothing under this key yet, so a job is working it out in the background.", state); await wait(2200);
+      done.add(key.textContent!); list(); state.textContent = "saved"; state.dataset.is = "ok"; say(people > 1 ? "Done, and all five of them got it from the same job." : "Saved it under this key. Try opening it again.", saved);
+    });
+    press("open1", () => open(1)); press("five", () => open(5));
+  });
+</script>

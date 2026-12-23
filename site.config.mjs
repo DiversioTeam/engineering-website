@@ -38,11 +38,12 @@ export const siteConfig = {
   githubUrl: "https://github.com/DiversioTeam",
   agentSkillsRepoUrl: "https://github.com/DiversioTeam/agent-skills-marketplace",
   defaultDescription:
-    "The tools we build and use at Diversio, how our engineering team works, internships and writing.",
+    "How we build Diversio: the systems it runs on, the problems we had to work out, how our team works, and the tools we made along the way.",
   routes: {
     home: "/",
     howWeWork: "/how-we-work",
     tools: "/tools",
+    systems: "/systems",
     skillsCatalog: "/agentic-tools",
     docs: "/docs",
     skills: "/skills",
@@ -54,10 +55,12 @@ export const siteConfig = {
     terms: "/terms",
   },
   navItems: [
-    { label: "Tools", href: "/tools", key: "tools" },
-    { label: "How we work", href: "/how-we-work", key: "howWeWork" },
-    { label: "Interns", href: "/internships", key: "internships" },
-    { label: "Writing", href: "/blog", key: "blog" },
+    // `peek` is the tool that looks out from under the header when you point at the link.
+    { label: "Systems", href: "/systems", key: "systems", peek: "dev-center" },
+    { label: "How we work", href: "/how-we-work", key: "howWeWork", peek: "little-person" },
+    { label: "Tools", href: "/tools", key: "tools", peek: "" },
+    { label: "Interns", href: "/internships", key: "internships", peek: "naboo" },
+    { label: "Writing", href: "/blog", key: "blog", peek: "courage" },
   ],
 };
 

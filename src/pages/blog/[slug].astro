@@ -1,4 +1,5 @@
 ---
+import { artOf } from "../../data/post-art";
 // Published and scheduled blog article route.
 //
 // Why this page exists:
@@ -14,7 +15,6 @@ import { getCollection, render } from "astro:content";
 import PageLayout from "../../layouts/PageLayout.astro";
 import BlogPostArticle from "../../components/BlogPostArticle.astro";
 import { formatEditorialDate } from "../../utils/format-date";
-import { getGeneratedOgImage } from "../../utils/og-image";
 import { getPublishedBlogPosts, isScheduledBlogPost } from "../../utils/blog-posts";
 
 export async function getStaticPaths() {
@@ -44,7 +44,6 @@ const scheduledDateParts = {
   month: post.data.publishDate.getUTCMonth() + 1,
   day: post.data.publishDate.getUTCDate(),
 };
-const postOgSlug = (post.data.slug ?? post.id).replace(/\.md$/, "").replace(/\//g, "-");
 const topLevelHeadings = headings.filter((heading) => heading.depth === 2);
 const tocHeadings = topLevelHeadings.length >= 2 ? topLevelHeadings : headings.filter((heading) => heading.depth <= 3);
 const hasToc = tocHeadings.length >= 2;
@@ -67,15 +66,13 @@ const relatedPosts = allPosts
   .slice(0, 3)
   .map((item) => item.candidate);
 
-const generatedOgImage = getGeneratedOgImage(`/og/blog-${postOgSlug}.png`, "/og/blog-default.png");
-const ogImage = post.data.socialImage ?? post.data.heroImage ?? generatedOgImage;
 const visibleHeroImage = post.data.heroImage;
 ---
 
 <PageLayout
   title={post.data.title}
   description={post.data.summary}
-  ogImage={ogImage}
+  card={{ label: `By ${post.data.author.name}`, line: post.data.summary, ...artOf(post.data.slug ?? post.id) }}
   canonicalUrl={post.data.canonicalUrl}
   socialTitle={post.data.socialTitle ?? post.data.title}
   socialDescription={post.data.socialDescription ?? post.data.summary}

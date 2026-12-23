@@ -14,9 +14,7 @@
 /agent-skills-marketplace /agentic-tools/ 301
 /agent-skills-marketplace/ /agentic-tools/ 301
 
-# The systems section became tool pages plus the stack on /how-we-work.
-/systems /tools/ 301
-/systems/ /tools/ 301
+# These two moved to their own tool pages.
 /systems/dev-center /tools/dev-center/ 301
 /systems/dev-center/ /tools/dev-center/ 301
 /systems/courage /tools/courage/ 301

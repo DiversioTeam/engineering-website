@@ -47,10 +47,9 @@ import { defineCollection, z } from "astro:content";
 //   3. The body should be a short intro + link to original.
 //      The full article stays on the source site.
 //
-//   4. Regenerate OG images and rebuild:
+//   4. Build. The share picture is drawn from the title and summary:
 //
-//      python3 website/scripts/generate-og-images.py
-//      cd website && npm run build
+//      npm run build
 //
 // Key rules for reposts:
 //   - sourceUrl and canonicalUrl are both required (enforced by superRefine)

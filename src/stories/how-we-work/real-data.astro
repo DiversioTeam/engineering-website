@@ -1,0 +1,26 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 3, title: "Trying it with a realistic amount of data", line: "A migration that takes no time on your laptop can lock a table for minutes in production. The number of rows is the only thing that's different.", stack: ["postgresql", "django", "redis"] };
+---
+<p>Your laptop has a few hundred rows in every table, so everything is fast there. Queries, migrations, exports, all of it. That's nice to work with, and it hides the problems that only show up with a lot of rows.</p>
+<Exhibit name="rows" who="dev-center" label="A migration that locks a table of different sizes" start="This migration changes every row, and nobody else can write to the table while it runs. How many rows do you have?" note="A simplified example. The real numbers depend on the table and the machine.">
+  <Fragment slot="controls">
+    <label class="x-range"><span><output data-rows></output> rows</span><input type="range" min="2" max="7.7" step="0.1" value="2.6" data-size /></label>
+    <fieldset class="x-choice"><legend>Change them</legend><label><input type="radio" name="rows-how" value="all" checked /><span>all at once</span></label><label><input type="radio" name="rows-how" value="some" /><span>1,000 at a time</span></label></fieldset>
+  </Fragment>
+  <div class="view"><p class="x-card"><strong data-time></strong><span>the longest that somebody waits</span></p><div class="queue" data-queue aria-hidden="true"></div></div>
+</Exhibit>
+<p>So before we merge something like this, we try it on a copy with a realistic amount of data in it. It doesn't have to be the real data, what matters is how much there is and what it looks like. If there are a few companies with a hundred times more people than the others, then the copy should have some of those as well.</p>
+<p>It's the same for queries. A page that does one small query for every row is fine with 20 rows, and nobody will notice it until the first big company signs up.</p>
+<style>
+  .view { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 1rem; } .view p { display: grid; align-content: center; margin: 0; padding: 1.4rem; transition: background 250ms, color 250ms; } .view strong { font: 700 clamp(1.8rem, 1.2rem + 2vw, 2.8rem)/1.1 var(--font-headline); letter-spacing: -0.03em; } .queue { display: flex; flex-wrap: wrap; align-content: center; gap: 6px; min-height: 9.5rem; padding: 1rem; border-radius: 14px; background: #fff; } .queue :global(i) { width: 18px; height: 24px; border-radius: 9px 9px 5px 5px; background: #b9aef7; } .queue :global(i:first-child) { background: var(--purple); } @media (max-width: 640px) { .view { grid-template-columns: 1fr; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("rows", ({ $, say, value, changed }) => { const size = $("[data-size]") as unknown as HTMLInputElement, time = $("[data-time]"), queue = $("[data-queue]"); let first = true, spoken = ""; changed(() => {
+    const rows = 10 ** Number(size.value), some = value("how") === "some", seconds = Math.min(rows, some ? 1000 : Infinity) / 120000 + 0.002;
+    $("[data-rows]").textContent = new Intl.NumberFormat("en", { maximumSignificantDigits: 2 }).format(rows); time.textContent = seconds < 0.1 ? "Less than 0.1 s" : seconds < 60 ? `${seconds.toFixed(seconds < 10 ? 1 : 0)} s` : `${(seconds / 60).toFixed(1)} min`; time.parentElement!.dataset.is = seconds < 0.5 ? "ok" : seconds < 5 ? "hold" : "bad";
+    const people = Math.min(84, Math.round(seconds * 2.5)); if (queue.children.length !== people) queue.replaceChildren(...Array.from({ length: people }, () => document.createElement("i")));
+    if (first) { first = false; return; } const text = some ? "It takes longer in total, but everybody else gets their turn in between." : seconds < 0.5 ? "Not even a tenth of a second, let's ship it! That's your laptop talking." : seconds < 60 ? "People are starting to wait for this table now." : `Everyone who wants to save something is standing in line for ${(seconds / 60).toFixed(1)} minutes. And it's still the same code.`; if (text.slice(0, 34) !== spoken) { spoken = text.slice(0, 34); say(text, queue); }
+  }); });
+</script>

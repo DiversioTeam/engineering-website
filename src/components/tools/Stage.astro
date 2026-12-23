@@ -205,7 +205,7 @@ const at = (slug: string) => cells.find((cell) => cell.slug === slug)!;
     // Tools that use each other send each other work, and the one receiving it gets on with its job.
 
     onFrame((dt, now) => {
-      if (!roomy.matches) return;
+      if (!roomy.matches || !width || !height) return; // no layout yet
       for (const tool of tools) {
         // Whoever it is tied to gets tugged along a little.
         let pullX = 0, pullY = 0;

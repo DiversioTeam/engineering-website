@@ -1,0 +1,109 @@
+---
+// Everything we run on, on one map. Pick something that happens and follow it from logo to logo.
+import StackLogo from "./StackLogo.astro";
+import Logo from "./tools/Logo.astro";
+import { engineeringStack } from "../data/engineering-stack";
+import { journeys } from "../data/journeys";
+import { toolBySlug } from "../data/tools";
+const own = ["dev-center", "courage", "little-person", "local-ci"].map(toolBySlug);
+const at = new Set([...engineeringStack.flatMap((layer) => layer.items.map((item) => item.slug)), ...own.map((tool) => tool.slug)]);
+for (const journey of journeys) for (const [slug] of journey.steps) if (!at.has(slug)) throw new Error(`Journey "${journey.id}" stops at "${slug}", which isn't on the map.`);
+const blocks = [...engineeringStack.slice(0, 5), { slug: "own", label: "Our own tools", items: own.map((tool) => ({ slug: tool.slug, name: tool.name, use: tool.line })) }, ...engineeringStack.slice(5)];
+---
+<div class="systems-map" data-map>
+  <div class="picks" role="group" aria-label="Follow what happens when" data-picks hidden>
+    <strong>Follow what happens when</strong><div>
+    {journeys.map((journey) => <button type="button" data-journey={journey.id} aria-pressed="false">{journey.name[0].toLowerCase() + journey.name.slice(1)}</button>)}
+  </div></div>
+  <div class="field" data-field>
+    <svg class="way" aria-hidden="true" data-way><path data-line fill="none" /></svg>
+    {blocks.map((block) => (
+      <section class={`block block--${block.slug}`} aria-label={block.label}>
+        <h3>{block.slug === "own" ? <a href="/tools">{block.label}</a> : <a href={`#${block.slug}`}>{block.label}</a>}</h3>
+        <ul role="list">{block.items.map((item) => (
+          <li><button type="button" class="node" data-node={item.slug} data-use={item.use}>{block.slug === "own" ? <span class="character"><Logo name={item.slug} /></span> : <StackLogo slug={item.slug} size="var(--node)" />}<span>{item.name}</span></button></li>
+        ))}</ul>
+      </section>
+    ))}
+    <i class="packet" aria-hidden="true" data-packet hidden></i>
+  </div>
+  <div class="now" data-now hidden>
+    <div class="now-text" aria-live="polite"><strong data-title>{engineeringStack.flatMap((layer) => layer.items).filter((item) => item.slug !== "diversio").length} things we didn't build, and a few that we did</strong><p data-text>Tap any of them to see what it does for us, or pick something above and follow it.</p></div>
+    <div class="steer" data-steer hidden><button type="button" data-back aria-label="Previous step">←</button><button type="button" data-play>Pause</button><button type="button" data-next aria-label="Next step">→</button></div>
+  </div>
+</div>
+<script type="application/json" data-journeys set:html={JSON.stringify(journeys)} />
+<style>
+  .systems-map { --node: clamp(2.75rem, 2rem + 1.6vw, 3.75rem); position: relative; }
+  .picks { margin-bottom: 1.25rem; min-width: 0; } .picks strong { display: block; margin-bottom: 0.6rem; } .picks div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .picks button { min-height: 2.75rem; padding: 0.4rem 1rem; border: 0; border-radius: 999px; background: #3b2478; color: #fff; font: 600 1rem/1.2 var(--font-body); cursor: pointer; transition: transform 220ms cubic-bezier(.2, 1.8, .4, 1), background 150ms; }
+  .picks button:hover { background: #5b34e9; transform: translateY(-3px); } .picks button[aria-pressed="true"] { background: var(--tangerine); color: var(--ink); }
+  .field { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.7rem; }
+  .block { grid-column: span 4; padding: 0.75rem 0.7rem 0.5rem; border-radius: 18px; background: #321a68; }
+  .block--apps { grid-column: span 6; } .block--backend { grid-column: span 3; } .block--data { grid-column: span 3; } .block--platform { grid-column: span 4; } .block--delivery { grid-column: span 5; } .block--own { grid-column: span 3; } .block--machines { grid-column: span 6; } .block--agents { grid-column: span 4; } .block--trying { grid-column: span 2; }
+  h3 { padding: 0 0.4rem; font: 600 1rem/1.3 var(--font-body); } h3 a { color: #d9d2f5; } h3 a:hover { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
+  ul { position: relative; z-index: 2; display: flex; gap: 0.1rem; margin-top: 0.5rem; padding: 0; list-style: none; }
+  li { flex: 1 1 0; min-width: 0; max-width: 6.2rem; }
+  .node { overflow-wrap: normal; display: grid; justify-content: center; justify-items: center; align-content: start; gap: 0.4rem; width: 100%; padding: 0.45rem 0.1rem; border: 0; border-radius: 14px; background: none; color: #e9e4fb; font: 500 0.78rem/1.25 var(--font-body); cursor: pointer; transition: opacity 250ms, transform 300ms cubic-bezier(.2, 1.8, .4, 1); }
+  .node:hover { transform: translateY(-5px); color: #fff; } .node:focus-visible { outline: 3px solid var(--tangerine); }
+  .character { display: grid; place-items: center; width: var(--node); height: var(--node); border-radius: 24%; background: var(--wash); } .character :global(svg) { width: 88%; }
+  .on-journey .node:not(.stop) { opacity: 0.28; } .node.here { transform: scale(1.16); color: #fff; font-weight: 700; } .node.here :global(.stack-logo), .node.here .character { box-shadow: 0 0 0 4px var(--tangerine), 0 0 34px rgba(255, 216, 97, 0.55); } .node.picked :global(.stack-logo), .node.picked .character { box-shadow: 0 0 0 4px #b9a4ff; }
+  .way { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; } .way path { stroke: var(--tangerine); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; opacity: 0.85; }
+  .packet { position: absolute; left: -11px; top: -11px; z-index: 2; width: 22px; height: 22px; border-radius: 50%; background: var(--tangerine); box-shadow: 0 0 0 5px rgba(255, 216, 97, 0.28), 0 0 24px var(--tangerine); pointer-events: none; } .packet[hidden] { display: none; }
+  .now[hidden] { display: none !important; } .active .now { position: sticky; } .now { bottom: 0.75rem; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; min-height: 6.75rem; margin-top: 1rem; padding: 1rem 1.4rem; border-radius: 18px; background: #fff; color: var(--ink); box-shadow: 0 14px 40px rgba(10, 2, 30, 0.45); }
+  .now strong { font: 700 1.2rem/1.3 var(--font-headline); letter-spacing: -0.015em; } .now p { max-width: 52rem; margin-top: 0.2rem; font-size: 1.0625rem; line-height: 1.5; }
+  .steer { flex: none; display: flex; gap: 0.4rem; } .steer[hidden] { display: none; } .steer button { min-width: 2.9rem; min-height: 2.9rem; padding: 0 0.9rem; border: 0; border-radius: 999px; background: var(--wash); color: var(--ink); font: 600 1rem var(--font-body); cursor: pointer; } .steer button:hover { background: var(--ink); color: #fff; } [data-play] { min-width: 5.4rem !important; }
+  @media (max-width: 1000px) { .field > .block { grid-column: span 6; } ul { flex-wrap: wrap; gap: 0.1rem 0; } li { flex: 0 0 25%; max-width: none; } }
+  @media (max-width: 640px) { .field > .block { grid-column: 1 / -1; } .now { flex-wrap: wrap; min-height: 11rem; padding: 0.9rem 1rem; align-content: space-between; } .now p { font-size: 1rem; } .picks div { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--space-margin) * -1); padding: 0.25rem var(--space-margin) 0.5rem; } .picks button { flex: none; } .node { font-size: 0.75rem; } }
+  @media (prefers-reduced-motion: reduce) { .systems-map * { transition: none !important; } }
+</style>
+<script>
+  import { characters, onFrame } from "../scripts/alive";
+  import type { Journey } from "../data/journeys";
+  const map = document.querySelector<HTMLElement>("[data-map]")!, $ = <T extends Element = HTMLElement>(selector: string) => map.querySelector<T>(selector)!;
+  const journeys = JSON.parse(document.querySelector("[data-journeys]")!.textContent!) as Journey[];
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const field = $("[data-field]"), packet = $("[data-packet]"), line = $<SVGPathElement>("[data-line]"), title = $("[data-title]"), text = $("[data-text]"), steer = $("[data-steer]"), play = $("[data-play]");
+  const nodes = [...map.querySelectorAll<HTMLElement>(".node")], nodeAt = (slug: string) => nodes.find((node) => node.dataset.node === slug)!;
+  const tile = (node: HTMLElement) => node.querySelector<HTMLElement>(".stack-logo, .character")!;
+  $("[data-picks]").hidden = false; $("[data-now]").hidden = false;
+  let journey: Journey | null = null, step = 0, playing = false, timer = 0, moving: { path: SVGPathElement; from: number; length: number; start: number; done: () => void } | null = null;
+  const centre = (slug: string) => { const box = tile(nodeAt(slug)).getBoundingClientRect(), home = field.getBoundingClientRect(); return { x: box.x - home.x + box.width / 2, y: box.y - home.y + box.height / 2 }; };
+  const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => { const dx = b.x - a.x, dy = b.y - a.y, bend = Math.min(90, Math.hypot(dx, dy) * 0.28); const nx = -dy / (Math.hypot(dx, dy) || 1), ny = dx / (Math.hypot(dx, dy) || 1), side = dx >= 0 ? -1 : 1; return `Q${(a.x + b.x) / 2 + nx * bend * -side} ${(a.y + b.y) / 2 + ny * bend * -side} ${b.x} ${b.y}`; };
+  const place = (x: number, y: number) => { packet.style.transform = `translate(${x}px, ${y}px)`; };
+  const draw = () => { if (!journey) return line.removeAttribute("d"); const points = journey.steps.map(([slug]) => centre(slug)); line.setAttribute("d", points.map((point, index) => (index ? curve(points[index - 1], point) : `M${point.x} ${point.y}`)).join("")); };
+  const arrive = () => {
+    const [slug, says] = journey!.steps[step], node = nodeAt(slug), point = centre(slug);
+    nodes.forEach((other) => other.classList.toggle("here", other === node)); place(point.x, point.y); packet.hidden = true;
+    title.textContent = `${step + 1}. ${node.querySelector(":scope > span:last-child")!.textContent}`; text.textContent = says;
+    const svg = node.querySelector<SVGSVGElement>("svg[data-logo]"); if (svg) characters.get(svg)?.startle(1);
+    // On a phone the map is taller than the screen, so go along with it.
+    const box = node.getBoundingClientRect(); if (box.top < 90 || box.bottom > innerHeight - 210) node.scrollIntoView({ block: "center", behavior: still.matches ? "auto" : "smooth" });
+    clearTimeout(timer); if (playing) { if (step < journey!.steps.length - 1) timer = window.setTimeout(() => go(step + 1), 2200 + says.length * 28); else setPlaying(false, "Again"); }
+  };
+  const go = (to: number) => {
+    if (!journey || to < 0 || to >= journey.steps.length) return; clearTimeout(timer);
+    const from = step; step = to;
+    if (still.matches || from === to || document.hidden) { moving = null; return arrive(); }
+    const a = centre(journey.steps[from][0]), b = centre(journey.steps[to][0]), path = document.createElementNS("http://www.w3.org/2000/svg", "path"); path.setAttribute("d", `M${a.x} ${a.y}${curve(a, b)}`);
+    nodes.forEach((node) => node.classList.remove("here")); place(a.x, a.y); packet.hidden = false; moving = { path, from: 0, length: path.getTotalLength(), start: performance.now(), done: arrive };
+    requestAnimationFrame(fly);
+  };
+  const fly = (now: number) => { if (!moving) return; const t = Math.min(1, (now - moving.start) / Math.max(420, Math.min(950, moving.length * 1.7))), eased = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, point = moving.path.getPointAtLength(moving.length * eased); place(point.x, point.y); if (t < 1) return void requestAnimationFrame(fly); const { done } = moving; moving = null; done(); };
+  const setPlaying = (value: boolean, label = value ? "Pause" : "Play") => { playing = value; play.textContent = label; if (!value) clearTimeout(timer); };
+  const start = (id: string | null) => {
+    journey = journeys.find((candidate) => candidate.id === id) ?? null; moving = null; clearTimeout(timer); step = 0; packet.hidden = true;
+    map.querySelectorAll<HTMLElement>("[data-journey]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.journey === id)));
+    map.classList.toggle("active", Boolean(journey)); field.classList.toggle("on-journey", Boolean(journey)); nodes.forEach((node) => { node.classList.remove("here", "picked"); node.classList.toggle("stop", Boolean(journey?.steps.some(([slug]) => slug === node.dataset.node))); }); steer.hidden = !journey; draw();
+    if (journey) { setPlaying(true); arrive(); }
+  };
+  map.querySelectorAll<HTMLElement>("[data-journey]").forEach((button) => button.addEventListener("click", () => start(button.getAttribute("aria-pressed") === "true" ? null : button.dataset.journey!)));
+  nodes.forEach((node) => node.addEventListener("click", () => {
+    const stop = journey?.steps.findIndex(([slug]) => slug === node.dataset.node) ?? -1; if (stop >= 0) { setPlaying(false); return go(stop); }
+    if (journey) start(null); map.classList.add("active"); nodes.forEach((other) => other.classList.toggle("picked", other === node)); title.textContent = node.querySelector(":scope > span:last-child")!.textContent; text.textContent = node.dataset.use!;
+  }));
+  play.addEventListener("click", () => { if (playing) return setPlaying(false); setPlaying(true); if (step === (journey?.steps.length ?? 0) - 1) { step = 0; arrive(); } else go(step + 1); });
+  $("[data-back]").addEventListener("click", () => { setPlaying(false); go(step - 1); }); $("[data-next]").addEventListener("click", () => { setPlaying(false); go(step + 1); });
+  new ResizeObserver(draw).observe(field);
+  onFrame((dt, now) => { if (journey && !still.matches) line.style.strokeDashoffset = String(-(now * 14) % 11); });
+</script>

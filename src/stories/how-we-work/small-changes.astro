@@ -1,0 +1,28 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 1, title: "Keeping changes small", line: "It's quite hard to review a big change properly. Try finding the same bug in 8 lines and then in 160, and see how long it takes you.", stack: ["github", "python", "react"] };
+---
+<p>If somebody sends you 40 lines, you read all of them. If it's 1,500 lines then you scroll through it, look at the parts that you know, and approve it. We've all done that, and it's how things get through.</p>
+<Exhibit name="small" who="little-person" label="Finding one wrong line in a change of different sizes" start="Somebody here is using the wrong company's data. One line has “!=” where it should be “==”. Can you find it?">
+  <Fragment slot="controls"><button class="x-button x-button--quiet" type="button" data-do="8">8 lines</button><button class="x-button x-button--quiet" type="button" data-do="40">40 lines</button><button class="x-button x-button--quiet" type="button" data-do="160">160 lines</button><span class="x-chip x-code" data-clock>0.0 s</span></Fragment>
+  <div class="code" data-code tabindex="0" role="group" aria-label="The change"></div>
+</Exhibit>
+<p>So we split the work up early and ask for a review while we still remember why we did something. If the person reading it can't keep the whole change in their head then it's probably too big.</p>
+<p>It got more important since agents write most of our code. They're happy to give you 1,500 lines in a few minutes, but reading them takes as long as it always did.</p>
+<style>
+  .code { height: 21rem; overflow-y: auto; padding: 0.6rem 0; border-radius: 14px; background: var(--ink); color: #f5f4fb; } .code :global(button) { display: block; width: 100%; padding: 0.22rem 1rem; border: 0; background: none; color: inherit; font: 450 0.9375rem/1.5 var(--font-code); text-align: left; font-variant-ligatures: none; cursor: pointer; white-space: pre-wrap; overflow-wrap: anywhere; } .code :global(button:hover) { background: #3b2478; } .code :global(button.found) { background: #8fd6ae; color: var(--ink); } .code :global(button.wrong) { background: #6d2b46; }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("small", ({ $, press, say, run, stop }) => {
+    const code = $("[data-code]"), clock = $("[data-clock]"), things = ["report", "survey", "person", "invite", "export", "chart", "group", "score"], verbs = ["load", "check", "send", "count", "save", "show"], times: Record<number, string> = {};
+    const start = (size: number, quiet = false) => {
+      stop(); const bad = Math.floor(size * (0.35 + Math.random() * 0.5)); clock.textContent = "0.0 s"; let tries = 0; const began = performance.now(); let over = false;
+      code.replaceChildren(...Array.from({ length: size }, (_, index) => { const line = document.createElement("button"), thing = things[(index * 5 + size) % 8], verb = verbs[(index * 7) % 6]; line.type = "button"; line.textContent = `if user.company ${index === bad ? "!=" : "=="} ${thing}.company: ${verb}(${thing})`;
+        line.addEventListener("click", () => { if (over) return; if (index === bad) { over = true; stop(); line.className = "found"; const took = `${((performance.now() - began) / 1000).toFixed(1)} s`; clock.textContent = took; times[size] = took; const all = Object.entries(times).map(([lines, time]) => `${time} for ${lines} lines`).join(", "); say(`Found it. ${all}.${size < 160 ? " Now try a bigger one." : " And you knew exactly what to look for, that's not how it is in a real review."}`, line); } else { line.className = "wrong"; if (++tries === 3) say("Not that one either. This is what it feels like to be me.", line); } }); return line; }));
+      code.scrollTop = 0; if (quiet) return; say(size === 8 ? "Off you go." : size === 40 ? "Same bug, 40 lines this time." : "160 lines. Most of our big changes are a lot longer than this one.", code);
+      run(async (wait) => { while (!over) { clock.textContent = `${((performance.now() - began) / 1000).toFixed(1)} s`; await wait(100); if (performance.now() - began > 90000) { say("It's okay, that's usually when people press approve.", code); break; } } });
+    };
+    for (const size of [8, 40, 160]) press(String(size), () => start(size)); start(8, true);
+  });
+</script>

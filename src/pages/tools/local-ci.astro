@@ -8,10 +8,6 @@ import Cast from "../../components/Cast.astro";
   <p>With local-ci each repo has its checks in a <code>.local-ci.toml</code>. You run them on your own machine and the result goes to GitHub as a normal commit status. We only use hosted CI for deployments now, so our CI bill is pretty much zero.</p>
   <div class="wide"><Cast name="local-ci" label="Running local-ci on a small demo repository, then running it again" poster={11} caption="The first run goes through all the checks, and the second one reuses the result because nothing has changed." /></div>
 
-  <h2>How it tests a commit</h2>
-  <p>The obvious problem with running CI on a laptop is that something can pass only because of what's in your working folder. So local-ci takes a snapshot and tests that instead, which also means you can keep editing or switch branches while it's running. It posts the status only if the commit on GitHub is still the one it tested.</p>
-  <p>If the same files have already passed on another branch or in another worktree, it reuses that result instead of running everything again.</p>
-
   <h2>The config</h2>
   <p>There's nothing in local-ci that's specific to Django, pytest or npm. Each step is a command that either passes or fails, so a full config looks like this:</p>
   <pre tabindex="0"><code>version = 1

@@ -1,4 +1,7 @@
 ---
+import PostArt from "../../components/PostArt.astro";
+import StoryList from "../../components/StoryList.astro";
+import { storiesOf } from "../../data/stories";
 // Original posts and reposts in one list. Reposts always say where they came from.
 import PageLayout from "../../layouts/PageLayout.astro";
 import { formatEditorialDate } from "../../utils/format-date";
@@ -8,9 +11,10 @@ import { getPublishedBlogPosts } from "../../utils/blog-posts";
 const posts = await getPublishedBlogPosts();
 const featured = pickFeaturedBlogPost(posts);
 const rest = posts.filter((post) => post.id !== featured?.id);
-const hrefOf = (post: (typeof posts)[number]) => `/blog/${(post.data.slug ?? post.id).replace(/\.md$/, "")}`;
+const slugOf = (post: (typeof posts)[number]) => (post.data.slug ?? post.id).replace(/\.md$/, "");
+const hrefOf = (post: (typeof posts)[number]) => `/blog/${slugOf(post)}`;
 ---
-<PageLayout title="Writing" description="What we learnt building software and tools at Diversio, written by the people who did it. Original posts and reposts from our own blogs." ogImage="/og/blog-index.png" socialImageAlt="Writing from Diversio Engineering" currentNav="blog">
+<PageLayout title="Writing" description="What we learnt building software and tools at Diversio, written by the people who did it. Original posts and reposts from our own blogs." card={{ tone: "ink" }} socialImageAlt="Writing from Diversio Engineering" currentNav="blog">
   <header class="wrap head">
     <h1>Writing</h1>
     <p>Mostly about things we've built and what we got wrong while building them. These were first published on ashwch.com, and each one links to the full post there.</p>
@@ -19,45 +23,49 @@ const hrefOf = (post: (typeof posts)[number]) => `/blog/${(post.data.slug ?? pos
   {featured && (
     <article class="featured on-ink">
       <div class="wrap">
-        <time datetime={featured.data.publishDate.toISOString()}>{formatEditorialDate(featured.data.publishDate, "long")}</time>
-        <h2 class="featured-post-title"><a href={hrefOf(featured)}>{featured.data.title}</a></h2>
-        <p class="summary">{featured.data.summary}</p>
-        <p class="by">By <a href={getAuthorHref(featured.data.author.name)}>{featured.data.author.name}</a>{featured.data.sourceSiteName && `, from ${featured.data.sourceSiteName}`}</p>
+        <div>
+          <time datetime={featured.data.publishDate.toISOString()}>{formatEditorialDate(featured.data.publishDate, "long")}</time>
+          <h2 class="featured-post-title"><a href={hrefOf(featured)}>{featured.data.title}</a></h2>
+          <p class="summary">{featured.data.summary}</p>
+          <p class="by">By <a href={getAuthorHref(featured.data.author.name)}>{featured.data.author.name}</a>{featured.data.sourceSiteName && `, from ${featured.data.sourceSiteName}`}</p>
+        </div>
+        <a class="cover" href={hrefOf(featured)} tabindex="-1" aria-hidden="true"><PostArt slug={slugOf(featured)} /></a>
       </div>
     </article>
   )}
   <div class="wrap list">
     {rest.map((post) => (
       <article>
-        <time datetime={post.data.publishDate.toISOString()}>{formatEditorialDate(post.data.publishDate, "short")}</time>
-        <div>
-          <h2><a href={hrefOf(post)}>{post.data.title}</a></h2>
-          <p class="summary">{post.data.summary}</p>
-          <p class="by">By <a href={getAuthorHref(post.data.author.name)}>{post.data.author.name}</a>{post.data.sourceSiteName && `, from ${post.data.sourceSiteName}`}</p>
-        </div>
+        <a class="cover" href={hrefOf(post)} tabindex="-1" aria-hidden="true"><PostArt slug={slugOf(post)} /></a>
+        <h2><a href={hrefOf(post)}>{post.data.title}</a></h2>
+        <p class="summary">{post.data.summary}</p>
+        <p class="by">By <a href={getAuthorHref(post.data.author.name)}>{post.data.author.name}</a>, <time datetime={post.data.publishDate.toISOString()}>{formatEditorialDate(post.data.publishDate, "short")}</time></p>
       </article>
     ))}
   </div>
+  <section class="mist" aria-labelledby="stories"><div class="wrap">
+    <h2 id="stories">Shorter ones you can play with</h2>
+    <p>These live next to the thing they're about, and each one has something in it that you can break.</p>
+    <StoryList stories={storiesOf("systems")} />
+    <p>There are more about <a href="/how-we-work#inside">how we work</a> and <a href="/tools">inside our tools</a>.</p>
+  </div></section>
 </PageLayout>
 <style>
   .head { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(2rem, 1rem + 2vw, 3.5rem); }
   h1 { font-size: clamp(3rem, 2rem + 5vw, 5.5rem); line-height: 1; letter-spacing: -0.035em; font-weight: 700; margin-bottom: 1.25rem; }
   .head p { max-width: 40rem; font-size: 1.25rem; line-height: 1.55; color: var(--color-text-secondary); }
   .featured { padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
-  .featured h2 { max-width: 20ch; margin: 0.75rem 0 1rem; font-size: clamp(2rem, 1.2rem + 3.2vw, 3.75rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
+  .featured .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 2rem clamp(2rem, 5vw, 5rem); align-items: center; }
+  .featured h2 { margin: 0.75rem 0 1rem; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
   .featured h2 a { color: var(--paper) !important; }
-  .featured h2 a:hover { text-decoration: underline; text-decoration-color: var(--tangerine); text-underline-offset: 0.12em; }
-  .featured .summary { max-width: 44rem; font-size: 1.125rem; }
-  .list { padding-block: 1.5rem var(--space-3xl); }
-  .list article { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.35rem 1.5rem; padding: 2rem 0; border-top: var(--border-hairline); }
-  .list article:first-child { border-top: 0; }
-  .list h2 { font-size: 1.6rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
-  .list h2 a { color: var(--ink); }
-  .list h2 a:hover { color: var(--purple); text-decoration: underline; text-underline-offset: 0.15em; }
-  .list .summary { max-width: 46rem; margin-top: 0.4rem; line-height: 1.65; color: var(--color-text-secondary); }
-  time { padding-top: 0.4rem; font-size: 0.9375rem; color: var(--color-text-muted); }
-  .featured time { color: #cfc7ea; }
-  .by { margin-top: 0.6rem; font-size: 0.9375rem; }
-  .by a { text-decoration: underline; text-underline-offset: 0.2em; }
-  @media (max-width: 700px) { .list article { grid-template-columns: 1fr; } }
+  h2 a:hover { text-decoration: underline; text-decoration-color: var(--tangerine); text-underline-offset: 0.12em; }
+  .featured .summary { font-size: 1.125rem; } .featured time { color: #cfc7ea; }
+  .cover { display: block; } .mist p a { text-decoration: underline; text-underline-offset: 0.2em; } .mist .wrap > p:last-child { margin-top: 2rem; }
+  @media (min-width: 761px) { .list article:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; column-gap: clamp(2rem, 5vw, 4.5rem); align-content: center; } .list article:last-child:nth-child(odd) .cover { grid-row: 1 / 4; } }
+  .list { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem clamp(2rem, 5vw, 4.5rem); padding-block: var(--space-3xl); }
+  .list h2 { margin-top: 1.25rem; font-size: 1.6rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; text-wrap: balance; } .list h2 a { color: var(--ink); }
+  .list .summary { margin-top: 0.5rem; line-height: 1.6; color: var(--color-text-secondary); }
+  .by { margin-top: 0.6rem; font-size: 0.9375rem; } .by a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .mist { padding-block: var(--space-3xl); background: var(--mist); } .mist h2 { font-size: var(--text-headline-lg); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; } .mist p { max-width: 42rem; margin-top: 0.75rem; font-size: 1.125rem; }
+  @media (max-width: 760px) { .featured .wrap, .list { grid-template-columns: 1fr; } .featured .cover { grid-row: 1; } }
 </style>

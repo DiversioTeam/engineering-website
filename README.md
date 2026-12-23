@@ -51,9 +51,9 @@ engineering-website/
 ├── src/components/         Shared UI
 ├── src/layouts/            Page shells
 ├── src/utils/              Blog, metrics, OG, and content helpers
-├── public/                 Static assets, redirects, generated OG images
+├── public/                 Static assets and redirects
 ├── docs/                   Maintainer and harness docs
-├── scripts/                ASM checkout + OG generation helpers
+├── scripts/                ASM checkout, share pictures, build checks
 ├── .github/workflows/      Validate + deploy pipelines
 ├── site.config.mjs         Site identity, routes, nav, GitHub links
 └── agent-skills-source.ref Default ASM SHA for builds
@@ -78,7 +78,7 @@ See `docs/architecture/overview.md` for the full architecture map and
 
 - Local and CI builds both require an ASM checkout plus a copied `marketplace.json`.
 - The main verification command is `npm run build`.
-- Social cards are regenerated with `uv run --with pillow python scripts/generate-og-images.py`.
+- Share pictures are drawn for every page during the build (`scripts/social-cards.mjs`).
 - CI validates builds in `.github/workflows/validate-website.yml`.
 - Cloudflare preview and production deploys run from `.github/workflows/deploy-website-cloudflare-pages.yml`.
 
@@ -89,7 +89,7 @@ See `docs/architecture/overview.md` for the full architecture map and
 - `docs/local-dev.md` — first-time setup
 - `docs/architecture/overview.md` — split-repo model, boundaries, and core flows
 - `docs/quality/gates.md` — build gates, CI jobs, and common failures
-- `docs/runbooks/development.md` — everyday workflows, OG generation, ASM pinning
+- `docs/runbooks/development.md` — everyday workflows, share pictures, ASM pinning
 - `docs/runbooks/blog-authoring.md` — post schemas, draft review URLs, scheduled posts
 - `docs/route-ownership.md` — exact route and workflow ownership
 - `docs/content-governance.md` — content scope and source-of-truth rules

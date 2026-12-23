@@ -1,0 +1,61 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 1, title: "Picking ports for every worktree", line: "Each worktree gets its ports from a hash of its name. That works fine until two of them land on the same ones, which happens a lot earlier than you'd think." };
+---
+<p>Six of our services need a port, and every worktree runs its own copy of all six. We didn't want a file somewhere saying which worktree has which ports, because then every script has to read it and something will forget to clean it up.</p>
+<p>So the ports come from the worktree's name. We hash the name, that picks one of 1,000 blocks, and each block has 20 ports in it. The same worktree gets the same ports every time without anyone having to remember anything.</p>
+<Exhibit name="ports" who="dev-center" label="Adding worktrees to a grid of 1,000 port blocks" start="Each square is a block of 20 ports. Add a few worktrees and see where they land.">
+  <Fragment slot="controls">
+    <button class="x-button" type="button" data-do="one">Add a worktree</button>
+    <button class="x-button x-button--quiet" type="button" data-do="ten">Add ten</button>
+    <button class="x-button x-button--quiet" type="button" data-do="clear">Start over</button>
+  </Fragment>
+  <canvas data-grid width="1000" height="400" role="img" aria-label="A grid of 1,000 port blocks"></canvas>
+  <p class="count"><strong data-count>0 worktrees</strong> <span data-chance>With 35 of them, there's a 45% chance that at least two want the same block.</span></p>
+</Exhibit>
+<p>With 1,000 blocks it feels like two worktrees should never meet. But it's the birthday problem, and with the 35 worktrees that one of us had it's already close to a coin toss.</p>
+<p>So the hash is only where we start looking. If something is already using that block, Dev Center moves on to the next one until it finds a free one, and it checks by actually opening the ports, on both IPv4 and IPv6. You never see any of this because you use a name like <code>api.fix-login.localhost</code>, and that always points to wherever the service ended up.</p>
+<style>
+  canvas { display: block; width: 100%; height: auto; border-radius: 12px; background: #fff; }
+  .count { margin: 0.9rem 0 0; }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("ports", ({ $, press, say, run }) => {
+    const canvas = $<HTMLCanvasElement>("[data-grid]" ) as unknown as HTMLCanvasElement, pen = canvas.getContext("2d")!;
+    const verbs = ["fix", "add", "try", "drop", "speed-up", "move", "retry", "split"], things = ["login", "export", "charts", "search", "filters", "emails", "imports", "settings", "tables", "invites", "reports", "caching"];
+    const colours = ["#5b34e9", "#e5a93b", "#36b37e", "#4c9aff", "#e67fb9", "#ff8b61"];
+    let taken = new Map<number, string>(), names = 0;
+    const columns = 50, cell = 20;
+    const draw = (block: number, colour: string, grow = 1) => {
+      const x = (block % columns) * cell, y = Math.floor(block / columns) * cell, size = (cell - 4) * grow;
+      pen.clearRect(x, y, cell, cell); pen.fillStyle = colour; pen.beginPath(); pen.roundRect(x + (cell - size) / 2, y + (cell - size) / 2, size, size, 4); pen.fill();
+    };
+    const clear = () => { taken = new Map(); names = 0; pen.clearRect(0, 0, 1000, 400); for (let block = 0; block < 1000; block++) draw(block, "#ecebf9"); };
+    const hash = async (name: string) => {
+      if (!crypto.subtle) return [...name].reduce((sum, letter) => (Math.imul(sum, 31) + letter.charCodeAt(0)) >>> 0, 7);
+      return new DataView(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(name))).getUint32(0);
+    };
+    const count = () => {
+      const n = taken.size, chance = 1 - Array.from({ length: n }, (_, i) => 1 - i / 1000).reduce((a, b) => a * b, 1);
+      $("[data-count]").textContent = `${n} worktree${n === 1 ? "" : "s"}.`;
+      $("[data-chance]").textContent = n < 2 ? "With 35 of them, there's a 45% chance that at least two want the same block." : `The chance that at least two of them wanted the same block is ${Math.round(chance * 100)}%.`;
+    };
+    const add = async (wait: (ms: number) => Promise<void>, quick: boolean) => {
+      const name = `${verbs[names % 8]}-${things[Math.floor(names / 8 + names) % 12]}${names > 95 ? `-${names}` : ""}`; names++;
+      const wanted = (await hash(name + Math.floor(Math.random() * 1e6))) % 1000;
+      let block = wanted;
+      while (taken.has(block)) { draw(block, "#db1510"); await wait(quick ? 260 : 700); draw(block, colours[block % 6]); block = (block + 1) % 1000; }
+      const other = taken.get(wanted);
+      taken.set(block, name); count();
+      for (const grow of [0.4, 1.2, 1]) { draw(block, colours[block % 6], grow); await wait(quick ? 24 : 60); }
+      if (other) say(`${name} wanted block ${wanted}, but ${other} is already there. So it moved up to block ${block} and got ports ${10000 + block * 20} to ${10019 + block * 20}.`, canvas);
+      else if (!quick) say(`${name} hashes to block ${block}, so it gets ports ${10000 + block * 20} to ${10019 + block * 20}. It'll get the same ones tomorrow.`, canvas);
+      return Boolean(other);
+    };
+    clear();
+    press("one", () => run(async (wait) => { await add(wait, false); }));
+    press("ten", () => run(async (wait) => { let met = false; for (let i = 0; i < 10; i++) met = (await add(wait, true)) || met; if (!met) say(`Ten more, and nobody had to move this time. Add a few more and somebody will.`, canvas); }));
+    press("clear", () => run(async () => { clear(); count(); $("[data-count]").textContent = "0 worktrees"; say("All 1,000 blocks are free again."); }));
+  });
+</script>

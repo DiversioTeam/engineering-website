@@ -1,4 +1,5 @@
 ---
+import { skillLines } from "../../data/skill-lines";
 // Pi package detail pages are intentionally extension-first.
 //
 // The older marketplace package pages are useful summaries, but they are too
@@ -8,7 +9,6 @@ import DocsLayout from "../../layouts/DocsLayout.astro";
 import Tag from "../../components/Tag.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
 import DataTable from "../../components/DataTable.astro";
-import { getGeneratedOgImage } from "../../utils/og-image";
 import { piPackageDocs } from "../../data/site-docs";
 
 export function getStaticPaths() {
@@ -20,10 +20,6 @@ export function getStaticPaths() {
 
 const { pkg } = Astro.props;
 
-// Pi pages are especially likely to be shared in chat while someone is
-// discussing one specific package. Use a package-specific OG image when it
-// exists so the preview matches the exact Pi extension being linked.
-const ogImage = getGeneratedOgImage(`/og/pi-${pkg.name}.png`, "/og/pi-package-default.png");
 const sidebarItems = [
   { label: "Overview", href: "#overview", active: true },
   ...(pkg.packagedSkills.length > 0 ? [{ label: "Packaged Skills", href: "#packaged-skills" }] : []),
@@ -40,7 +36,7 @@ const sidebarItems = [
 <DocsLayout
   title={`${pkg.title} for Pi`}
   description={pkg.description}
-  ogImage={ogImage}
+  card={{ label: "Pi package", ...(skillLines[pkg.name] && { line: skillLines[pkg.name] }), characters: ["pi-cmux"], tone: "sand" }}
   socialImageAlt={`${pkg.title} social preview`}
   packageName={pkg.name}
   packageVersion={pkg.version}

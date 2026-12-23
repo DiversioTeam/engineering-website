@@ -16,9 +16,9 @@ system shape, boundaries, and the main code paths.
 - `src/content/blog/`
   - Local markdown posts and repost metadata.
 - `public/`
-  - Static assets, redirects, and generated OG images.
+  - Static assets, and redirects.
 - `scripts/`
-  - Local helpers for ASM checkout and OG regeneration.
+  - Local helpers for ASM checkout, share pictures and build checks.
 - `.github/workflows/`
   - Read-only validation plus preview/production deployment.
 
@@ -105,13 +105,6 @@ The two main resolvers are intentionally similar but not byte-for-byte identical
   4. `../agent-skills-marketplace`
   5. `../vendor/agent-skills-marketplace`
   6. `vendor/agent-skills-marketplace`
-- `scripts/generate-og-images.py` checks:
-  1. `AGENT_SKILLS_REPO_DIR`
-  2. `../`
-  3. `../agent-skills-marketplace`
-  4. `../vendor/agent-skills-marketplace`
-  5. `vendor/agent-skills-marketplace`
-
 In normal local development, the expected path is still
 `../agent-skills-marketplace`. CI uses `vendor/agent-skills-marketplace`.
 
@@ -119,9 +112,9 @@ In normal local development, the expected path is still
 
 - `src/data/site-docs.ts` — ASM extraction and source-repo resolution
 - `src/utils/blog-posts.ts` — featured-post validation and blog collection loading
-- `src/utils/og-image.ts` — route-to-OG-image lookup and fallbacks
+- `src/data/stories.ts` — finds the engineering stories in `src/stories/`
 - `src/content.config.ts` — blog schema and repost validation
-- `scripts/generate-og-images.py` — static social-card generation
+- `scripts/social-cards.mjs` — draws a share picture for every page during the build
 - `.github/workflows/validate-website.yml` — read-only build gate
 - `.github/workflows/deploy-website-cloudflare-pages.yml` — preview + production deploy
 

@@ -1,0 +1,33 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 4, title: "When the same problem keeps coming up", line: "Most of our tools started with somebody complaining about the same thing again. First it's an answer in Slack, then a line in a doc, and sometimes it ends up being a tool.", stack: ["slack", "github", "claude-code"] };
+---
+<p>The first time somebody asks how to get the database running, you just answer them. That's fine. By the fifth time you should probably wonder why everyone has to ask.</p>
+<Exhibit name="again" who="courage" label="A complaint that keeps coming back until there's a tool for it" start="Go on, complain about something. The database isn't starting again, for example.">
+  <Fragment slot="controls"><button class="x-button" type="button" data-do="complain">“It isn't starting again”</button><button class="x-button x-button--quiet" type="button" data-do="reset">Start over</button></Fragment>
+  <div class="shelf"><div class="wall" data-wall></div><div class="made" data-made><p class="x-quiet">Nothing here yet.</p></div></div>
+</Exhibit>
+<p>There's no rule for when to do what. Usually a line in a doc is enough. If people don't find the doc then maybe the error message should say it. And if it's something that everyone has to do all the time, and it's easy to get wrong, then it's worth building something.</p>
+<p>That's how just dev started, with one command to start everything. We kept adding to it for eight months until it was holding us back, and then we built Dev Center. Naboo came from having to ask who still has to review what, and rextop from machines that kept running out of memory.</p>
+<p>The same goes for mistakes. When we find one in a review, we try to turn it into a check, so the next person doesn't have to remember it.</p>
+<style>
+  .wall:empty::before { content: "A quiet Monday morning, everything works."; color: var(--color-text-muted); }
+  .shelf { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr); gap: 1rem; } .wall { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.5rem; min-height: 13rem; padding: 1rem; border-radius: 14px; background: #fff; } .wall :global(.x-chip) { background: var(--mist); } .made { display: grid; place-items: center; align-content: end; gap: 0.4rem; padding: 1rem; border-radius: 14px; background: #cfcaf5; text-align: center; font-weight: 600; } .made :global(svg) { width: 10rem; } .made p { margin: 0; } @media (max-width: 640px) { .shelf { grid-template-columns: 1fr; } .made { min-height: 12rem; } }
+</style>
+<script>
+  import { adopt } from "../../scripts/alive";
+  import { toy, visitor } from "../../scripts/toy";
+  toy("again", ({ $, press, say }) => {
+    const wall = $("[data-wall]"), made = $("[data-made]"); let count = 0;
+    const moans = ["It isn't starting again", "Which port was it?", "It works on my machine", "Is it Redis this time?", "How do I get the data?", "It worked yesterday", "Did someone change something?", "Mine is broken too"];
+    const put = (text: string, tool?: string) => { made.replaceChildren(); if (tool) { const svg = visitor(tool), box = document.createElement("div"); box.className = "x-pop"; box.append(svg); made.append(box); adopt(svg, made).startle(1.2); } const line = document.createElement("p"); line.textContent = text; line.className = "x-pop"; made.append(line); };
+    press("complain", (button) => {
+      const chip = document.createElement("span"); chip.className = "x-chip x-pop"; chip.textContent = moans[count % 8]; wall.append(chip); count++;
+      if (count === 1) return say("Restart it and try again, that usually helps.", chip); if (count === 2) return say("Same answer as before, I'll just copy it.", chip);
+      if (count === 3) { put("A line in the README"); return say("Third time, so it's in the README now.", made); } if (count === 4) return say("Did you see the README? …Okay, nobody reads the README.", chip);
+      if (count === 5) { put("just dev", "just-dev"); return say("Fine, here's one command that starts all of it.", made); } if (count === 6) return say("It works, but only for one branch at a time. And there's an agent in the other one.", chip); if (count === 7) return say("I think we need something better than a script.", chip);
+      put("Dev Center", "dev-center"); say("And that's more or less how we got Dev Center. It took us a bit longer than eight clicks.", made); (button as HTMLButtonElement).disabled = true;
+    });
+    press("reset", () => { count = 0; wall.replaceChildren(); made.innerHTML = '<p class="x-quiet">Nothing here yet.</p>'; $("[data-do=complain]").removeAttribute("disabled"); say("Clean slate. Give it a week."); });
+  });
+</script>

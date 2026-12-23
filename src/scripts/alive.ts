@@ -364,15 +364,29 @@ const watcher = new IntersectionObserver((entries) => {
   run();
 }, { rootMargin: "80px" });
 
-for (const svg of document.querySelectorAll<SVGSVGElement>("svg[data-logo]")) {
+/** Bring a logo on the page to life. `host` is what you poke. */
+export const adopt = (svg: SVGSVGElement, host: Element = svg.closest("a, li, [data-poke]") ?? svg) => {
   const character = new Character(svg);
   characters.set(svg, character);
   watcher.observe(svg);
-  const host = svg.closest<HTMLElement>("a, li, [data-poke]") ?? svg;
   host.addEventListener("pointerenter", () => character.startle(0.7));
   host.addEventListener("pointerdown", () => character.startle(1.2));
   host.addEventListener("focusin", (event) => { if ((event.target as HTMLElement).matches(":focus-visible")) character.startle(0.7); });
-}
+  return character;
+};
+document.querySelectorAll<SVGSVGElement>("svg[data-logo]").forEach((svg) => adopt(svg));
+
+let copies = 0;
+/** A second living copy of a logo that is already on the page (they all stand in the footer). */
+export const copyOf = (name: string) => {
+  const original = document.querySelector<SVGSVGElement>(`.crowd svg[data-logo="${name}"]`)!;
+  const box = document.createElement("template");
+  const id = `copy${++copies}`;
+  box.innerHTML = original.outerHTML.replace(/\blogo\d+-/g, `${id}-`);
+  const svg = box.content.querySelector("svg")!;
+  svg.querySelectorAll<SVGElement>(".who, .eyes, .gaze").forEach((el) => { el.style.transform = ""; });
+  return svg;
+};
 addEventListener("pointermove", (event) => {
   if (event.pointerType === "touch") return;
   const moved = Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y);

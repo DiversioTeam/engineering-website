@@ -16,7 +16,6 @@ for (const slug of pages) {
   const page = read(`tools/${slug}/index.html`);
   assert.equal([...page.matchAll(/<h1\b/g)].length, 1, `${slug}: one page heading`);
   assert.ok(index.includes(`href="/tools/${slug}/"`), `${slug}: listed on /tools`);
-  assert.ok(page.includes(`/og/tools-${slug}.png`) && exists(`/og/tools-${slug}.png`), `${slug}: has its own social image`);
   assert.doesNotMatch(page, privatePlaces, slug);
   for (const [, tag] of page.matchAll(/<video\b([^>]*)>/g)) {
     assert.match(tag, /controls/); assert.match(tag, /preload="none"/); assert.doesNotMatch(tag, /autoplay/);
@@ -24,6 +23,14 @@ for (const slug of pages) {
   for (const [, href] of page.matchAll(/(?:src|poster|data-cast|data-cast-phone)="(\/(?:media|casts)\/[^"]+)"/g)) assert.ok(exists(href), `${slug}: ${href} is missing`);
 }
 assert.doesNotMatch(index, privatePlaces);
+// The same goes for the engineering stories, wherever they live.
+const stories = readdirSync(new URL("../src/stories/", import.meta.url), { recursive: true }).filter((file) => file.endsWith(".astro")).map((file) => file.replace(".astro", "")).map((file) => (/^(systems|how-we-work)\//.test(file) ? file : file.startsWith("agent-skills/") ? file.replace("agent-skills", "agentic-tools") : `tools/${file}`));
+for (const story of stories) {
+  const page = read(`${story}/index.html`);
+  assert.doesNotMatch(page, privatePlaces, story);
+  assert.match(page, /data-share/, `${story}: can be shared`);
+  assert.match(page, /class="exhibit/, `${story}: has something to try`);
+}
 for (const slug of ["dev-center", "courage", "little-person"]) assert.match(read(`tools/${slug}/index.html`), /private/i, `${slug}: says it is not public`);
 for (const slug of ["courage", "little-person"]) assert.match(read(`tools/${slug}/index.html`), /This one is made up/, `${slug}: says its example is invented`);
 
@@ -69,4 +76,4 @@ assert.match(blogIndex, /<h2 class="featured-post-title"[^>]*><a href="\/blog\/a
 const repost = read("blog/all-tools-should-now-have-two-users/index.html");
 assert.match(repost, /<link\b[^>]*rel="canonical"[^>]*href="https:\/\/ashwch\.com\/all-tools-should-now-have-two-users\.html"/);
 assert.match(repost, /Originally published/);
-console.log(`Tools: ${pages.length} pages, private boundaries kept, recordings clean, no broken links.`);
+console.log(`Tools: ${pages.length} pages and ${stories.length} stories, private boundaries kept, recordings clean, no broken links.`);

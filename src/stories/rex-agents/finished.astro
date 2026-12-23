@@ -1,0 +1,31 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 3, title: "Finding out when an agent is done", line: "An agent that has stopped printing might be done, or thinking, or waiting for you to approve something. So we read its session log instead of the screen." };
+const log = [["user", "Did you check the login flow? [req 8c1f]"], ["text", "Let me look at the tests first."], ["tool", "runs: pytest tests/login"], ["quiet", "(nothing for 40 seconds)"], ["text", "They pass. One more thing to check."], ["tool", "asks a subagent to read the session code"], ["quiet", "(nothing for 25 seconds)"], ["done", "Yes. An expired session goes back to the login page, and there's a test for it."]] as const;
+---
+<p>When you ask another agent something, you want to know when it has answered. It's tempting to wait until its screen stops moving. But it could be running tests, or it's waiting for a subagent, or for somebody to approve a command.</p>
+<Exhibit name="finished" who="rex-agents" label="An agent's session, one line at a time" start="Go through the session line by line, and press the button when you think it's done.">
+  <Fragment slot="controls"><button class="x-button x-button--quiet" type="button" data-do="next">Next line</button><button class="x-button" type="button" data-do="done">It's done</button><button class="x-button x-button--quiet" type="button" data-do="again">Start again</button></Fragment>
+  <ol class="log x-code" role="list" data-log>{log.map(([kind, text], index) => <li data-kind={kind} hidden={index > 0}><span>{text}</span><em class="x-chip" hidden></em></li>)}</ol>
+</Exhibit>
+<p>All four agents keep a log of the session on your disk, so we read that. Every question we send has a random id in it, which means we can find our own question even if you've asked something else in the meantime. Then we look for the end of that turn, and of course they all write it down differently.</p>
+<ul>
+  <li><strong>Claude Code</strong> says why it stopped. If it stopped to run a tool then it isn't done yet.</li>
+  <li><strong>Codex</strong> writes an event when the task is complete.</li>
+  <li><strong>Antigravity</strong> marks the step as done, but it can still have subagents working, so we check for those too.</li>
+  <li><strong>Pi</strong> lets you go back and take another direction, so its log is a tree. We have to follow the branch you're on.</li>
+</ul>
+<p>These are private formats and they do change. Claude started wrapping pasted text in a tag at some point, and we didn't recognise our own questions anymore, so finished answers just timed out. When you only want to know what an agent has been up to, <code>peek</code> reads the same logs and doesn't type anything at all.</p>
+<style>
+  .log { display: grid; gap: 0.45rem; min-height: 21rem; align-content: start; padding: 1rem !important; margin: 0 !important; border-radius: 14px; background: var(--ink); color: #f5f4fb; list-style: none; } li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.35rem 1rem; margin: 0 !important; } li[hidden], em[hidden] { display: none; } li[data-kind="user"] { color: var(--tangerine); } li[data-kind="tool"] { color: #cdbcff; } li[data-kind="quiet"] { color: #b4aad6; } em { font: 500 0.875rem/1.35 var(--font-body); }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("finished", ({ $$, press, say }) => {
+    const lines = $$("[data-log] li"); let at = 0;
+    const why: Record<string, string> = { user: "That's only our question. It hasn't said anything yet.", text: "It said something, but the log says that it stopped to use a tool. More is coming.", tool: "It's still running that, so no.", quiet: "It looks done, doesn't it? It's only waiting for something, and nothing in the log says that the turn is over." };
+    press("next", () => { if (at < lines.length - 1) { lines[++at].hidden = false; lines[at].classList.add("x-pop"); if (at === lines.length - 1) say("Hmm, is that it now?", lines[at]); } else say("There's nothing more in the log.", lines[at]); });
+    press("done", () => { const line = lines[at], kind = line.dataset.kind!, badge = line.querySelector("em")!; badge.hidden = false; badge.className = "x-chip x-pop"; badge.dataset.is = kind === "done" ? "ok" : "bad"; badge.textContent = kind === "done" ? "end of turn" : "not yet"; say(kind === "done" ? "Yep, the log says that the turn has ended and there are no subagents left. That last part is the answer." : why[kind], line); });
+    press("again", () => { at = 0; lines.forEach((line, index) => { line.hidden = index > 0; line.querySelector("em")!.hidden = true; }); say("Back to the question.", lines[0]); });
+  });
+</script>

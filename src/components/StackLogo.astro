@@ -1,0 +1,13 @@
+---
+// One technology's logo on a white tile, so marks with very different shapes line up.
+import { existsSync } from "node:fs";
+export interface Props { slug: string; name?: string; size?: string }
+const { slug, name = "", size = "3rem" } = Astro.props;
+const type = ["svg", "png"].find((ending) => existsSync(`public/logos/stack/${slug}.${ending}`));
+if (!type) throw new Error(`No logo for "${slug}" in public/logos/stack.`);
+---
+<span class="stack-logo" style={`--tile:${size}`}><img src={`/logos/stack/${slug}.${type}`} alt={name} width="48" height="48" loading="lazy" decoding="async" /></span>
+<style is:global>
+  .stack-logo { display: inline-grid; place-items: center; flex: none; width: var(--tile); height: var(--tile); border-radius: 24%; background: #fff; box-shadow: 0 0 0 1px rgba(35, 16, 82, 0.1), 0 2px 5px rgba(35, 16, 82, 0.1); }
+  .stack-logo img { width: 62%; height: 62%; object-fit: contain; }
+</style>

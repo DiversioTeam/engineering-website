@@ -1,0 +1,50 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 3, title: "Running checks at the same time", line: "Running steps in parallel was the easy part. Making sure that a failure is never hidden by something else that passed took a bit longer." };
+const steps = [["install", 3, ""], ["lint", 2, "install"], ["types", 4, "install"], ["tests", 6, "install"], ["build", 3, "types"], ["docs", 2, ""]] as const;
+---
+<p>A lot of checks don't depend on each other, so there's no reason to wait for the linter before starting the tests. In local-ci each step can say what it needs, and everything else runs as soon as there's room for it.</p>
+<Exhibit name="parallel" who="local-ci" label="Steps running with one or more workers" start="Choose how many can run together, and what fails.">
+  <Fragment slot="controls">
+    <fieldset class="x-choice"><legend>Together</legend><label><input type="radio" name="parallel-room" value="1" checked /><span>1</span></label><label><input type="radio" name="parallel-room" value="2" /><span>2</span></label><label><input type="radio" name="parallel-room" value="4" /><span>4</span></label></fieldset>
+    <label class="x-switch"><input type="checkbox" name="parallel-fail" value="on" />Break the types</label>
+    <button class="x-button" type="button" data-do="go">Run them</button>
+  </Fragment>
+  <div class="board" data-board>
+    {steps.map(([name, length, needs]) => <><p class="x-code">{name}{needs && <small>needs {needs}</small>}</p><div class="track"><span class="x-chip" data-step={name} data-length={length} data-needs={needs} hidden></span></div></>)}
+  </div>
+  <p class="end"><span class="x-chip" data-end>not started</span> <span class="x-quiet" data-clock></span></p>
+</Exhibit>
+<p>When we turned this on, the checks for two of our bigger repos went from 223 seconds to 109, and from 255 to 165.</p>
+<p>With a few things running together it's quite easy to end up with a result that isn't true. So the workers only run commands and write their own logs, and a single scheduler decides what happens next and talks to GitHub. If two steps report to the same status on GitHub then the worse one wins, otherwise a check that finishes late and passes would cover up the one that had failed.</p>
+<p>It also made typos dangerous. If you write <code>need</code> instead of <code>needs</code> then the step still works, it just doesn't wait for anything anymore, and you only find out on the day it matters. So local-ci refuses to run with a field that it doesn't know.</p>
+<style>
+  .board { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 1.1rem; align-items: center; } .board p { margin: 0; font-weight: 600; } small { display: block; font: 400 0.8125rem/1.2 var(--font-body); color: var(--color-text-muted); }
+  .track { position: relative; height: 2.6rem; border-radius: 10px; background: #fff; overflow: hidden; } .track .x-chip { position: absolute; top: 0.25rem; bottom: 0.25rem; padding: 0 0.6rem; border-radius: 7px; min-width: 0; white-space: nowrap; overflow: hidden; transition: background 200ms; } .track .x-chip[hidden] { display: none; }
+  .end { margin: 1rem 0 0; }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("parallel", ({ $, $$, press, say, run, value, changed, stop }) => {
+    const bars = $$("[data-step]"), end = $("[data-end]"), clock = $("[data-clock]"), all = 20;
+    const reset = () => { bars.forEach((bar) => { bar.hidden = true; delete bar.dataset.is; bar.textContent = ""; }); end.textContent = "not started"; delete end.dataset.is; clock.textContent = ""; };
+    changed(() => { stop(); reset(); });
+    press("go", () => run(async (wait) => {
+      reset(); const room = Number(value("room")), broken = value("fail") === "on";
+      const state = new Map(bars.map((bar) => [bar.dataset.step!, { bar, length: Number(bar.dataset.length), needs: bar.dataset.needs!, from: -1, is: "waiting" }]));
+      end.textContent = "running"; end.dataset.is = "busy"; let now = 0;
+      say(room === 1 ? "One after the other, then." : `Up to ${room} together, as long as they have what they need.`, $("[data-board]"));
+      for (; now < 60; now += 0.25) {
+        for (const [name, step] of state) if (step.is === "running" && now - step.from >= step.length) { step.is = broken && name === "types" ? "failed" : "passed"; step.bar.dataset.is = step.is === "failed" ? "bad" : "ok"; step.bar.textContent = step.is; }
+        for (const step of state.values()) if (step.is === "waiting" && step.needs && ["failed", "blocked"].includes(state.get(step.needs)!.is)) { step.is = "blocked"; Object.assign(step.bar.style, { left: `${(now / all) * 100}%`, width: "auto" }); step.bar.hidden = false; step.bar.dataset.is = "hold"; step.bar.textContent = "not run"; }
+        for (const step of state.values()) if (step.is === "waiting" && (!step.needs || state.get(step.needs)!.is === "passed") && [...state.values()].filter((other) => other.is === "running").length < room) { step.is = "running"; step.from = now; step.bar.hidden = false; step.bar.dataset.is = "busy"; step.bar.style.left = `${(now / all) * 100}%`; }
+        for (const step of state.values()) if (step.is === "running") step.bar.style.width = `${(Math.max(0.3, now - step.from + 0.25) / all) * 100}%`;
+        clock.textContent = `${Math.ceil(now)} seconds`;
+        if ([...state.values()].every((step) => ["passed", "failed", "blocked"].includes(step.is))) break;
+        await wait(60);
+      }
+      const failed = [...state.values()].some((step) => step.is === "failed"); end.textContent = failed ? "failed" : "passed"; end.dataset.is = failed ? "bad" : "ok";
+      say(failed ? "The build needs the types so I didn't run it, and everything else still finished. The whole thing counts as failed, even though the last one to finish passed." : room === 1 ? `${Math.ceil(now)} seconds, one by one. Give me some more room and try again.` : `${Math.ceil(now)} seconds. The tests are the longest, so there isn't much left to win.`, end);
+    }));
+  });
+</script>

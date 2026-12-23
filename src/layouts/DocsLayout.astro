@@ -1,19 +1,17 @@
 ---
 // DocsLayout.astro - Documentation layout: header + sidebar + content + metadata pane + footer
-import BaseLayout from "./BaseLayout.astro";
+import BaseLayout, { type SocialCard } from "./BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 
 export interface Props {
   title: string;
   description?: string;
-  ogImage?: string;
+  card?: Partial<SocialCard>;
   socialTitle?: string;
   socialDescription?: string;
   socialImageAlt?: string;
   socialType?: "website" | "article";
-  ogImageWidth?: number;
-  ogImageHeight?: number;
   /** Package name, e.g. @diversio/filesystem-skill */
   packageName?: string;
   /** Package version */
@@ -29,13 +27,11 @@ export interface Props {
 const {
   title,
   description,
-  ogImage,
+  card,
   socialTitle,
   socialDescription,
   socialImageAlt,
   socialType,
-  ogImageWidth,
-  ogImageHeight,
   packageName,
   packageVersion,
   sidebarItems = [],
@@ -46,13 +42,11 @@ const {
 <BaseLayout
   {title}
   {description}
-  {ogImage}
+  {card}
   {socialTitle}
   {socialDescription}
   {socialImageAlt}
   {socialType}
-  {ogImageWidth}
-  {ogImageHeight}
 >
   <Header currentNav="tools" />
   <div class:list={["docs-layout", metadata.length === 0 && maintainers.length === 0 && "docs-layout--no-meta"]}>

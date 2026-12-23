@@ -1,0 +1,55 @@
+/* What the exhibits are built from. One picture, its controls, and the tool talking. */
+.exhibit { --ok: #1b5a3f; --ok-back: #d8f0e2; --bad: #a8140f; --bad-back: #fbdcd9; --hold-back: #ffe9a6; display: grid; min-width: 0; margin: 0; border-radius: 22px; background: var(--wash); color: var(--ink); font-size: 1rem; line-height: 1.5; }
+.x-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; padding: 1.25rem clamp(1rem, 3vw, 1.75rem) 0; }
+.exhibit:not([data-ready]) .x-controls, .x-controls:empty { display: none; }
+.x-stage { position: relative; min-width: 0; padding: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 3vw, 1.75rem); }
+.x-foot { display: grid; grid-template-columns: 7.75rem minmax(0, 1fr); align-items: end; gap: 0.5rem 1.1rem; padding: 0 clamp(1rem, 3vw, 1.75rem) 1.4rem; }
+.x-who { display: block; }
+.x-say { position: relative; align-self: center; min-height: 4.6rem; display: flex; align-items: center; margin: 0; padding: 0.8rem 1.15rem; border-radius: 18px; background: #fff; font-size: 1.0625rem; line-height: 1.5; }
+.x-say::before { content: ""; position: absolute; left: -9px; bottom: 1.3rem; width: 18px; height: 18px; background: #fff; transform: rotate(45deg) skew(14deg, 14deg); border-radius: 3px; }
+.exhibit figcaption { padding: 0 clamp(1rem, 3vw, 1.75rem) 1.25rem; margin: 0 !important; }
+
+.x-button { min-height: 2.75rem; padding: 0.55rem 1.25rem; border: 0; border-radius: 999px; background: var(--purple); color: #fff; font: 600 1rem/1.2 var(--font-body); cursor: pointer; transition: transform 200ms cubic-bezier(.2, 1.8, .4, 1), background 150ms; }
+.x-button:hover { background: var(--purple-deep); transform: translateY(-2px); }
+.x-button:active { transform: scale(0.95); }
+.x-button:disabled { opacity: 0.45; cursor: default; transform: none; }
+.x-button--quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.x-button--quiet:hover { background: var(--ink); color: #fff; }
+.x-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.x-choice legend { float: left; margin-right: 0.6rem; font-weight: 600; }
+.x-choice label { position: relative; cursor: pointer; }
+.x-choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.x-choice span { display: flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; border-radius: 999px; background: #fff; font-weight: 500; line-height: 1.25; transition: background 150ms, color 150ms; }
+.x-choice label:hover span { background: #f0eeff; }
+.x-choice input:checked + span { background: var(--ink); color: #fff; }
+.x-choice input:focus-visible + span, .x-switch input:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+.x-switch { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; cursor: pointer; font-weight: 500; }
+.x-switch input { appearance: none; flex: none; width: 2.9rem; height: 1.7rem; margin: 0; border-radius: 999px; background: #a79fc4; cursor: pointer; transition: background 200ms; }
+.x-switch input::before { content: ""; display: block; width: 1.3rem; height: 1.3rem; margin: 0.2rem; border-radius: 50%; background: #fff; transition: translate 280ms cubic-bezier(.2, 1.7, .4, 1); }
+.x-switch input:checked { background: var(--purple); }
+.x-switch input:checked::before { translate: 1.2rem 0; }
+.x-range { display: grid; gap: 0.3rem; flex: 1 1 15rem; font-weight: 500; }
+.x-range input { width: 100%; height: 2rem; accent-color: var(--purple); cursor: pointer; }
+
+.x-card { padding: 0.85rem 1rem; border-radius: 14px; background: #fff; }
+.x-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: #fff; font-size: 0.9375rem; font-weight: 500; line-height: 1.35; transition: background 250ms, color 250ms, opacity 250ms; }
+.exhibit.exhibit.exhibit [data-is="ok"] { background: var(--ok-back) !important; color: var(--ok) !important; }
+.exhibit.exhibit.exhibit [data-is="bad"] { background: var(--bad-back) !important; color: var(--bad) !important; }
+.exhibit.exhibit.exhibit [data-is="hold"] { background: var(--hold-back) !important; color: var(--ink) !important; }
+.exhibit.exhibit.exhibit [data-is="busy"] { background: var(--purple) !important; color: #fff !important; }
+.exhibit.exhibit.exhibit [data-is="off"] { opacity: 0.55; }
+.x-code { font: 450 0.9375rem/1.6 var(--font-code); }
+.x-row { display: grid; gap: 0.75rem; }
+.x-mover { position: absolute; left: 0; top: 0; z-index: 3; transition: translate 600ms cubic-bezier(.5, 0, .2, 1), opacity 200ms, background 200ms; pointer-events: none; }
+.x-mover[hidden] { display: none; }
+.x-pop { animation: x-pop 420ms cubic-bezier(.2, 1.7, .4, 1); }
+@keyframes x-pop { from { transform: scale(0.5); opacity: 0; } }
+.x-no { animation: x-no 380ms; }
+@keyframes x-no { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
+.x-quiet { color: var(--color-text-muted); font-size: 0.9375rem; }
+@media (max-width: 640px) {
+  .x-foot { grid-template-columns: 4.25rem minmax(0, 1fr); gap: 0.4rem 0.9rem; }
+  .x-say { min-height: 6.5rem; font-size: 1rem; }
+  .x-choice legend { float: none; width: 100%; margin-bottom: 0.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .exhibit * { transition: none !important; animation: none !important; } }

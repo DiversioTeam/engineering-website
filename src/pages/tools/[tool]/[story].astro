@@ -1,0 +1,9 @@
+---
+import StoryLayout from "../../../layouts/StoryLayout.astro";
+import { isToolStory, stories, type Story } from "../../../data/stories";
+export function getStaticPaths() {
+  return stories.filter((story) => isToolStory(story.group) && story.group !== "agent-skills").map((story) => ({ params: { tool: story.group, story: story.slug }, props: { story } }));
+}
+const { story } = Astro.props as { story: Story };
+---
+<StoryLayout {story} />

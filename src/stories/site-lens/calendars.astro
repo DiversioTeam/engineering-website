@@ -1,0 +1,40 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 2, title: "Not getting lost in a calendar", line: "A calendar with a “next month” link never ends, and neither does a shop with enough filters. A crawler that follows every link will spend all day in there." };
+---
+<p>A crawler starts on the homepage, follows every link it finds, and does the same on those pages. This works fine until there's a calendar somewhere. Every month links to the next one, all of them are real pages, and there's always another month.</p>
+<Exhibit name="calendars" who="site-lens" label="A crawler going through a small site with a calendar and shop filters" start="This shop has 24 real pages, a calendar and some filters. I'll look at 120 pages at most.">
+  <Fragment slot="controls">
+    <label class="x-switch"><input type="checkbox" name="calendars-limit" value="on" />At most 5 pages of the same kind</label>
+    <button class="x-button" type="button" data-do="crawl">Crawl the shop</button>
+  </Fragment>
+  <div class="dots" data-dots aria-hidden="true"></div>
+  <div class="counts"><p class="x-chip" data-is="ok"><i style="background:#36b37e"></i><span data-real>0 of 24</span> real pages</p><p class="x-chip"><i style="background:#ffd861"></i><span data-months>0</span> months</p><p class="x-chip"><i style="background:#e67fb9"></i><span data-filters>0</span> filters</p></div>
+</Exhibit>
+<p>You can't tell from a single URL if it's one of these, but you can when you look at a lot of them together. Site Lens puts URLs into families, like the ones with the same path and the same parameters, or the ones that only differ by a date. You can then set how many it should look at from each family.</p>
+<p>A URL that goes over the limit doesn't use up any of the budget, and pages that you've listed yourself always get checked. If it only looked at some pages from a family then the report says so, and it doesn't give you a score for the whole site.</p>
+<p>It's off by default, since we'd rather have you decide this than find out later that we skipped something.</p>
+<style>
+  .dots { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 7px; min-height: 9.5rem; padding: 1rem; border-radius: 14px; background: #fff; } .dots :global(i) { width: 17px; height: 17px; border-radius: 5px; } .counts { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; } .counts p { margin: 0; } .counts i { width: 0.9rem; height: 0.9rem; border-radius: 4px; } @media (max-width: 640px) { .dots { min-height: 14.5rem; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("calendars", ({ $, press, say, run, value, changed, stop }) => {
+    const dots = $("[data-dots]"); const reset = () => { dots.replaceChildren(); show(0, 0, 0); };
+    const show = (real: number, months: number, filters: number) => { $("[data-real]").textContent = `${real} of 24`; $("[data-months]").textContent = String(months); $("[data-filters]").textContent = String(filters); };
+    changed(() => { stop(); reset(); });
+    press("crawl", () => run(async (wait) => {
+      reset(); const limit = value("limit") === "on" ? 5 : Infinity; let real = 0, months = 0, filters = 0;
+      // Real pages are found slowly, a few levels deep. The calendar and the filters always have more.
+      for (let n = 0; n < 120; n++) {
+        const kinds = [real < 24 && (n % 7 === 0 || real < 4 || (months >= limit && filters >= limit)) && "real", months < limit && "month", filters < limit && "filter"].filter(Boolean) as string[];
+        if (!kinds.length) { if (real < 24) kinds.push("real"); else break; }
+        const kind = kinds[0] === "real" ? "real" : kinds[n % kinds.length]; if (kind === "real") real++; else if (kind === "month") months++; else filters++;
+        const dot = document.createElement("i"); dot.className = "x-pop"; dot.style.background = kind === "real" ? "#36b37e" : kind === "month" ? "#ffd861" : "#e67fb9"; dots.append(dot); show(real, months, filters);
+        if (n === 40 && limit === Infinity) say(`I'm in ${new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(new Date(2026, 11 + months))} now. This is a big shop!`, dots);
+        await wait(34);
+      }
+      say(limit === 5 ? `All 24 real pages, and I only needed ${real + months + filters} of my 120. The report will say that I've skipped the rest of the calendar.` : `That's my 120 pages, and I've seen ${months} months but only ${real} of the 24 real pages.`, dots);
+    }));
+  });
+</script>

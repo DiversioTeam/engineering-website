@@ -72,17 +72,9 @@ cp $AGENT_SKILLS_REPO_DIR/website/src/data/marketplace.json src/data/marketplace
 
 The canonical source is ASM's `website/src/data/marketplace.json`. Never hand-edit the copy in this repo.
 
-## OG image generation
+## Share pictures
 
-```bash
-# Regenerate social preview cards after content/metadata changes
-uv run --with pillow python scripts/generate-og-images.py
-
-# Then rebuild to pick up the new images
-npm run build
-```
-
-The OG script uses the same source-resolution logic as the build. It needs the ASM checkout to find skill/package metadata.
+`npm run build` draws one for every page into `dist/og/` (`scripts/social-cards.mjs`), so there is nothing to run separately. `npm run dev` doesn't draw them.
 
 ## Network vs offline
 
@@ -91,7 +83,6 @@ The OG script uses the same source-resolution logic as the build. It needs the A
 | `npm run build` (sibling checkout present) | No |
 | `npm run dev` (sibling checkout present) | No |
 | `npm install` (first time or after package.json changes) | Yes |
-| `scripts/generate-og-images.py` (sibling checkout present) | No |
 | Syncing marketplace.json (sibling checkout present) | No |
 | Updating the sibling ASM checkout (`git pull`) | Yes |
 | CI build | Yes (clones both repos) |

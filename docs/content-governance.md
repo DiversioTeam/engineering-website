@@ -56,8 +56,10 @@ That keeps normal local builds fast and offline while still allowing future spli
   - never hand-edit this copy here
 - `src/data/engineering-principles.ts`
   - `/how-we-work` principles
-- `src/data/engineering-practices.ts`
-  - `/how-we-work` concrete practice rows and related links
+- `src/stories/`
+  - engineering stories about the product, how we work and the tools
+- `src/data/engineering-stack.ts`, `src/data/journeys.ts`
+  - the `/systems` map and what can be followed on it
 - `src/data/tools.ts`
   - every tool we show: name, one-liner, status, dates, link
 - `src/data/stage.ts`

@@ -13,7 +13,6 @@ npm install --package-lock=false
 cp ../agent-skills-marketplace/website/src/data/marketplace.json src/data/marketplace.json
 npm run build                    # Production static build
 npm run dev                      # Local preview server
-uv run --with pillow python scripts/generate-og-images.py && npm run build
 ./scripts/checkout-asm.sh $(cat agent-skills-source.ref)
 ```
 
@@ -31,13 +30,21 @@ If ASM is not a sibling checkout, set
   one blog post with `featured: true`. Every tool we show lives once in
   `src/data/tools.ts`; the homepage, `/tools`, the tool pages and `llms.txt`
   all read it.
+- **Engineering stories:** one file per story in `src/stories/<group>/`. It shows
+  up on the group's page and on a page of its own. Each needs something the
+  reader can try. See [docs/editing-recipes.md](docs/editing-recipes.md).
+- **Sharing:** every page needs its own title and description, and its picture is
+  drawn from them during the build (`card` on the layout changes it). The build
+  fails when two pages share one.
+- **Not only the homepage:** look at every page you touch on a phone and a
+  desktop. Show things with logos, characters or an exhibit before adding text.
 - **Private tools:** Dev Center, Courage and other internal tools may be shown,
   but never link a private repo or show hostnames, client names, accounts,
   permissions or real conversations. Record demos in a throwaway repo. The build
   scans recordings, a person still has to look. See
   [docs/content-governance.md](docs/content-governance.md).
 - **Visual inspection:** For layout, page, or OG image changes, preview locally
-  (`npm run dev`) or inspect generated OG assets before finishing.
+  (`npm run dev`) and open the pictures in `dist/og/` before finishing.
 
 ## Task Routes
 
@@ -60,7 +67,6 @@ Load deeper docs only when working on that area:
 
 ## Completion & Permissions
 
-- Local `npm run build`, `npm run dev`, and `uv run --with pillow python scripts/generate-og-images.py`
-  are safe locally without external writes.
+- Local `npm run build` and `npm run dev` are safe locally without external writes.
 - Require explicit authorization before pushing branches, opening PRs, or
   triggering deployments.

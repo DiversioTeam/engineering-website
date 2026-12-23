@@ -1,0 +1,48 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import PullRequest from "../../components/PullRequest.astro";
+import Stories from "../../components/Stories.astro";
+import Logo from "../../components/tools/Logo.astro";
+import "../../styles/story.css";
+import { engineeringPrinciples } from "../../data/engineering-principles";
+const faces = ["diversio", "courage", "site-lens", "rex-agents", "little-person", "agent-skills"];
+const people = [
+  { title: "Who is responsible for the code", text: "Whoever opens the pull request, even if an agent typed all of it. “The agent did that” isn't an answer when somebody asks you why something works the way it does.", href: "/blog/how-we-use-ai-like-engineers", label: "How we use AI like engineers" },
+  { title: "Disagreeing in a review", text: "The person who wrote it and the person who reads it both want it to be good. If you think a comment is wrong then say why, and that goes for comments from little-person too. It gets things wrong as well.", href: "/tools/little-person", label: "How little-person reviews" },
+  { title: "Joining the team", text: "We've changed how we hire a few times, mostly since everyone has started using AI. What we look for has stayed the same, people who want to know why something happened.", href: "/blog/evolving-engineering-recruitment-at-diversio-in-the-age-of-ai", label: "How our hiring changed" },
+  { title: "Learning on real work", text: "Interns get the same codebase, the same reviews and the same production as everyone else. A few of the things they built were in use for years.", href: "/internships", label: "What interns have built" },
+];
+---
+<PageLayout title="How we work" description="How a change gets to production at Diversio and what can send it back, the habits behind it, and what we expect from each other on the team." card={{ line: "Follow a change to production, and break it on the way.", characters: ["courage", "dev-center", "local-ci", "little-person", "diversio"] }} socialImageAlt="How Diversio Engineering works" currentNav="howWeWork">
+  <section class="on-ink top" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="head"><h1 id="work-title">How we work</h1><p>We're a small team, and most of our code is typed by agents now. So deciding what to build, reviewing it and testing it matter a lot more than they used to. This is how a change gets to production.</p></div>
+      <PullRequest />
+    </div>
+  </section>
+
+  <Stories of="how-we-work" title="Habits, and why we have them" intro="You can try all of these here, it's cheaper than in production." />
+
+  <section class="team" aria-labelledby="team">
+    <div class="wrap"><h2 id="team">Working together</h2>
+      <ul role="list">{people.map((item) => <li><h3>{item.title}</h3><p>{item.text}</p><a class="text-link" href={item.href}>{item.label}</a></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="people" aria-labelledby="people">
+    <div class="wrap">
+      <h2 id="people">What we expect from each other</h2>
+      <p class="intro">These matter more for settling in here than already knowing our stack.</p>
+      <dl>{engineeringPrinciples.map((principle, index) => <div data-poke><span class="face"><Logo name={faces[index]} /></span><dt>{principle.label}</dt><dd>{principle.description}</dd></div>)}</dl>
+    </div>
+  </section>
+</PageLayout>
+<style>
+  .top { padding: clamp(2rem, 1rem + 3vw, 3.5rem) 0 clamp(2.5rem, 2rem + 2vw, 4rem); overflow: clip; }
+  .head { display: grid; grid-template-columns: auto minmax(0, 42rem); align-items: end; justify-content: space-between; gap: 1rem 3rem; } .head p { font-size: 1.1875rem; line-height: 1.55; }
+  h1 { font-size: clamp(3rem, 2rem + 4vw, 5rem); line-height: 1; letter-spacing: -0.035em; font-weight: 700; }
+  h2 { font-size: var(--text-headline-lg); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; } .intro { margin-top: 0.75rem; font-size: 1.125rem; max-width: 42rem; }
+  .people { padding-block: var(--space-3xl); } dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem clamp(1.5rem, 4vw, 4rem); margin-top: 2.5rem; } .face { display: block; width: 6.5rem; height: 6.5rem; margin-bottom: 1rem; } dt { font: 700 1.35rem/1.25 var(--font-headline); letter-spacing: -0.02em; color: var(--ink); } dd { margin: 0.45rem 0 0; line-height: 1.6; color: var(--color-text-secondary); }
+  .team { padding-block: var(--space-3xl); background: var(--mist); } .team ul { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem clamp(2rem, 6vw, 6rem); margin-top: 2rem; padding: 0; list-style: none; } h3 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; } .team p { margin: 0.5rem 0 0.75rem; font-size: 1.0625rem; line-height: 1.65; }
+  @media (max-width: 860px) { .head { grid-template-columns: 1fr; } dl { grid-template-columns: 1fr 1fr; } } @media (max-width: 600px) { dl, .team ul { grid-template-columns: 1fr; } }
+</style>

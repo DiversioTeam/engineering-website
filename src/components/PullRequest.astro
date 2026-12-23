@@ -1,0 +1,87 @@
+---
+// A pull request on its way to production. You decide what goes wrong, and watch where it goes back to.
+import Logo from "./tools/Logo.astro";
+import StackLogo from "./StackLogo.astro";
+const stations = [
+  { id: "ask", name: "Someone asks", who: "courage", stack: ["slack", "github"], href: "/tools/courage", text: "It starts with an issue or a message in Slack. If it's in Slack then Courage can pick it up from there." },
+  { id: "build", name: "It gets a worktree", who: "dev-center", stack: ["claude-code", "codex"], href: "/tools/dev-center", text: "Dev Center starts a full copy of the product for it. An agent types most of the code, and one of us works out what it should do." },
+  { id: "check", name: "The checks run", who: "local-ci", stack: ["pytest", "ruff"], href: "/tools/local-ci", text: "local-ci runs the tests on our own machine and posts the result for that exact commit." },
+  { id: "review", name: "It gets reviewed", who: "little-person", stack: ["github"], href: "/tools/little-person", text: "little-person reviews it in a new session, not in the one that wrote the code. It finds the smaller things, so we can think about the design." },
+  { id: "merge", name: "One of us merges", who: "diversio", stack: ["github"], href: "", text: "One of us reads it, tries it if it's something you can see, and merges it. This part is always a person." },
+  { id: "live", name: "It's live", who: "", stack: ["circleci", "aws", "sentry"], href: "/systems/rollout", text: "It goes to staging first and then to production. After that we watch for errors for a while." },
+];
+---
+<div class="line" data-line>
+  <div class="controls" data-controls hidden>
+    <fieldset><legend>What goes wrong</legend>{[["none", "nothing"], ["test", "a test fails"], ["review", "the review finds something"], ["person", "we don't like it"]].map(([id, text], index) => <label><input type="radio" name="line-wrong" value={id} checked={index === 1} /><span>{text}</span></label>)}</fieldset>
+    <button type="button" class="btn btn-primary btn-md" data-go>Send a change through</button>
+  </div>
+  <ol role="list" data-stations>
+    {stations.map((station, index) => (
+      <li data-station={station.id}>
+        <span class="who" data-poke>{station.who ? <Logo name={station.who} /> : <span class="cloud">{station.stack.map((slug) => <StackLogo {slug} size="3.4rem" />)}</span>}</span>
+        <span class="stop" data-stop>{index + 1}</span>
+        <h3>{station.href ? <a href={station.href}>{station.name}</a> : station.name}</h3>
+        <p>{station.text}</p>
+        {station.who && <span class="stack">{station.stack.map((slug) => <StackLogo {slug} size="1.9rem" />)}</span>}
+      </li>
+    ))}
+  </ol>
+  <div class="paper" data-paper hidden aria-hidden="true"><b data-title>Faster export</b><span data-commit>1 commit</span><i data-mark></i></div>
+  <p class="log" aria-live="polite" data-log>Every change goes this way, no matter how small it is. Send one through and see where it can get stuck.</p>
+</div>
+<style>
+  .line { position: relative; margin-top: 2rem; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 2rem; } .controls[hidden] { display: none; }
+  fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-width: 0; margin: 0; padding: 0; border: 0; } legend { float: left; margin-right: 0.6rem; padding: 0; font-weight: 600; }
+  label { position: relative; } label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; } label span { display: flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1.05rem; border-radius: 999px; background: #3b2478; color: #fff; font-weight: 600; } label:hover span { background: #5b34e9; } input:checked + span { background: var(--tangerine) !important; color: var(--ink); } input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+  ol { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 1.5rem; margin: 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-rows: 8rem 3rem auto 1fr auto; justify-items: center; text-align: center; }
+  li:not(:last-child) .stop::after { content: ""; position: absolute; left: 100%; top: 50%; width: 40vw; height: 4px; margin-top: -2px; background: #54389c; z-index: -1; } li { position: relative; overflow: visible; } ol { overflow: hidden; isolation: isolate; padding: 0.5rem 0.25rem; }
+  .who { align-self: end; width: 7.25rem; margin-bottom: 0.75rem; transition: transform 350ms cubic-bezier(.2, 1.8, .4, 1); } .cloud { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; } li.now .who { transform: scale(1.1); }
+  .stop { position: relative; z-index: 1; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #54389c; color: #fff; font: 700 1rem var(--font-headline); transition: background 250ms, color 250ms, transform 350ms cubic-bezier(.2, 1.9, .4, 1); }
+  li.done .stop { background: #8fd6ae; color: var(--ink); } li.now .stop { background: var(--tangerine); color: var(--ink); transform: scale(1.2); } li.bad .stop { background: #ff8b61; color: var(--ink); }
+  h3 { margin-top: 0.7rem; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; } h3 a { color: #fff; text-decoration: underline; text-decoration-color: #937dff; text-underline-offset: 0.2em; } li p { margin-top: 0.4rem; font-size: 0.9875rem; line-height: 1.55; color: #e0d9f7; } .stack { display: flex; gap: 0.35rem; margin-top: 0.8rem; }
+  .paper { position: absolute; left: 0; top: 0; z-index: 3; display: grid; gap: 0.1rem; width: 9rem; padding: 0.6rem 0.8rem; border-radius: 10px; background: #fff; color: var(--ink); font-size: 0.875rem; line-height: 1.3; box-shadow: 0 10px 26px rgba(8, 0, 30, 0.5); transition: translate 750ms cubic-bezier(.5, 0, .2, 1), rotate 300ms; pointer-events: none; } .paper[hidden] { display: none; } .paper i { position: absolute; right: -0.6rem; top: -0.6rem; display: none; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; font: 700 1rem var(--font-body); } .paper[data-mark="ok"] i { display: grid; background: #8fd6ae; } .paper[data-mark="bad"] i { display: grid; background: #ff8b61; } .paper.back { rotate: -7deg; }
+  .log { display: flex; align-items: center; min-height: 4.5rem; margin-top: 1.25rem; padding: 1rem 1.4rem; border-radius: 16px; background: #fff; color: var(--ink); font-size: 1.125rem; line-height: 1.5; }
+  @media (max-width: 900px) {
+    ol { grid-template-columns: 1fr; gap: 0; } li { grid-template: "stop who" auto "stop title" auto "stop text" auto "stop stack" auto / 3rem minmax(0, 1fr); justify-items: start; text-align: left; gap: 0 1rem; padding-bottom: 2rem; } .who { grid-area: who; width: 6rem; } .cloud { flex-wrap: nowrap; width: max-content; } h3 { grid-area: title; margin-top: 0; } li p { grid-area: text; } .stack { grid-area: stack; } .stop { grid-area: stop; align-self: start; margin-top: 2rem; } li:not(:last-child) .stop::after { left: 50%; top: 100%; width: 4px; height: 100vh; margin: 0 0 0 -2px; }
+    .is-moving .log { position: sticky; } .log { bottom: 0.75rem; z-index: 4; min-height: 7rem; box-shadow: 0 10px 30px rgba(8, 0, 30, 0.5); } .paper { width: 8rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .line * { transition: none !important; } }
+</style>
+<script>
+  import { characters } from "../scripts/alive";
+  const line = document.querySelector<HTMLElement>("[data-line]")!, $ = (selector: string) => line.querySelector<HTMLElement>(selector)!;
+  const paper = $("[data-paper]"), log = $("[data-log]"), commits = $("[data-commit]"), mark = $("[data-mark]"), go = $("[data-go]"), still = matchMedia("(prefers-reduced-motion: reduce)");
+  const at = (id: string) => $(`[data-station="${id}"]`); let turn = 0; $("[data-controls]").hidden = false;
+  const flag = (is: "" | "ok" | "bad") => { paper.dataset.mark = is; mark.textContent = is === "ok" ? "✓" : is === "bad" ? "!" : ""; };
+  const run = async () => {
+    line.classList.add("is-moving"); const mine = ++turn, wrong = line.querySelector<HTMLInputElement>("input:checked")!.value, wait = (ms: number) => new Promise<void>((done, stop) => setTimeout(() => (mine === turn ? done() : stop()), ms));
+    line.querySelectorAll("li").forEach((item) => item.classList.remove("now", "done", "bad")); let count = 1; commits.textContent = "1 commit"; flag(""); go.textContent = "Start again";
+    const move = async (id: string, says: string, back = false) => {
+      const station = at(id), stop = station.querySelector<HTMLElement>("[data-stop]")!, wide = innerWidth > 900;
+      if (!wide) station.scrollIntoView({ block: "center", behavior: still.matches ? "auto" : "smooth" });
+      const box = stop.getBoundingClientRect(), home = line.getBoundingClientRect(), first = paper.hidden; paper.hidden = false; if (first) paper.style.transition = "none"; paper.classList.toggle("back", back);
+      paper.style.translate = `${wide ? Math.max(0, Math.min(home.width - paper.offsetWidth, box.x - home.x + box.width / 2 - paper.offsetWidth / 2)) : home.width - paper.offsetWidth - 8}px ${box.y - home.y - (wide ? 62 : 34)}px`; if (first) { paper.getBoundingClientRect(); paper.style.transition = ""; }
+      const order = [...line.querySelectorAll("li")], index = order.indexOf(station as HTMLLIElement); order.forEach((item, other) => { item.classList.toggle("done", other < index); item.classList.toggle("now", other === index); item.classList.remove("bad"); });
+      await wait(first ? 100 : 780); log.textContent = says; const svg = station.querySelector<SVGSVGElement>(".who svg[data-logo]"); if (svg) characters.get(svg)?.startle(1); await wait(1500 + says.length * 17);
+    };
+    const reject = async (id: string, says: string) => { at(id).classList.replace("now", "bad"); flag("bad"); log.textContent = says; await wait(1700 + says.length * 17); flag(""); };
+    const again = (says: string) => { commits.textContent = `${++count} commits`; return says; };
+    const checks = async (says: string) => { await move("check", says); flag("ok"); await wait(500); };
+    try {
+      await move("ask", "“The export takes ages for bigger companies.” That's how most of our work starts, somebody runs into it.");
+      await move("build", "It has its own database and its own URLs now, so nobody else has to stop what they're doing.");
+      if (wrong === "test") { await move("check", "Running everything on the commit it's on right now."); await reject("check", "One of the tests failed. It found out about it in a few minutes and on our own machine, before anyone else had to look."); await move("build", again("Back to the worktree. The failing test stays, and it should pass this time."), true); }
+      await checks(wrong === "test" ? "All of them pass now, and the result is only valid for this commit." : "All of them pass, and the result is only valid for this commit.");
+      await move("review", "A new session reads the whole change, without knowing what the first one was thinking.");
+      if (wrong === "review") { await reject("review", "“This loads every row into memory. What happens with a company that has 50,000 people?” Good question."); await move("build", again("Back to the worktree, and this time we try it with a lot of rows as well."), true); await checks("It's a new commit, so all the checks run again."); await move("review", "It reads the new commit, sees that its question is answered, and approves it."); }
+      flag("ok"); await move("merge", wrong === "person" ? "One of us tries it out. It works, but…" : "One of us reads it and tries it out. Looks good, so it gets merged.");
+      if (wrong === "person") { await reject("merge", "It does what we asked for, we just asked for the wrong thing. People don't want a faster export, they want it by email."); await move("ask", "So it goes all the way back to the start. All the checks were green, and none of them can tell you this.", true); count = 0; await move("build", again("A smaller change this time, and we throw the first one away.")); await checks("All green."); await move("review", "This one is quick to review."); flag("ok"); await move("merge", "Much better. Merged."); }
+      await move("live", "It's live, and we watch for errors for a while. Whoever asked for it gets a message, too."); at("live").classList.replace("now", "done"); go.textContent = "Send another one";
+    } catch (error) { if (error) throw error; }
+  };
+  go.addEventListener("click", run);
+  line.querySelectorAll("input").forEach((input) => input.addEventListener("change", () => { if (!paper.hidden) run(); }));
+</script>

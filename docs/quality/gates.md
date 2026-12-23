@@ -23,9 +23,6 @@ npm install --package-lock=false
 # Main verification gate
 npm run build
 
-# When metadata or page titles/descriptions affect social cards
-uv run --with pillow python scripts/generate-og-images.py && npm run build
-
 # Optional: simulate CI's pinned ASM checkout locally
 ./scripts/checkout-asm.sh $(cat agent-skills-source.ref)
 ```
@@ -56,8 +53,10 @@ uv run --with pillow python scripts/generate-og-images.py && npm run build
   - Fix the frontmatter so only one post has `featured: true`.
 - A logo on the homepage links nowhere
   - Its `href` in `src/data/tools.ts` has no built page.
-- Updated metadata but social cards look stale
-  - Re-run `uv run --with pillow python scripts/generate-og-images.py` and rebuild.
+- Two pages share the same title, description or picture
+  - Give one of them its own. `scripts/check-sharing.mjs` names both pages.
+- LinkedIn still shows an old picture
+  - The address changes with the picture, but LinkedIn keeps a page for about a week. Its Post Inspector fetches it again.
 - Changed docs that are actually source-owned by ASM
   - Move the edit to ASM and then rebuild this repo against the new SHA/content.
 

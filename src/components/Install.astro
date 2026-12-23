@@ -7,8 +7,8 @@ const { command } = Astro.props;
   <button type="button" data-copy={command}>Copy</button>
 </div>
 <style>
-  .install { display: flex; align-items: stretch; max-width: 100%; width: fit-content; border: 1.5px solid currentColor; border-radius: var(--radius-md); overflow: hidden; }
-  code { padding: 0.7rem 0.9rem; font: 500 0.9375rem/1.5 var(--font-code); overflow-wrap: anywhere; }
+  .install { display: flex; align-items: stretch; max-width: 100%; width: fit-content; min-width: 0; border: 1.5px solid currentColor; border-radius: var(--radius-md); overflow: hidden; }
+  code { min-width: 0; padding: 0.7rem 0.9rem; font: 500 0.9375rem/1.5 var(--font-code); overflow-x: auto; white-space: nowrap; }
   button { flex: none; min-width: 5rem; padding: 0 1rem; border: 0; border-left: 1.5px solid currentColor; background: transparent; color: inherit; font: 600 0.9375rem var(--font-body); cursor: pointer; }
   button:hover { background: var(--ink); color: var(--paper); }
   :global(.on-ink) button:hover { background: var(--tangerine); color: var(--ink); }

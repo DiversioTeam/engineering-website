@@ -1,0 +1,53 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 4, title: "Loading a database in 10 seconds instead of 93", line: "Every worktree gets its own copy of the database. Loading it took 93 seconds, and 18 of those were spent in grep.", stack: ["postgresql"] };
+const runs = [
+  { name: "First version", total: 93, parts: [["Look for role names", 18], ["Copy the file", 11], ["Import it", 64]] },
+  { name: "Without the extra work", total: 33, parts: [["Tidy up", 1], ["Import it", 32]] },
+  { name: "Binary dump, 8 jobs", total: 10, parts: [["Restore it", 10]] },
+] as const;
+---
+<p>If two worktrees share a database then a migration in one of them breaks the other. So each one gets a PostgreSQL of its own, filled from a dump, and you wait for that every time you create a worktree.</p>
+<p>The first version took 93 seconds. We assumed that was just what it costs to import a 2.3 GB file, until we measured each step on its own.</p>
+<Exhibit name="database" who="dev-center" label="Three versions of loading the same database, raced against each other" start="These are the times we measured, running ten times faster than real life.">
+  <Fragment slot="controls"><button class="x-button" type="button" data-do="race">Race them</button></Fragment>
+  <div class="x-row">
+    {runs.map((run) => (
+      <div class="lane" data-lane data-total={run.total}>
+        <p><strong>{run.name}</strong> <output data-time>{run.total} s</output></p>
+        <div class="bar" style={`width:${(run.total / 93) * 100}%`}>{run.parts.map(([name, seconds], index) => <span style={`flex:${seconds}`} data-part={index}><i data-fill></i><em>{seconds > 8 && run.total > 12 ? `${name}, ${seconds} s` : ""}</em></span>)}</div>
+      </div>
+    ))}
+  </div>
+</Exhibit>
+<p>18 seconds went to <code>grep</code>, which was going through the whole file only to find the names of some database roles. The one that ships with macOS is very slow at this, and <code>perl</code> does it in about a second. Another 11 seconds went to making a copy of the file that we didn't need.</p>
+<p>That got us to 33 seconds. The rest came from changing the dump itself to PostgreSQL's binary format, because then <code>pg_restore</code> can load up to eight tables at the same time.</p>
+<p>We did give something up for it. The old import was a single transaction, so either all of it was there or none of it was. With eight jobs that isn't possible, and you could end up with half a database that looks fine. So Dev Center writes a small marker as the very last step, and a database without it gets dropped and loaded again.</p>
+<style>
+  .lane { min-width: 0; } .lane p { display: flex; justify-content: space-between; margin: 0 0 0.35rem; }
+  output { font: 600 1.05rem var(--font-code); }
+  .bar { display: flex; gap: 3px; height: 3rem; min-width: 2.5rem; }
+  .bar span { position: relative; display: flex; align-items: center; min-width: 0; overflow: hidden; border-radius: 10px; background: #fff; }
+  .bar i { position: absolute; inset: 0; background: #b9aef7; transform-origin: 0 50%; }
+  .bar span:first-child i { background: #ffd861; } .lane:last-child .bar i { background: #8fd6ae; }
+  .bar em { position: relative; padding: 0 0.75rem; font-style: normal; font-size: 0.9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 640px) { .bar em { padding: 0 0.4rem; font-size: 0.8125rem; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("database", ({ $$, press, say, run }) => press("race", () => run(async (wait) => {
+    const lanes = $$("[data-lane]").map((lane) => ({ lane, total: Number(lane.dataset.total), time: lane.querySelector("[data-time]")!, parts: [...lane.querySelectorAll<HTMLElement>("[data-part]")].map((part) => ({ seconds: parseFloat(part.style.flexGrow), fill: part.querySelector<HTMLElement>("[data-fill]")! })) }));
+    say("Off they go.", lanes[2].lane);
+    const start = performance.now(), told = new Set<number>();
+    for (let now = 0; now < 93; ) {
+      now = Math.min(93, (performance.now() - start) / 100);
+      lanes.forEach(({ lane, total, time, parts }, index) => {
+        let left = Math.min(now, total);
+        time.textContent = `${Math.round(left)} s`;
+        for (const { seconds, fill } of parts) { fill.style.transform = `scaleX(${Math.min(1, Math.max(0, left / seconds))})`; left -= seconds; }
+        if (now >= total && !told.has(index)) { told.add(index); say(["That was the first version, 93 seconds later. We could've made a coffee.", "33 seconds, and all we did was stop doing things we didn't need.", "The binary one is already done, and you can start working."][index], lane); }
+      });
+      await wait(30);
+    }
+  })));
+</script>

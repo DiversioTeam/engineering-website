@@ -1,92 +1,57 @@
 ---
 import PageLayout from "../../layouts/PageLayout.astro";
 import Logo from "../../components/tools/Logo.astro";
-import Install from "../../components/Install.astro";
+import Panel from "../../components/tools/Panel.astro";
 import { smallTools, tools } from "../../data/tools";
 const open = tools.filter((tool) => tool.kind === "open");
 const internal = tools.filter((tool) => tool.kind === "internal");
 const retired = tools.filter((tool) => tool.kind === "retired");
 ---
-<PageLayout title="Tools" description="Every tool Diversio Engineering builds and uses: the open source ones you can install, the internal ones we can show, and the ones we retired." ogImage="/og/tools.png" socialImageAlt="Tools built by Diversio Engineering" currentNav="tools">
+<PageLayout title="Tools" description="Every tool Diversio Engineering builds and uses: the open source ones you can install, the internal ones we can show, and the ones we retired." card={{ title: "The tools we build", line: "What each one does, how it works inside, and the ones we've retired.", tone: "wash" }} socialImageAlt="Tools built by Diversio Engineering" currentNav="tools">
   <header class="wrap head">
     <h1>Tools</h1>
     <p>Most of these started because we kept running into the same problem. You can install the open source ones, the internal ones are tied to our own product, and there are a few that we've already replaced.</p>
     <nav class="jump" aria-label="On this page"><a href="#internal">Internal</a><a href="#open">Open source</a><a href="#retired">Retired</a></nav>
   </header>
 
-  <section class="inside on-wash" aria-labelledby="internal">
-    <div class="wrap">
-      <h2 id="internal">Internal</h2>
-      <p class="intro">These are built around our own product so you can't install them, but we can still show you how they work.</p>
-      <div class="pair">
-        {internal.map((tool) => (
-          <a href={tool.href}>
-            <span class="big"><Logo name={tool.slug} /></span>
-            <strong>{tool.name}</strong>
-            <span>{tool.line}</span>
-          </a>
-        ))}
-      </div>
+  <section class="wrap group" aria-labelledby="internal">
+    <h2 id="internal">Internal</h2>
+    <p class="intro">These are built around our own product so you can't install them, but we can still show you how they work.</p>
+    <div class="panels">
+      {internal.map((tool) => <Panel {tool} />)}
     </div>
   </section>
 
-  <section class="wrap group" aria-labelledby="open">
+  <section class="open on-ink" aria-labelledby="open"><div class="wrap">
     <h2 id="open">Open source</h2>
-    <ul class="rows">
-      {open.map((tool) => (
-        <li id={tool.slug === "pi-cmux" ? "pi-cmux" : undefined}>
-          <div class="mark"><Logo name={tool.slug} /></div>
-          <div class="text">
-            <h3><a href={tool.href.includes("#") ? tool.repo : tool.href}>{tool.name}</a></h3>
-            <p>{tool.line}</p>
-            {tool.install && <Install command={tool.install} />}
-          </div>
-        </li>
-      ))}
-    </ul>
+    <p class="intro">These don't need anything of ours to run, so you can install them right now.</p>
+    <div class="panels">{open.map((tool) => <Panel {tool} />)}</div>
     <p class="also">Also on GitHub: {smallTools.map((tool, index) => <>{index > 0 && " "}<a href={tool.repo}>{tool.name}</a>. {tool.line}</>)}</p>
-  </section>
+  </div></section>
 
-  <section class="wrap group" aria-labelledby="retired">
+  <section class="retired" aria-labelledby="retired"><div class="wrap">
     <h2 id="retired">Retired</h2>
-    <p class="intro">We don't use most of these anymore and Naboo only does one small thing now, but they helped us figure out what to build next.</p>
-    <ul class="rows">
+    <p class="intro">We don't use most of these anymore and Naboo only does one small thing now, but they helped us figure out what to build next. They're asleep, you can wake them up though.</p>
+    <ul class="shelf" role="list">
       {retired.map((tool) => (
-        <li id={tool.slug}>
-          <div class="mark"><Logo name={tool.slug} /></div>
-          <div class="text"><h3>{tool.name}</h3><p class="years">{tool.since} to {tool.until}</p><p>{tool.line}</p></div>
-        </li>
+        <li id={tool.slug}><span class="sleeper" data-poke><Logo name={tool.slug} /></span><div><h3>{tool.name}</h3><p class="years">{tool.since} to {tool.until}</p><p>{tool.line}</p>{tool.slug === "naboo" && <a href="/internships">Who built it</a>}{tool.slug === "just-dev" && <a href="/tools/dev-center">What we use now</a>}</div></li>
       ))}
     </ul>
-  </section>
+  </div></section>
 </PageLayout>
 <style>
   .head { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) 1rem; }
   h1 { font-size: clamp(3rem, 2rem + 5vw, 5.5rem); line-height: 1; letter-spacing: -0.035em; font-weight: 700; margin-bottom: 1.25rem; }
   .head p { max-width: 44rem; font-size: 1.25rem; line-height: 1.55; color: var(--color-text-secondary); }
   h2 { font-size: var(--text-headline-lg); font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; }
-  .group { padding-block: var(--space-3xl); }
+  .group { padding-block: 1rem var(--space-3xl); }
   .intro { max-width: 42rem; margin-top: 0.75rem; font-size: 1.125rem; }
-  .rows { list-style: none; padding: 0; margin-top: 2rem; }
-  .rows li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: clamp(1.25rem, 4vw, 3.5rem); align-items: center; padding: 1.75rem 0; border-top: var(--border-hairline); scroll-margin-top: 6rem; }
-  .rows li:target { background: var(--mist); }
-  h3 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.025em; }
-  h3 a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--purple); text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
-  h3 a:hover { color: var(--purple); }
-  .text p { max-width: 46rem; margin: 0.35rem 0 0.9rem; font-size: 1.0625rem; color: var(--color-text-secondary); }
-  .text .years { margin-bottom: 0; color: var(--color-text-muted); font-size: 0.9375rem; }
-  .also { padding-top: 1.5rem; border-top: var(--border-hairline); }
-  .also a { font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
-  .inside { padding-block: var(--space-3xl); }
-  .jump { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 1.25rem 0 2rem; }
-  .jump a { padding: 0.5rem 0; font-weight: 600; text-decoration: underline; text-underline-offset: 0.22em; }
-  h2 { scroll-margin-top: 6rem; }
-  .pair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 4.5rem); margin-top: 2.5rem; }
-  .pair a { display: block; color: var(--ink) !important; font-size: 1.0625rem; line-height: 1.6; }
-  .pair strong { display: block; margin: 1.25rem 0 0.35rem; font: 700 1.9rem var(--font-headline); letter-spacing: -0.03em; color: var(--ink); }
-  .pair strong { text-decoration: underline; text-decoration-color: var(--purple); text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
-  .pair a:hover strong { color: var(--purple); }
-  .big { display: block; width: min(19rem, 75%); }
-  @media (max-width: 900px) { .pair { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 640px) { .rows li { grid-template-columns: 5rem minmax(0, 1fr); align-items: start; } .pair { grid-template-columns: 1fr; } }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.25rem; }
+  .panels > :global(.panel:last-child:nth-child(odd)) { grid-column: 1 / -1; }
+  .open { padding-block: var(--space-3xl); } .also { margin-top: 2rem; } .also a { font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+  .retired { padding-block: var(--space-3xl); background: var(--mist); }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 2rem; margin-top: 2.5rem; padding: 0; list-style: none; } .shelf li { display: grid; grid-template-rows: 11rem auto; scroll-margin-top: 6rem; } .sleeper { align-self: end; justify-self: center; width: 9.5rem; cursor: pointer; } .shelf li > div { padding: 1.1rem 0 2rem; border-top: 10px solid #cfcaf5; } .shelf li:target > div { border-color: var(--purple); } .shelf p { line-height: 1.6; } .shelf .years { margin: 0.1rem 0 0.4rem; color: var(--color-text-muted); font-size: 0.9375rem; } .shelf a { display: inline-block; padding: 0.5rem 0; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+  h3 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.025em; }
+  .jump { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 1.25rem 0 2rem; } .jump a { padding: 0.5rem 0; font-weight: 600; text-decoration: underline; text-underline-offset: 0.22em; } h2 { scroll-margin-top: 6rem; }
+  @media (max-width: 860px) { .panels { grid-template-columns: 1fr; } }
 </style>

@@ -1,0 +1,9 @@
+---
+import StoryLayout from "../../layouts/StoryLayout.astro";
+import { stories, type Story } from "../../data/stories";
+export function getStaticPaths() {
+  return stories.filter((story) => story.group === "systems").map((story) => ({ params: { story: story.slug }, props: { story } }));
+}
+const { story } = Astro.props as { story: Story };
+---
+<StoryLayout {story} />

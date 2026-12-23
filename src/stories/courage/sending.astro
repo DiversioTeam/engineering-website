@@ -1,0 +1,61 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 1, title: "When we don't know if a message was sent", line: "Slack can lose its reply to us after it has already posted our message. If Courage tried again you'd get the same answer twice, so it goes and looks first." };
+---
+<p>When Courage posts an answer in Slack there are three things that can happen. It works, it fails, or the connection drops and we never hear back. In that last case the message could very well be there already.</p>
+<p>Trying again might post the same answer twice, and not trying again might mean you never get one. We've seen people do both, and neither is fun when somebody is waiting for that answer.</p>
+<Exhibit name="sending" who="courage" label="Courage posts an answer while something goes wrong on the way" start="Pick what goes wrong and what I should do about it, then ask me something.">
+  <Fragment slot="controls">
+    <fieldset class="x-choice"><legend>What goes wrong</legend><label><input type="radio" name="sending-wrong" value="nothing" /><span>nothing</span></label><label><input type="radio" name="sending-wrong" value="request" /><span>the message gets lost</span></label><label><input type="radio" name="sending-wrong" value="reply" checked /><span>Slack's reply gets lost</span></label></fieldset>
+    <fieldset class="x-choice"><legend>After that</legend><label><input type="radio" name="sending-then" value="retry" checked /><span>post it again</span></label><label><input type="radio" name="sending-then" value="look" /><span>look in the thread</span></label></fieldset>
+    <button class="x-button" type="button" data-do="ask">Ask Courage</button>
+  </Fragment>
+  <div class="sides">
+    <div class="x-card" data-ours><strong>Courage</strong><ol role="list" data-log></ol></div>
+    <div class="x-card" data-slack><strong><img src="/logos/stack/slack.svg" width="22" height="22" alt="" /> The thread</strong><div data-thread><p class="bubble">Which plan has the most seats?</p></div></div>
+    <span class="x-mover dot" data-dot hidden></span>
+  </div>
+</Exhibit>
+<p>So before posting anything, Courage saves the finished answer along with the fact that it's about to post it. Every message it posts also carries a small hidden note with the id of the request. If the reply gets lost then it reads the thread and looks for its own note.</p>
+<p>If it's there, we're done. If it isn't, or only a part of a long answer is, it posts a single notice with the saved answer. It also writes down that it's going to do that before doing it, because Courage could be restarted right in between, and then the new process has to know what the old one was up to.</p>
+<p>There's still a case where this doesn't work. If the notice gets lost too, the request ends up as blocked and one of us has to look at it. We'd rather have that than an agent repeating itself in a channel.</p>
+<style>
+  .sides { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 7vw, 6rem); }
+  .x-card { min-height: 14rem; } .x-card > strong { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+  ol { list-style: none; padding: 0 !important; margin: 0 !important; display: grid; gap: 0.4rem; } ol :global(li) { margin: 0; padding: 0.35rem 0.7rem; border-radius: 9px; background: var(--mist); font-size: 0.9375rem; }
+  [data-thread] { display: grid; gap: 0.5rem; justify-items: start; } [data-thread] :global(.bubble) { margin: 0; padding: 0.55rem 0.85rem; border-radius: 4px 14px 14px 14px; background: var(--mist); }
+  [data-thread] :global(.bubble--us) { background: #f4dcfc; }
+  .dot { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--purple); }
+  @media (max-width: 640px) { .sides { grid-template-columns: 1fr; } .x-card { min-height: 9rem; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("sending", ({ $, press, say, run, value, over, changed, stop }) => {
+    const dot = $("[data-dot]"), ours = $("[data-ours]"), slack = $("[data-slack]"), log = $("[data-log]"), thread = $("[data-thread]");
+    const note = (text: string, is = "") => { const item = document.createElement("li"); item.textContent = text; item.className = "x-pop"; if (is) item.dataset.is = is; log.append(item); };
+    const post = (text = "The Team plan, with 48 of the 60 seats in use.") => { const item = document.createElement("p"); item.textContent = text; item.className = "bubble bubble--us x-pop"; thread.append(item); return item; };
+    const reset = () => { log.replaceChildren(); thread.querySelectorAll(".bubble--us").forEach((item) => item.remove()); dot.hidden = true; };
+    changed(() => { stop(); reset(); });
+    press("ask", () => run(async (wait) => {
+      reset();
+      const wrong = value("wrong"), look = value("then") === "look";
+      const travel = async (from: Element, to: Element, lost: boolean) => {
+        dot.hidden = false; dot.style.opacity = "1"; dot.style.background = ""; dot.style.transition = "none"; over(dot, from); dot.getBoundingClientRect(); dot.style.transition = ""; over(dot, to);
+        await wait(lost ? 330 : 640); if (lost) { dot.style.background = "#db1510"; dot.style.opacity = "0"; await wait(420); } dot.hidden = true;
+      };
+      note("Answer saved, about to post it"); await wait(700);
+      await travel(ours, slack, wrong === "request");
+      if (wrong !== "request") { post(); await wait(300); await travel(slack, ours, wrong === "reply"); }
+      if (wrong === "nothing") { note("Slack says it's posted", "ok"); return say("Easy, it's there and I know that it's there.", slack); }
+      note("No reply from Slack", "bad"); say("I didn't hear back. Did it post or not? From here both of these look exactly the same.", ours); await wait(2300);
+      if (!look) {
+        note("Trying again"); await travel(ours, slack, false); const again = post(); if (wrong === "reply") again.classList.add("x-no");
+        return say(wrong === "reply" ? "Now you've got the same answer twice. The first one was there all along." : "It worked this time, but only because the first one really was lost. I couldn't have known that.", again);
+      }
+      note("Reading the thread for my note"); await travel(slack, ours, false);
+      if (wrong === "reply") { note("Found it, done", "ok"); return say("My note is in the thread, so it was posted. Nothing left to do.", slack); }
+      note("Not there, so one notice with the saved answer", "hold"); await wait(500); await travel(ours, slack, false); const notice = post("Sorry, my answer didn't make it. Here it is: the Team plan, with 48 of the 60 seats in use.");
+      note("Notice posted, done", "ok"); say("It really was lost, so you get it once, from the copy I'd saved. I didn't have to work it out again.", notice);
+    }));
+  });
+</script>

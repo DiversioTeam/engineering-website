@@ -1,0 +1,40 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 3, area: "Staying up", title: "Retrying without doing things twice", line: "When Redis switches to another machine, our workers lose their connection for a bit. Our first fix was to retry the command, and that could have sent the same email twice.", stack: ["redis", "python", "aws"] };
+---
+<p>Our background jobs wait in queues in Redis. Now and then Redis moves over to its standby machine, for an upgrade or because something's wrong with the first one, and every connection drops. Our workers used to just exit when that happened, and nothing ran until they had all started again.</p>
+<p>The obvious fix is to try the command again. That's what we did first, and it went to review.</p>
+<Exhibit name="twice" who="diversio" label="Adding a job to a queue while the connection drops" start="We're adding a job that sends an email. Pick when the connection drops.">
+  <Fragment slot="controls">
+    <fieldset class="x-choice"><legend>It drops</legend><label><input type="radio" name="twice-when" value="before" /><span>before Redis gets it</span></label><label><input type="radio" name="twice-when" value="after" checked /><span>before Redis can answer</span></label></fieldset>
+    <fieldset class="x-choice"><legend>Then we</legend><label><input type="radio" name="twice-then" value="command" checked /><span>send the command again</span></label><label><input type="radio" name="twice-then" value="stop" /><span>report it and don't resend</span></label></fieldset>
+    <button class="x-button" type="button" data-do="add">Add the job</button>
+  </Fragment>
+  <div class="ends">
+    <div class="x-card"><strong>Our code</strong><p class="x-chip" data-code>ready</p></div>
+    <div class="x-card"><strong><img src="/logos/stack/redis.svg" width="22" height="22" alt="" /> The queue</strong><ul role="list" data-queue></ul></div>
+    <span class="x-chip x-code x-mover" data-is="busy" data-mover hidden>add job</span>
+  </div>
+</Exhibit>
+<p>The connection can drop at two different moments and they look exactly the same to us. Either Redis never got the command, or it did and we just didn't hear back. If we send it again in the second case then the job is in there twice.</p>
+<p>So we don't repeat single commands anymore. What a worker does repeat is the whole step of looking for its next job, because a job that has been taken is already out of the queue, so asking again can't give you the same one. It waits 2 seconds, then 4, 8 and 16, and after that 30 seconds each time, until Redis is back.</p>
+<p>All of our tests passed with the first fix. It was the review that caught it, because somebody asked what happens if the reply gets lost.</p>
+<style>
+  .ends { position: relative; display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 12vw, 10rem); } .x-card { min-height: 9rem; } .x-card strong { display: flex; align-items: center; gap: 0.5rem; } .x-card .x-chip { margin: 0.7rem 0 0; background: var(--mist); } ul { display: grid; gap: 0.4rem; list-style: none; padding: 0 !important; margin: 0.7rem 0 0 !important; } ul :global(li) { margin: 0; padding: 0.35rem 0.75rem; border-radius: 9px; background: var(--mist); }
+  @media (max-width: 640px) { .ends { grid-template-columns: 1fr; gap: 1.5rem; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("twice", ({ $, press, say, run, value, over, changed, stop }) => {
+    const mover = $("[data-mover]"), code = $("[data-code]"), queue = $("[data-queue]"), left = code.parentElement!, right = queue.parentElement!;
+    const set = (text: string, is = "") => { code.textContent = text; if (is) code.dataset.is = is; else delete code.dataset.is; }; const put = () => { const item = document.createElement("li"); item.textContent = "Send the welcome email"; item.className = "x-pop"; queue.append(item); if (queue.children.length > 1) (item.dataset.is = "bad"); };
+    const reset = () => { queue.replaceChildren(); set("ready"); mover.hidden = true; }; changed(() => { stop(); reset(); });
+    press("add", () => run(async (wait) => {
+      reset(); const lostFirst = value("when") === "before", again = value("then") === "command";
+      const send = async (lost: boolean) => { mover.hidden = false; mover.style.opacity = "1"; mover.style.transition = "none"; over(mover, left); mover.getBoundingClientRect(); mover.style.transition = ""; over(mover, right); await wait(lost ? 300 : 640); if (lost) { mover.style.opacity = "0"; await wait(300); } else put(); mover.hidden = true; };
+      set("sending", "busy"); await send(lostFirst); await wait(400); set("connection lost", "bad"); say("The connection is gone. Did Redis get it? We can't see that from here.", left); await wait(1900);
+      if (again) { set("sending it again", "busy"); await send(false); set("done", "ok"); return say(lostFirst ? "That worked, because the first one never got there. But we only know that because you picked it." : "Now it's in there twice, so somebody gets two welcome emails.", queue); }
+      set("reported", "hold"); say(lostFirst ? "The job isn't there, and whoever asked for it knows that it failed and can try again. That's better than guessing." : "It's in there once, and that's what we wanted.", queue);
+    }));
+  });
+</script>

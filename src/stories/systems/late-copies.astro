@@ -1,0 +1,31 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 2, area: "Product and data", title: "Deleted responses that came back", line: "We fetch a survey response, somebody deletes it, and then our older copy gets saved. Now it's back. Now we note the time before we ask for it, and check it again before we save.", stack: ["django", "postgresql", "python"] };
+---
+<p>Survey responses come to us from a survey provider. It tells us when there's a new one, and we fetch the whole response and save it. It also tells us when one gets deleted, which matters a lot, because if someone wants their answers gone then they have to be gone.</p>
+<p>Both of these can happen at nearly the same time. We ask for the response, and while it's on its way to us, it gets deleted. What arrives is a copy from before that.</p>
+<Exhibit name="late" who="diversio" label="A timeline with a fetch, a delete and a save" start="Move the delete around, and see if the response is still there at the end.">
+  <Fragment slot="controls">
+    <label class="x-range"><span>It gets deleted at <output data-at></output></span><input type="range" min="0" max="10" step="0.5" value="5" data-gone /></label>
+    <label class="x-switch"><input type="checkbox" name="late-check" value="on" />Compare the times</label>
+  </Fragment>
+  <div class="scroll" tabindex="0" role="group" aria-label="Timeline"><svg viewBox="0 0 960 190" role="img" aria-label="Timeline of the fetch, the delete and the save" data-time></svg></div>
+  <p class="end x-chip" data-end></p>
+</Exhibit>
+<p>So before we ask for a response we write down the time. When we want to save it, we lock that row first, so nothing else can change it while we're looking. If it was marked as deleted after we asked, then our copy is too old and we throw it away. If it was deleted before we asked and the provider still gives it to us, then it really is back, and we keep it.</p>
+<p>We also only save the fields that came from the provider. The first version saved the whole object the way we had it in memory, and that quietly put back old values for things that another part of our code had changed in the meantime.</p>
+<style> svg { display: block; width: 100%; border-radius: 12px; background: #fff; } .end { margin: 1rem 0 0; font-size: 1.0625rem; } @media (max-width: 640px) { .scroll { overflow-x: auto; border-radius: 12px; } svg { min-width: 36rem; } }</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("late", ({ $, say, value, changed }) => {
+    const slider = $("[data-gone]") as unknown as HTMLInputElement, time = $("[data-time]"), end = $("[data-end]"); let first = true, last = "";
+    changed(() => {
+      const gone = Number(slider.value), check = value("check") === "on", x = (at: number) => 50 + at * 86, asked = 3, save = 7; $("[data-at]").textContent = `${gone} s`;
+      const fate = gone < asked ? "kept" : gone < save ? (check ? "dropped" : "back") : "deleted";
+      time.innerHTML = `<g font-family="Noto Sans, sans-serif" font-size="17" fill="#231052"><path d="M50 95H910" stroke="#b9aef7" stroke-width="3"/><rect x="${x(asked)}" y="80" width="${x(save) - x(asked)}" height="30" fill="#e3e3ff"/><text x="${(x(asked) + x(save)) / 2}" y="130" text-anchor="middle" font-size="15" fill="#614e93">on its way to us</text>${[[asked, "We ask for it", "#5b34e9"], [save, "We save it", "#5b34e9"]].map(([at, text, colour]) => `<circle cx="${x(at as number)}" cy="95" r="13" fill="${colour}"/><text x="${x(at as number)}" y="145" text-anchor="middle">${text}</text><text x="${x(at as number)}" y="168" text-anchor="middle" font-size="14" fill="#614e93">${at} s</text>`).join("")}<circle cx="${x(gone)}" cy="95" r="16" fill="#db1510"/><path d="M${x(gone) - 6} 89l12 12m0-12l-12 12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><text x="${x(gone)}" y="55" text-anchor="middle" fill="#a8140f" font-weight="600">Deleted</text></g>`;
+      end.textContent = { kept: "The provider still has it, so we keep it", dropped: "Our copy was too old, so it stays deleted", back: "It's back, even though it was deleted", deleted: "Deleted" }[fate]; end.dataset.is = fate === "back" ? "bad" : "ok";
+      if (first) { first = false; last = fate; return; }
+      if (fate + check !== last) { last = fate + check; say({ kept: "It was deleted before we asked, and we still got it. So somebody has restored it over there.", dropped: "We asked at 3 seconds and it was deleted after that. Whatever we have in our hands is from before, so we drop it.", back: "Our copy is from before the delete, and saving it brings the response back. Nobody would notice for a while.", deleted: "It was saved first and deleted after that, so there's nothing to get wrong." }[fate], end); }
+    });
+  });
+</script>

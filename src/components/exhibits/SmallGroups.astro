@@ -1,0 +1,41 @@
+---
+// On the homepage and in the story about small groups. The numbers are made up, and so is the limit of five.
+import Exhibit from "../Exhibit.astro";
+---
+<Exhibit name="groups" who="site-lens" label="A survey result by team, where small teams are hidden" start="Design is too small to show, so it's hidden. Can you still work out how many people answered there?" note="Made-up teams, and the limit of five is only for this example.">
+  <Fragment slot="controls">
+    <fieldset class="x-choice"><legend>Hide</legend><label><input type="radio" name="groups-hide" value="small" checked /><span>only the small ones</span></label><label><input type="radio" name="groups-hide" value="more" /><span>one more as well</span></label></fieldset>
+    <label class="x-switch"><input type="checkbox" name="groups-two" value="on" />Two tiny teams</label>
+    <button class="x-button" type="button" data-do="guess">Work it out</button>
+  </Fragment>
+  <div class="table"><p class="total"><span>People who answered</span><strong data-total>43</strong></p>
+    {["Sales", "Finance", "Support", "Legal", "Design"].map((team, index) => <p data-team={team}><span>{team}</span><i><b style={`width:${[100, 79, 64, 43, 21][index]}%`} data-bar></b></i><strong data-count>{[14, 11, 9, 6, "hidden"][index]}</strong></p>)}
+  </div>
+  <p class="sum x-code" data-sum>&nbsp;</p>
+</Exhibit>
+<style>
+  .table { padding: 0.6rem 1.25rem; border-radius: 14px; background: #fff; } .table p { display: grid; grid-template-columns: 6.5rem 1fr 4.5rem; gap: 1rem; align-items: center; margin: 0; padding: 0.55rem 0; border-top: var(--border-hairline); } .table .total { grid-template-columns: 1fr 4.5rem; border: 0; font-weight: 600; } .table strong { justify-self: end; font-variant-numeric: tabular-nums; } .total strong { font: 700 1.6rem var(--font-headline); }
+  i { display: block; height: 1.1rem; } b { display: block; height: 100%; border-radius: 6px; background: #937dff; transition: width 350ms cubic-bezier(.3, 1.3, .5, 1); } .is-hidden b { width: 100% !important; background: repeating-linear-gradient(-45deg, #e4e0f4 0 7px, #f5f4fb 7px 14px); } .is-hidden strong { color: var(--color-text-muted); font-weight: 500; } .is-found strong { color: #a8140f; font-weight: 700; } .is-found b { background: #ffb7a5 !important; }
+  .sum { min-height: 1.6rem; margin: 0.9rem 0 0; font-weight: 600; } @media (max-width: 640px) { .table p { grid-template-columns: 4.6rem 1fr 4rem; gap: 0.6rem; } .table { padding: 0.4rem 0.9rem; } } @media (prefers-reduced-motion: reduce) { b { transition: none; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("groups", ({ $, $$, press, say, run, stop, value, changed }) => {
+    const rows = $$("[data-team]"), sum = $("[data-sum]"), limit = 5; let first = true, counts: number[] = [], hidden: number[] = [], total = 0;
+    const paint = () => rows.forEach((row, index) => { const gone = hidden.includes(index); row.classList.toggle("is-hidden", gone); row.classList.remove("is-found"); row.querySelector("[data-count]")!.textContent = gone ? "hidden" : String(counts[index]); if (!gone) row.querySelector<HTMLElement>("[data-bar]")!.style.width = `${(counts[index] / 14) * 100}%`; });
+    changed(() => {
+      stop(); const two = value("two") === "on"; counts = two ? [14, 11, 9, 1, 1] : [14, 11, 9, 6, 3]; total = counts.reduce((a, b) => a + b, 0); hidden = counts.flatMap((count, index) => (count < limit ? [index] : []));
+      if (value("hide") === "more") hidden = [Math.min(...hidden) - 1, ...hidden];
+      $("[data-total]").textContent = String(total); sum.innerHTML = "&nbsp;"; paint(); if (first) { first = false; return; }
+      say(value("hide") === "more" ? `${rows[hidden[0]].dataset.team} is hidden now too, even though it's big enough to show.` : two ? "Legal and Design are both hidden. Two of them, so that should be safe?" : "Only Design is hidden.", rows[hidden[0]]);
+    });
+    press("guess", () => run(async (wait) => {
+      paint(); let left = total; sum.textContent = String(total); say("I have the total, and I can see the other teams…", $("[data-total]")); await wait(900);
+      for (const [index, count] of counts.entries()) if (!hidden.includes(index)) { left -= count; sum.textContent += ` − ${count}`; await wait(450); }
+      sum.textContent += ` = ${left}`; await wait(500);
+      const reveal = () => hidden.forEach((index) => { rows[index].classList.add("is-found"); rows[index].querySelector("[data-count]")!.textContent = String(counts[index]); });
+      if (value("hide") === "more") return say(hidden.length === 2 ? `That's ${left} for Legal and Design together. It could be 8 and 1, or 5 and 4. I can't tell.` : `That's ${left} for three teams together, and there are quite a few ways to split it. I can't tell.`, sum);
+      reveal(); say(hidden.length === 1 ? "Three. So hiding it didn't really hide anything, it only made me do some maths." : "Two people in two teams, and neither of them is empty. So it's one person each, and now you know who said what.", rows[hidden[0]]);
+    }));
+  });
+</script>

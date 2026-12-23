@@ -1,0 +1,35 @@
+---
+import Exhibit from "../../components/Exhibit.astro";
+export const story = { order: 2, title: "Telling a busy agent that something happened", line: "Our watcher for Pi told the agent that its tests had finished, but only after it had stopped waiting for them. Moving the message to a better moment fixed that." };
+---
+<p>One of our Pi packages watches things in the background, like a CI run or a log file, and tells the agent when something happens. That way it doesn't have to check every few seconds.</p>
+<p>In the first version those messages were delivered when the agent had finished what it was doing. We gave it something to wait for and it went to sleep in a loop. The message was sitting there the whole time, but the agent wasn't going to finish before it saw the message, and it wasn't going to see the message before it was finished.</p>
+<Exhibit name="busy" who="pi-cmux" label="An agent's work, with an event arriving in the middle" start="The tests finish in the middle of my work. Pick when I should hear about it.">
+  <Fragment slot="controls">
+    <fieldset class="x-choice"><legend>Tell it</legend><label><input type="radio" name="busy-when" value="end" checked /><span>when it's finished</span></label><label><input type="radio" name="busy-when" value="gap" /><span>between two steps</span></label></fieldset>
+    <button class="x-button" type="button" data-do="go">Start</button>
+  </Fragment>
+  <div class="lane" data-lane></div>
+  <p class="mail"><span class="x-chip" data-mail>The tests are still running</span></p>
+</Exhibit>
+<p>Now a message gets in between two steps, right after a tool has finished and before the model decides what to do next. A tool that's already running can't be interrupted, but the agent will know about it before it goes back to sleep. Everything that has come in by then is delivered together, and if you stop a watch then its old messages are thrown away.</p>
+<p>In our test the agent used to go to sleep six times and never saw the message. Now it sleeps once, and gets it within two to three seconds.</p>
+<style>
+  .lane:empty::before { content: "It hasn't started yet."; color: var(--color-text-muted); }
+  .lane { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.5rem; min-height: 6.5rem; padding: 0.9rem; border-radius: 14px; background: #fff; } .lane :global(.x-chip) { background: var(--mist); } .mail { margin: 0.9rem 0 0; } @media (max-width: 640px) { .lane { min-height: 10rem; } }
+</style>
+<script>
+  import { toy } from "../../scripts/toy";
+  toy("busy", ({ $, press, say, run, value, changed, stop }) => {
+    const lane = $("[data-lane]"), mail = $("[data-mail]"); const reset = () => { lane.replaceChildren(); mail.textContent = "The tests are still running"; delete mail.dataset.is; };
+    const put = (text: string, is = "") => { const chip = document.createElement("span"); chip.className = "x-chip x-pop"; chip.textContent = text; if (is) chip.dataset.is = is; lane.append(chip); return chip; };
+    changed(() => { stop(); reset(); });
+    press("go", () => run(async (wait) => {
+      reset(); const gap = value("when") === "gap"; put("starts the tests"); await wait(700); put("sleep 30", "busy"); await wait(700);
+      mail.textContent = "The tests are done, 1 failed"; mail.dataset.is = "hold"; say("The tests are done. Now, how do I find out?", mail); await wait(900);
+      if (gap) { put("the tests are done, 1 failed", "hold"); await wait(700); put("fixes the failing test", "ok"); return say("I got it as soon as I woke up, so I went straight to fixing it.", lane.lastElementChild); }
+      for (let i = 0; i < 5; i++) { put("sleep 30", "busy"); await wait(420); } put("gives up", "bad"); await wait(500); put("the tests are done, 1 failed", "hold");
+      say("I slept six times and gave up, and then I got the message. Thanks, I guess.", lane.lastElementChild);
+    }));
+  });
+</script>

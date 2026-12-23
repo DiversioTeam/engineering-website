@@ -34,7 +34,6 @@ export AGENT_SKILLS_REPO_DIR=/absolute/path/to/agent-skills-marketplace
 
 Use this when:
 - `src/data/site-docs.ts` cannot find `plugins/` or `pi-packages/`
-- `scripts/generate-og-images.py` cannot find the source repo
 - you are working from a split-repo or vendored-checkout setup
 
 ## Change `/how-we-work` principles
@@ -47,18 +46,18 @@ Use this for:
 - standards
 - higher-level engineering beliefs
 
-Do **not** put page-specific practice rows here.
+## Add or change an engineering story
 
-## Change `/how-we-work` practice rows
+Edit or add `src/stories/<group>/<slug>.astro`. The group is a tool's slug, `systems` or `how-we-work`.
 
-Edit:
-- `src/data/engineering-practices.ts`
+- `export const story` has the title, one or two sentences (`line`) for lists and the share picture, the order, and `stack` logos.
+- The page `/<group>/<slug>/` and the section on the group's page come from this one file.
+- Put something the reader can try in an `<Exhibit>`. Its script uses `toy()` from `src/scripts/toy.ts`, and the button names match `data-do`. Nothing should start by itself.
+- Write it from what the code really does. Leave out client names, hosts, thresholds, dates of incidents and anything that would help someone get in.
 
-Use this for:
-- the concrete working habits in the practices section
-- related links for each practice
+## Change what you can follow on `/systems`
 
-Only edit `src/pages/how-we-work.astro` if the page structure itself needs to change.
+Edit `src/data/journeys.ts`. Every step is at a slug from `src/data/engineering-stack.ts` or one of our tools, and the build fails if it isn't on the map.
 
 ## Change the stack
 
@@ -99,11 +98,7 @@ Then rebuild:
 npm run build
 ```
 
-If needed, regenerate OG cards too:
-
-```bash
-uv run --with pillow python scripts/generate-og-images.py
-```
+The share pictures are drawn in the same build.
 
 ## Create a review-only draft URL for a blog post
 

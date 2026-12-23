@@ -4,9 +4,10 @@
 import PageLayout from "../layouts/PageLayout.astro";
 import EmailLink from "../components/EmailLink.astro";
 import { contributors } from "../data/contributors";
-import { openSourceProjects } from "../data/open-source-projects";
+import { smallTools, tools } from "../data/tools";
 import { siteConfig } from "../../site.config.mjs";
 const repoUrl = siteConfig.agentSkillsRepoUrl;
+const projects = [...tools.filter((tool) => tool.kind === "open" && tool.slug !== "agent-skills"), ...smallTools];
 ---
 <PageLayout title="Contribute" description="Where to report a problem, send a pull request or reach the Diversio Engineering team about our open source tools." ogImage="/og/community.png" socialImageAlt="Contribute to Diversio Engineering's open source tools">
   <div class="wrap page">
@@ -21,7 +22,7 @@ const repoUrl = siteConfig.agentSkillsRepoUrl;
     <h2>Repositories</h2>
     <ul class="links">
       <li><a href={repoUrl}>agent-skills-marketplace</a><span>Skills, plugins and Pi packages.</span></li>
-      {openSourceProjects.map((project) => <li><a href={project.url}>{project.name}</a><span>{project.description}</span></li>)}
+      {projects.map((project) => <li><a href={project.repo}>{project.name}</a><span>{project.line}</span></li>)}
     </ul>
     {contributors.length > 1 && <>
     <h2>People who've committed to this site</h2>

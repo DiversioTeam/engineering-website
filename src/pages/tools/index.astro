@@ -2,14 +2,10 @@
 import PageLayout from "../../layouts/PageLayout.astro";
 import Logo from "../../components/tools/Logo.astro";
 import Install from "../../components/Install.astro";
-import { tools } from "../../data/tools";
+import { smallTools, tools } from "../../data/tools";
 const open = tools.filter((tool) => tool.kind === "open");
 const internal = tools.filter((tool) => tool.kind === "internal");
 const retired = tools.filter((tool) => tool.kind === "retired");
-const small = [
-  { name: "clickup-mcp", line: "ClickUp tasks for any MCP client.", href: "https://github.com/DiversioTeam/clickup-mcp" },
-  { name: "gemini-cli-mcp", line: "Gemini CLI as an MCP server.", href: "https://github.com/DiversioTeam/gemini-cli-mcp" },
-];
 ---
 <PageLayout title="Tools" description="Every tool Diversio Engineering builds and uses: the open source ones you can install, the internal ones we can show, and the ones we retired." ogImage="/og/tools.png" socialImageAlt="Tools built by Diversio Engineering" currentNav="tools">
   <header class="wrap head">
@@ -48,7 +44,7 @@ const small = [
         </li>
       ))}
     </ul>
-    <p class="also">Also on GitHub: {small.map((tool, index) => <>{index > 0 && " "}<a href={tool.href}>{tool.name}</a>. {tool.line}</>)}</p>
+    <p class="also">Also on GitHub: {smallTools.map((tool, index) => <>{index > 0 && " "}<a href={tool.repo}>{tool.name}</a>. {tool.line}</>)}</p>
   </section>
 
   <section class="wrap group" aria-labelledby="retired">

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const dist = (path) => new URL(`../dist/${path}`, import.meta.url);
@@ -33,6 +34,13 @@ for (const file of readdirSync(dist("casts/"))) {
   const match = output.replace(/\u001b\[[0-9;?]*[a-zA-Z]/g, "").match(secrets);
   assert.ok(!match, `${file}: contains "${match?.[0]}"`);
 }
+
+// The player is loaded by a script, so nothing else notices when it is missing (it was once, because of .gitignore).
+const media = readFileSync(new URL("../src/scripts/media.ts", import.meta.url), "utf8");
+const vendored = [...media.matchAll(/"(\/vendor\/[^"]+)"/g)].map(([, path]) => path);
+assert.ok(vendored.length >= 2);
+const tracked = execFileSync("git", ["ls-files", "public/vendor"], { cwd: new URL("..", import.meta.url), encoding: "utf8" });
+for (const path of vendored) assert.ok(exists(path) && tracked.includes(`public${path}`), `${path}: is missing or not committed`);
 
 // Every link inside the site has to go somewhere.
 const redirects = new Set(readFileSync(dist("_redirects"), "utf8").split("\n").filter((line) => line.startsWith("/")).map((line) => line.split(/\s+/)[0]));

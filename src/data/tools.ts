@@ -95,6 +95,12 @@ export const tools: Tool[] = [
   },
 ];
 
+/** Small ones without a logo or a page: listed on /tools, /community and llms.txt. */
+export const smallTools = [
+  { name: "clickup-mcp", line: "ClickUp tasks for any MCP client.", repo: github("clickup-mcp") },
+  { name: "gemini-cli-mcp", line: "Gemini CLI as an MCP server.", repo: github("gemini-cli-mcp") },
+];
+
 export const toolBySlug = (slug: string) => {
   const tool = tools.find((candidate) => candidate.slug === slug);
   if (!tool) throw new Error(`Unknown tool: ${slug}`);

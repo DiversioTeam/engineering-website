@@ -21,7 +21,7 @@ If you need to make a routine change to the engineering site, start here. This g
 | A tool's own page | `src/pages/tools/<tool>.astro` | Shared `ToolLayout.astro`; privacy rules are in `content-governance.md` |
 | The homepage stage | `src/data/stage.ts` + `src/components/tools/` | Timeline stops, positions, connections |
 | A terminal recording | `public/casts/<name>.cast` + optional `<name>.phone.cast` | See "Add a terminal recording" in `editing-recipes.md` |
-| Open-source project order and descriptions | `src/data/open-source-projects.ts` | Shared by homepage and community; local-ci and pi-cmux lead |
+| Tools, their order and descriptions | `src/data/tools.ts` | Shared by the homepage, `/tools`, the tool pages, `/community` and `llms.txt` |
 | A new blog post | `src/content/blog/<slug>.md` | See `docs/runbooks/blog-authoring.md` for frontmatter schema, repost rules, and the ashwch.com cross-post workflow |
 | A blog post that is canonical on ashwch.com | `src/content/blog/<slug>.md` | Use the repost-stub workflow in `docs/runbooks/blog-authoring.md`; keep the engineering copy short on purpose |
 | A review-only draft blog URL | `src/content/blog/<slug>.md` → `draft: true` + `previewToken: ...` | Builds at `/blog/review/<previewToken>/<slug>/` without appearing on `/blog`; token should be lowercase words/ids with hyphen separators |

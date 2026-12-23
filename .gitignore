@@ -1,5 +1,5 @@
 dist/
 .astro/
 node_modules/
-vendor/
+/vendor/
 src/data/marketplace.json
